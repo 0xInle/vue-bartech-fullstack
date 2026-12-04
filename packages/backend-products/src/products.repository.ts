@@ -68,29 +68,43 @@ export class ProductsRepository {
     return { ingredientCategories, preparationCategories, units, referenceValues };
   }
 
-  listLocalIngredients(venueId: string, query?: string) {
-    return this.database.product.findMany({
-      where: {
-        venueId,
-        type: "INGREDIENT",
-        status: "ACTIVE",
-        ...(query ? { name: { contains: query, mode: "insensitive" } } : {}),
-      },
-      orderBy: [{ nameNormalized: "asc" }, { id: "asc" }],
-      select: {
-        id: true,
-        type: true,
-        name: true,
-        status: true,
-        updatedAt: true,
-        ingredient: {
-          select: {
-            categoryCode: true,
-            category: { select: { name: true, isActive: true } },
+  async listLocalIngredients(
+    venueId: string,
+    query?: string,
+    category?: string,
+    offset = 0,
+    limit = 20,
+  ) {
+    const where: Prisma.ProductWhereInput = {
+      venueId,
+      type: "INGREDIENT",
+      status: "ACTIVE",
+      ...(query ? { name: { contains: query, mode: "insensitive" } } : {}),
+      ...(category ? { ingredient: { category: { name: category } } } : {}),
+    };
+    const [items, totalRecords] = await Promise.all([
+      this.database.product.findMany({
+        where,
+        orderBy: [{ nameNormalized: "asc" }, { id: "asc" }],
+        skip: offset,
+        take: limit,
+        select: {
+          id: true,
+          type: true,
+          name: true,
+          status: true,
+          updatedAt: true,
+          ingredient: {
+            select: {
+              categoryCode: true,
+              category: { select: { name: true, isActive: true } },
+            },
           },
         },
-      },
-    });
+      }),
+      this.database.product.count({ where }),
+    ]);
+    return { items, totalRecords };
   }
 
   findIngredientCategory(database: ProductDatabase, code: string) {

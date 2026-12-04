@@ -74,6 +74,7 @@
         title: { style: { fontSize: '1rem', fontWeight: '600' } },
         pcCloseButton: { root: { class: '!rounded-md' } },
       }"
+      :draggable="false"
     >
       <div v-if="selectedMember && terminationDate" class="space-y-4">
         <p class="text-sm">

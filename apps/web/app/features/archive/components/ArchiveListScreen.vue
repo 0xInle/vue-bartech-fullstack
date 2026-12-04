@@ -60,97 +60,48 @@
         <LoadingIndicator screen />
       </div>
       <template v-else-if="archiveItems.length">
-        <DataTable
-          :value="pageItems"
-          data-key="id"
-          size="small"
-          row-hover
-          class="product-list-table mt-5 hidden text-sm md:block"
-          :pt="archiveTablePt"
-          @row-click="openArchiveProduct"
-        >
-          <Column field="name" header="Название" :pt="archiveColumnPt">
-            <template #body="{ data }">
-              <span class="font-medium">{{ data.name }}</span>
-            </template>
-          </Column>
-          <Column
-            field="type"
-            header="Тип продукции"
-            style="width: 1%; white-space: nowrap"
-            header-class="px-2"
-            body-class="px-2"
-            :pt="archiveColumnPt"
+        <div class="mt-5 min-w-0 overflow-x-auto">
+          <DataTable
+            :value="pageItems"
+            data-key="id"
+            size="small"
+            scrollable
+            row-hover
+            class="catalog-list-table product-list-table w-full text-sm"
+            :pt="archiveTablePt"
+            @row-click="openArchiveProduct"
           >
-            <template #body="{ data }">
-              <Tag :value="productTypeLabels[data.type]" severity="secondary" :pt="compactTagPt" />
-            </template>
-          </Column>
-          <Column
-            v-if="hasActions"
-            header=""
-            style="width: 30px; min-width: 30px; max-width: 30px"
-            header-class="!p-0"
-            body-class="!p-0"
-          />
-          <Column
-            v-if="hasActions"
-            header="Действие"
-            style="width: 1%; white-space: nowrap"
-            header-class="px-2"
-            body-class="px-2"
-            :pt="archiveColumnPt"
-          >
-            <template #body="{ data }">
-              <ArchiveListActions
-                :company-id="companyId"
-                :venue-id="venueId"
-                :product="data"
-                :can-manage-archive="canManageArchive"
-                :can-delete-permanently="canDeletePermanently"
-                @restored="handleProductRestored"
-                @deleted="handleProductDeletedFromList"
-              />
-            </template>
-          </Column>
-        </DataTable>
-        <div class="mt-5 grid gap-3 md:hidden">
-          <article
-            v-for="product in pageItems"
-            :key="product.id"
-            class="rounded-lg border border-surface bg-surface-0 p-4"
-            style="border-color: var(--p-content-border-color)"
-          >
-            <button class="w-full text-left" @click="openArchiveProduct(product.id)">
-              <h2 class="text-sm font-semibold">{{ product.name }}</h2>
-              <div class="mt-3 flex items-center gap-2 text-sm">
-                <span class="text-color-secondary">Тип продукции</span>
+            <Column field="name" header="Название" :pt="archiveColumnPt">
+              <template #body="{ data }">
+                <span class="font-medium">{{ data.name }}</span>
+              </template>
+            </Column>
+            <Column
+              field="type"
+              header="Тип продукции"
+              style="width: 1%; white-space: nowrap"
+              header-class="px-2"
+              body-class="px-2"
+              :pt="archiveColumnPt"
+            >
+              <template #body="{ data }">
                 <Tag
-                  :value="productTypeLabels[product.type]"
+                  :value="productTypeLabels[data.type]"
                   severity="secondary"
                   :pt="compactTagPt"
                 />
-              </div>
-            </button>
-            <div v-if="hasActions" class="mt-2 flex gap-1">
-              <ArchiveListActions
-                :company-id="companyId"
-                :venue-id="venueId"
-                :product="product"
-                :can-manage-archive="canManageArchive"
-                :can-delete-permanently="canDeletePermanently"
-                @restored="handleProductRestored"
-                @deleted="handleProductDeletedFromList"
-              />
-            </div>
-          </article>
+              </template>
+            </Column>
+          </DataTable>
         </div>
         <Paginator
           v-if="archiveItems.length > pageSize"
+          :template="responsivePaginatorTemplate"
+          :current-page-report-template="paginatorCurrentPageReportTemplate"
           :first="first"
           :rows="pageSize"
           :total-records="archiveItems.length"
-          :rows-per-page-options="[10, 20, 30]"
+          :rows-per-page-options="pageSizeOptions"
           :pt="paginatorPt"
           class="mt-3"
           @page="handlePageChange"
@@ -171,27 +122,28 @@
       :workspace="workspace"
       show-actions
       @update:visible="handleCardVisibilityChange"
+      @restored="handleProductRestored"
       @deleted="handleProductDeleted"
     />
   </WorkspaceShell>
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, watch } from "vue";
 import type { DataTableRowClickEvent } from "primevue/datatable";
 import type { LocationQueryRaw } from "vue-router";
 import WorkspaceShell from "~/features/workspace/components/WorkspaceShell.vue";
 import { useVenueWorkspace } from "~/features/workspace/composables/useVenueWorkspace";
 import { useProductArchive, type ArchiveItem } from "../composables/useProductArchive";
 import ArchiveProductDrawer from "./ArchiveProductDrawer.vue";
-import ArchiveListActions from "./ArchiveListActions.vue";
 import { productTypeLabels } from "../product-links";
 import { compactMessagePt } from "~/utils/primevue-message";
 import IconField from "primevue/iconfield";
 import InputIcon from "primevue/inputicon";
+import { paginatorCurrentPageReportTemplate, responsivePaginatorTemplate } from "~/utils/paginator";
 
 const props = defineProps<{ selectedProductId?: string }>();
-const pageSize = ref(20);
+const { pageSize, pageSizeOptions, setPageSize } = usePageSizePreference();
 const { currentUser, errorMessage, loading, switchWorkspace, workspace, workplaces } =
   useVenueWorkspace();
 const companyId = computed(() => workspace.value?.company.id ?? "");
@@ -223,13 +175,6 @@ const type = computed({
 const { list } = useProductArchive(companyId, venueId);
 const listQuery = list(query, type);
 const archiveItems = computed(() => listQuery.data.value ?? []);
-const canManageArchive = computed(
-  () => workspace.value?.permissions.includes("manage_product_archive") ?? false,
-);
-const canDeletePermanently = computed(
-  () => workspace.value?.permissions.includes("delete_products_permanently") ?? false,
-);
-const hasActions = computed(() => canManageArchive.value || canDeletePermanently.value);
 const totalPages = computed(() =>
   Math.max(1, Math.ceil(archiveItems.value.length / pageSize.value)),
 );
@@ -279,11 +224,12 @@ const archiveTablePt = {
   },
   bodyRow: { class: "cursor-pointer" },
 };
-const archiveColumnPt = computed(() => ({
-  bodyCell: { style: { paddingBlock: hasActions.value ? "0" : "0.375rem" } },
-}));
+const archiveColumnPt = { bodyCell: { style: { paddingBlock: "0.375rem" } } };
 const paginatorPt = {
-  root: { class: "gap-1 border-0 bg-transparent p-0 text-sm" },
+  root: {
+    class: "mobile-single-row-paginator !flex-nowrap gap-1 border-0 bg-transparent p-0 text-sm",
+  },
+  content: { class: "!flex-nowrap" },
   first: { class: "!h-8 !min-w-8 text-xs" },
   prev: { class: "!h-8 !min-w-8 text-xs" },
   page: { class: "!h-8 !min-w-8 text-xs" },
@@ -307,13 +253,13 @@ function archiveLocation(productId: string) {
   return { path: `${listPath.value}/${productId}`, query: { ...route.query } };
 }
 
-function openArchiveProduct(event: string | DataTableRowClickEvent): void {
-  const productId = typeof event === "string" ? event : (event.data as ArchiveItem).id;
+function openArchiveProduct(event: DataTableRowClickEvent): void {
+  const productId = (event.data as ArchiveItem).id;
   void navigateTo(archiveLocation(productId));
 }
 
 function handlePageChange(event: { page: number; rows: number }): void {
-  pageSize.value = event.rows;
+  setPageSize(event.rows);
   updateQuery({ page: String(event.page + 1) });
 }
 
@@ -328,10 +274,6 @@ async function handleProductDeleted(): Promise<void> {
 }
 
 async function handleProductRestored(): Promise<void> {
-  await listQuery.refetch();
-}
-
-async function handleProductDeletedFromList(): Promise<void> {
   await listQuery.refetch();
 }
 </script>

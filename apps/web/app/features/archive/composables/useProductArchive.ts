@@ -46,7 +46,7 @@ export type PermanentDeletePlan = Awaited<
 >["data"];
 export type LocalIngredient = Awaited<
   ReturnType<typeof productsControllerListLocalIngredients>
->["data"][number];
+>["data"]["items"][number];
 
 export class ArchiveRequestError extends Error {
   constructor(readonly problem: ArchiveProblem) {
@@ -235,17 +235,24 @@ export function useProductArchive(
     );
   }
 
-  function localIngredients(query: MaybeRefOrGetter<string>) {
+  function localIngredients(
+    filters: MaybeRefOrGetter<{
+      query?: string;
+      category?: string;
+      offset: number;
+      limit: number;
+    }>,
+  ) {
     return useQuery({
-      queryKey: computed(() => ["local-ingredients", company.value, venue.value, toValue(query)]),
+      queryKey: computed(() => ["local-ingredients", company.value, venue.value, toValue(filters)]),
       enabled,
       retry: false,
       queryFn: async ({ signal }) =>
-        requestApi<LocalIngredient[]>(
+        requestApi<Awaited<ReturnType<typeof productsControllerListLocalIngredients>>["data"]>(
           productsControllerListLocalIngredients(
             company.value,
             venue.value,
-            { query: toValue(query) || undefined },
+            toValue(filters),
             { credentials: "include", signal },
             identity.apiFetch,
           ),

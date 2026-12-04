@@ -25,7 +25,7 @@ import { scopedProductApiFetch } from "~/features/products/composables/scopedPro
 import { useProductAnalytics } from "~/features/analytics/composables/useProductAnalytics";
 
 export type GarnishCardResponseDto = productsControllerGetGarnishResponse200["data"];
-type GarnishListItemResponseDto = productsControllerListGarnishesResponse200["data"][number];
+type GarnishListPageResponseDto = productsControllerListGarnishesResponse200["data"];
 type ProductCreatedDto = productsControllerCreateGarnishResponse201["data"];
 type ProductReferencesResponseDto = productsControllerGetReferencesResponse200["data"];
 type UpdatedGarnishDto = productsControllerUpdateGarnishResponse200["data"];
@@ -59,6 +59,12 @@ export function useGarnishes(
     Boolean(company.value && venue.value && toValue(options.enabled ?? true)),
   );
   const normalizedSearch = computed(() => searchText.value.trim());
+  const { pageSize, pageSizeOptions, setPageSize } = usePageSizePreference();
+  const currentPage = computed(() => {
+    const page = Number.parseInt(String(route.query.page ?? "1"), 10);
+    return Math.max(Number.isFinite(page) ? page : 1, 1);
+  });
+  const first = computed(() => (currentPage.value - 1) * pageSize.value);
   const listKey = computed(() => [
     "garnish-list",
     company.value,
@@ -66,6 +72,8 @@ export function useGarnishes(
     options.serviceSessionId ?? "client",
     normalizedSearch.value,
     workflowStatus.value,
+    currentPage.value,
+    pageSize.value,
   ]);
   const referencesKey = computed(() => [
     "product-references",
@@ -84,13 +92,15 @@ export function useGarnishes(
     );
     watch(
       [searchText, workflowStatus],
-      () => {
+      (values, previousValues) => {
         const next = { ...route.query };
         if (normalizedSearch.value) next.query = normalizedSearch.value;
         else delete next.query;
         if (workflowStatus.value === "ALL") delete next.status;
         else next.status = workflowStatus.value;
         delete next.sort;
+        if (previousValues && values.some((value, index) => value !== previousValues[index]))
+          delete next.page;
         if (
           route.query.query !== next.query ||
           route.query.status !== next.status ||
@@ -106,7 +116,7 @@ export function useGarnishes(
     queryKey: listKey,
     enabled: computed(() => hasWorkspace.value && options.list !== false),
     retry: false,
-    queryFn: async ({ signal }): Promise<GarnishListItemResponseDto[]> =>
+    queryFn: async ({ signal }): Promise<GarnishListPageResponseDto> =>
       requestApi(
         Promise.resolve(
           await productsControllerListGarnishes(
@@ -115,6 +125,8 @@ export function useGarnishes(
             {
               query: normalizedSearch.value || undefined,
               workflowStatus: workflowStatus.value,
+              offset: first.value,
+              limit: pageSize.value,
             },
             { credentials: "include", signal },
             productApiFetch,
@@ -122,6 +134,29 @@ export function useGarnishes(
         ),
       ),
   });
+  const totalRecords = computed(() => listQuery.data.value?.totalRecords ?? 0);
+  const totalPages = computed(() => Math.max(1, Math.ceil(totalRecords.value / pageSize.value)));
+  function handlePageChange(event: { page: number; rows: number }): void {
+    setPageSize(event.rows);
+    const query = { ...route.query };
+    if (event.page === 0) delete query.page;
+    else query.page = String(event.page + 1);
+    void router.replace({ query });
+  }
+  watch(
+    () => listQuery.data.value,
+    (page) => {
+      if (!page) return;
+      const total = page.totalRecords;
+      if (total > 0 && currentPage.value > totalPages.value) {
+        void router.replace({ query: { ...route.query, page: String(totalPages.value) } });
+      } else if (total === 0 && currentPage.value > 1) {
+        const query = { ...route.query };
+        delete query.page;
+        void router.replace({ query });
+      }
+    },
+  );
   const referencesQuery = useQuery({
     queryKey: referencesKey,
     enabled: hasWorkspace,
@@ -276,6 +311,11 @@ export function useGarnishes(
     garnishQuery,
     listKey,
     listQuery,
+    pageSize,
+    pageSizeOptions,
+    first,
+    totalRecords,
+    handlePageChange,
     referencesKey,
     referencesQuery,
     rememberScroll,

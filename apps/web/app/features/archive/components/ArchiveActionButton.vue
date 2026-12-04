@@ -3,14 +3,15 @@
     v-if="canManage"
     v-tooltip.top="iconOnly ? { value: 'Архивировать', class: 'app-tooltip' } : undefined"
     :label="iconOnly ? undefined : 'В архив'"
-    icon="pi pi-inbox"
+    :icon="iconOnly || showIcon !== false ? 'pi pi-inbox' : undefined"
     size="small"
     severity="secondary"
-    variant="text"
+    :variant="buttonVariant ?? 'text'"
+    :class="buttonClass"
     :aria-label="iconOnly ? 'Архивировать продукт' : undefined"
     :loading="loadingPlan"
     :disabled="loadingPlan || busy"
-    @click.stop="open"
+    @click.stop="handleTrigger"
   />
   <Dialog
     v-model:visible="visible"
@@ -105,16 +106,12 @@
           >
             <div class="min-w-0 pt-2">
               <FloatLabel variant="on">
-                <Select
-                  :model-value="plan.root.id"
+                <InputText
+                  :model-value="plan.root.name"
                   input-id="archive-source-product"
-                  :options="[plan.root]"
-                  option-label="name"
-                  option-value="id"
                   size="small"
-                  class="w-full"
+                  class="w-full min-w-0 truncate"
                   disabled
-                  fluid
                 />
                 <label for="archive-source-product" class="text-xs">Текущий продукт</label>
               </FloatLabel>
@@ -124,27 +121,41 @@
               class="rotate-90 text-center text-color-secondary sm:translate-y-1 sm:rotate-0"
               >→</span
             >
-            <div class="min-w-0 pt-2">
+            <div class="min-w-0 sm:pt-2">
               <FloatLabel variant="on">
-                <Select
-                  :model-value="replacementProductId"
-                  input-id="archive-replacement-product"
-                  :options="commonReplacementOptions"
-                  option-label="name"
-                  option-value="id"
-                  :placeholder="commonReplacementOptions.length ? undefined : 'Нет общей замены'"
-                  :pt="{ emptyMessage: { class: 'text-sm' } }"
-                  size="small"
-                  class="w-full"
-                  filter
-                  show-clear
-                  fluid
-                  :disabled="busy || !commonReplacementOptions.length"
-                  @update:model-value="replacementProductId = $event"
-                />
-                <label for="archive-replacement-product" class="text-xs">
-                  {{ productTypeLabels[plan.root.type] }}
-                </label>
+                <IconField class="w-full">
+                  <InputIcon class="pi pi-search" />
+                  <AutoComplete
+                    ref="replacementSearch"
+                    :model-value="replacementSearchValue"
+                    input-id="archive-replacement-product"
+                    :suggestions="replacementSuggestions"
+                    option-label="name"
+                    size="small"
+                    class="w-full"
+                    :overlay-style="replacementOverlayStyle"
+                    fluid
+                    show-clear
+                    force-selection
+                    :min-length="2"
+                    :disabled="busy || !commonReplacementOptions.length"
+                    :placeholder="commonReplacementOptions.length ? undefined : 'Нет общей замены'"
+                    :pt="{ pcInputText: { root: { maxlength: 160 } } }"
+                    @complete="replacementQuery = $event.query"
+                    @update:model-value="updateReplacementSearchValue"
+                    @item-select="selectReplacementProduct"
+                    @clear="clearReplacementProduct"
+                    @before-show="prepareReplacementOverlay"
+                  >
+                    <template #option="{ option }">
+                      <span class="block min-w-0 truncate">{{ option.name }}</span>
+                    </template>
+                    <template #empty>
+                      <span class="text-sm">Ничего не найдено</span>
+                    </template>
+                  </AutoComplete>
+                </IconField>
+                <label for="archive-replacement-product" class="text-xs">Найти замену</label>
               </FloatLabel>
             </div>
           </div>
@@ -177,23 +188,37 @@
             @click="visible = false"
           />
           <Button
-            :label="mode === 'REPLACE' ? 'Подтвердить замену' : 'Заменить в активных'"
             size="small"
             severity="success"
             :outlined="mode !== 'REPLACE'"
             :loading="busy && mode === 'REPLACE'"
             :disabled="busy || !plan.canReplace || (mode === 'REPLACE' && !replacementProductId)"
             @click="selectMode('REPLACE')"
-          />
+          >
+            <template #default>
+              <span class="sm:hidden">{{ mode === "REPLACE" ? "Подтвердить" : "Заменить" }}</span>
+              <span class="hidden sm:inline">{{
+                mode === "REPLACE" ? "Подтвердить замену" : "Заменить в активных"
+              }}</span>
+            </template>
+          </Button>
           <Button
-            :label="mode === 'ARCHIVE_CHAIN' ? 'Подтвердить архивацию' : 'Архивировать связанные'"
             size="small"
             severity="danger"
             :outlined="mode !== 'ARCHIVE_CHAIN'"
             :loading="busy && mode === 'ARCHIVE_CHAIN'"
             :disabled="busy || (mode === 'ARCHIVE_CHAIN' && confirmationName !== plan.root.name)"
             @click="selectMode('ARCHIVE_CHAIN')"
-          />
+          >
+            <template #default>
+              <span class="sm:hidden">{{
+                mode === "ARCHIVE_CHAIN" ? "Подтвердить" : "Архивировать"
+              }}</span>
+              <span class="hidden sm:inline">{{
+                mode === "ARCHIVE_CHAIN" ? "Подтвердить архивацию" : "Архивировать связанные"
+              }}</span>
+            </template>
+          </Button>
         </div>
       </template>
     </template>
@@ -226,7 +251,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
+import IconField from "primevue/iconfield";
+import InputIcon from "primevue/inputicon";
 import { ArchiveRequestError, useProductArchive } from "../composables/useProductArchive";
 import type { ProductArchivePlan } from "../composables/useProductArchive";
 import { activeProductPath, productTypeLabels } from "../product-links";
@@ -241,15 +268,22 @@ const props = defineProps<{
   productName: string;
   canManage: boolean;
   iconOnly?: boolean;
+  showIcon?: boolean;
+  buttonVariant?: "outlined" | "text";
+  buttonClass?: string;
   stayOnPage?: boolean;
 }>();
-const emit = defineEmits<{ archived: [] }>();
+const emit = defineEmits<{ trigger: []; dismiss: []; archived: [] }>();
+type ArchiveReplacementOption = ProductArchivePlan["activeUsages"][number]["replacements"][number];
 const { archive, archivePlan } = useProductArchive(
   () => props.companyId,
   () => props.venueId,
 );
 const { open: openProductDrawer, target: productDrawerTarget } = useWorkspaceProductDrawer();
 const visible = ref(false);
+watch(visible, (isVisible, wasVisible) => {
+  if (wasVisible && !isVisible) emit("dismiss");
+});
 const busy = ref(false);
 const loadingPlan = ref(false);
 const errorMessage = ref("");
@@ -257,6 +291,10 @@ const planChanged = ref(false);
 const plan = ref<ProductArchivePlan | null>(null);
 const mode = ref<"REPLACE" | "ARCHIVE_CHAIN" | null>(null);
 const replacementProductId = ref<string | null>(null);
+const replacementSearchValue = ref<string | ArchiveReplacementOption | null>(null);
+const replacementQuery = ref("");
+const replacementSearch = ref<{ $el: HTMLElement } | null>(null);
+const replacementOverlayStyle = ref<Record<string, string>>({});
 const confirmationName = ref("");
 const basePath = computed(() => `/app/companies/${props.companyId}/venues/${props.venueId}`);
 const hasActiveUsages = computed(() =>
@@ -306,6 +344,13 @@ const commonReplacementOptions = computed(() => {
     for (const id of allowed) if (!usageIds.has(id)) allowed.delete(id);
   }
   return usages[0]!.replacements.filter(({ id }) => allowed.has(id));
+});
+const replacementSuggestions = computed(() => {
+  const query = replacementQuery.value.trim().toLocaleLowerCase();
+  if (query.length < 2) return [];
+  return commonReplacementOptions.value
+    .filter(({ name }) => name.toLocaleLowerCase().includes(query))
+    .slice(0, 20);
 });
 const usageTypePrepositions = {
   INGREDIENT: "ингредиентах",
@@ -361,6 +406,8 @@ async function loadPlan(): Promise<boolean> {
   plan.value = null;
   mode.value = null;
   replacementProductId.value = null;
+  replacementSearchValue.value = null;
+  replacementQuery.value = "";
   confirmationName.value = "";
   try {
     plan.value = await archivePlan(props.productId);
@@ -378,6 +425,50 @@ async function loadPlan(): Promise<boolean> {
 async function open(): Promise<void> {
   if (!(await loadPlan())) visible.value = true;
   else visible.value = true;
+}
+
+function handleTrigger(): void {
+  emit("trigger");
+  void open();
+}
+
+function prepareReplacementOverlay(): void {
+  const input = replacementSearch.value?.$el.querySelector("input");
+  if (!input) return;
+
+  const width = `${input.getBoundingClientRect().width}px`;
+  replacementOverlayStyle.value = { width, minWidth: width, maxWidth: width };
+}
+
+function updateReplacementSearchValue(value: unknown): void {
+  if (typeof value === "string") {
+    replacementSearchValue.value = value;
+    // PrimeVue opens the overlay when suggestions change after its complete event.
+    if (value.trim().length < 2) replacementQuery.value = "";
+    replacementProductId.value = null;
+    return;
+  }
+
+  if (value && typeof value === "object" && "id" in value && "name" in value) {
+    replacementSearchValue.value = value as ArchiveReplacementOption;
+    replacementProductId.value = (value as ArchiveReplacementOption).id;
+    replacementQuery.value = "";
+    return;
+  }
+
+  clearReplacementProduct();
+}
+
+function selectReplacementProduct(event: { value: ArchiveReplacementOption }): void {
+  replacementSearchValue.value = event.value;
+  replacementProductId.value = event.value.id;
+  replacementQuery.value = "";
+}
+
+function clearReplacementProduct(): void {
+  replacementSearchValue.value = null;
+  replacementProductId.value = null;
+  replacementQuery.value = "";
 }
 
 async function retryPlan(): Promise<void> {
@@ -409,6 +500,8 @@ function selectMode(nextMode: "REPLACE" | "ARCHIVE_CHAIN"): void {
   }
   mode.value = nextMode;
   replacementProductId.value = null;
+  replacementSearchValue.value = null;
+  replacementQuery.value = "";
   confirmationName.value = "";
 }
 

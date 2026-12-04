@@ -31,7 +31,7 @@ import { useProductAnalytics } from "~/features/analytics/composables/useProduct
 export type CocktailCardResponseDto = productsControllerGetCocktailResponse200["data"];
 type CocktailGarnishOptionResponseDto =
   productsControllerListCocktailGarnishesResponse200["data"][number];
-type CocktailListItemResponseDto = productsControllerListCocktailsResponse200["data"][number];
+type CocktailListPageResponseDto = productsControllerListCocktailsResponse200["data"];
 type ProductCreatedDto = productsControllerCreateCocktailResponse201["data"];
 type UpdatedCocktailDto = productsControllerUpdateCocktailResponse200["data"];
 type ProductReferencesResponseDto = productsControllerGetReferencesResponse200["data"];
@@ -66,6 +66,12 @@ export function useCocktails(
       )
     : identity.apiFetch;
   const normalizedSearch = computed(() => searchText.value.trim());
+  const { pageSize, pageSizeOptions, setPageSize } = usePageSizePreference();
+  const currentPage = computed(() => {
+    const page = Number.parseInt(String(route.query.page ?? "1"), 10);
+    return Math.max(Number.isFinite(page) ? page : 1, 1);
+  });
+  const first = computed(() => (currentPage.value - 1) * pageSize.value);
   const hasWorkspace = computed(() =>
     Boolean(company.value && venue.value && toValue(options.enabled ?? true)),
   );
@@ -77,6 +83,8 @@ export function useCocktails(
     normalizedSearch.value,
     categoryId.value,
     workflowStatus.value,
+    currentPage.value,
+    pageSize.value,
   ]);
   const referencesKey = computed(() => [
     "product-references",
@@ -102,11 +110,13 @@ export function useCocktails(
     );
     watch(
       [normalizedSearch, categoryId, workflowStatus],
-      () => {
+      (values, previousValues) => {
         const query = { ...route.query } as Record<string, string | undefined>;
         assignQuery(query, "query", normalizedSearch.value);
         assignQuery(query, "category", categoryId.value);
         assignQuery(query, "status", workflowStatus.value === "ALL" ? null : workflowStatus.value);
+        if (previousValues && values.some((value, index) => value !== previousValues[index]))
+          delete query.page;
         if (
           Object.keys(query).length !== Object.keys(route.query).length ||
           Object.keys(query).some((key) => query[key] !== route.query[key])
@@ -122,7 +132,7 @@ export function useCocktails(
     queryKey: listKey,
     enabled: hasWorkspace,
     retry: false,
-    queryFn: async ({ signal }): Promise<CocktailListItemResponseDto[]> => {
+    queryFn: async ({ signal }): Promise<CocktailListPageResponseDto> => {
       const response = await productsControllerListCocktails(
         company.value,
         venue.value,
@@ -130,13 +140,40 @@ export function useCocktails(
           query: normalizedSearch.value || undefined,
           categoryId: categoryId.value || undefined,
           workflowStatus: workflowStatus.value,
+          offset: first.value,
+          limit: pageSize.value,
         },
         { credentials: "include", signal },
         productApiFetch,
       );
-      return requestApi<CocktailListItemResponseDto[]>(Promise.resolve(response));
+      return requestApi<CocktailListPageResponseDto>(Promise.resolve(response));
     },
   });
+
+  const totalRecords = computed(() => listQuery.data.value?.totalRecords ?? 0);
+  const totalPages = computed(() => Math.max(1, Math.ceil(totalRecords.value / pageSize.value)));
+  function handlePageChange(event: { page: number; rows: number }): void {
+    setPageSize(event.rows);
+    const query = { ...route.query };
+    if (event.page === 0) delete query.page;
+    else query.page = String(event.page + 1);
+    void router.replace({ query });
+  }
+  watch(
+    () => listQuery.data.value,
+    (page) => {
+      if (!page) return;
+      const total = page.totalRecords;
+      if (total > 0 && currentPage.value > totalPages.value) {
+        const query = { ...route.query, page: String(totalPages.value) };
+        void router.replace({ query });
+      } else if (total === 0 && currentPage.value > 1) {
+        const query = { ...route.query };
+        delete query.page;
+        void router.replace({ query });
+      }
+    },
+  );
 
   const referencesQuery = useQuery({
     queryKey: referencesKey,
@@ -317,6 +354,11 @@ export function useCocktails(
     createLocalReferenceValue,
     garnishesQuery,
     listQuery,
+    pageSize,
+    pageSizeOptions,
+    first,
+    totalRecords,
+    handlePageChange,
     referencesQuery,
     searchText,
     updateCocktail,

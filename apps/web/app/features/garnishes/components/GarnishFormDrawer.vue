@@ -17,7 +17,7 @@
     <form
       v-else
       id="garnish-form"
-      class="flex flex-col gap-5 pt-3"
+      class="flex flex-col gap-4 pt-3"
       :inert="saving"
       @submit.prevent="submit"
     >
@@ -92,17 +92,18 @@
           <label for="garnish-technology" class="text-xs">Технология приготовления</label>
         </FloatLabel>
       </div>
-      <div class="grid gap-4 sm:grid-cols-[1fr_10rem]">
+      <div class="grid grid-cols-[minmax(0,1fr)_6rem] gap-4 sm:grid-cols-[1fr_10rem]">
         <div class="flex flex-col gap-2">
           <FloatLabel variant="on">
             <InputText
               id="garnish-output"
-              v-model="outputAmount"
+              :model-value="outputAmount"
               inputmode="decimal"
+              :maxlength="MAX_PRODUCT_AMOUNT_LENGTH"
               size="small"
               fluid
               :invalid="Boolean(errors.outputAmount)"
-              @input="markDirty"
+              @update:model-value="updateOutputAmount"
             />
             <label for="garnish-output" class="text-xs">Фактический выход</label>
           </FloatLabel>
@@ -179,6 +180,7 @@
     header="Закрыть форму?"
     class="dialog-size-sm"
     :pt="{ pcCloseButton: { root: { class: '!rounded-md' } } }"
+    :draggable="false"
   >
     <p class="text-sm text-color-secondary">Несохранённые изменения будут потеряны.</p>
     <template #footer>
@@ -210,6 +212,11 @@ import type {
   ProductsControllerUpdateGarnishMutationBody as UpdateGarnishDto,
 } from "@bartech/api-client";
 import type { ProductSearchItem } from "~/features/products/types";
+import {
+  MAX_PRODUCT_AMOUNT,
+  MAX_PRODUCT_AMOUNT_LENGTH,
+  sanitizeProductAmountInput,
+} from "~/features/products/utils/amount-input";
 import GarnishComponentRows, {
   type GarnishComponentErrors,
   type GarnishComponentRow,
@@ -264,7 +271,7 @@ const componentErrors = ref<GarnishComponentErrors[]>([]);
 const validationAttempted = ref(false);
 const validatedComponentKeys = ref(new Set<string>());
 const amountConstraintMessage =
-  "Количество должно быть не менее 0,001 и содержать не более трёх знаков после запятой.";
+  "Количество должно быть от 0,001 до 999 999 999,999 и содержать не более трёх знаков после запятой.";
 const componentRowsKey = ref(0);
 const impact = ref<GarnishImpact | null>(null);
 const pendingInput = ref<UpdateGarnishDto | null>(null);
@@ -335,6 +342,10 @@ watch(
 function markDirty(): void {
   dirty.value = true;
   clearImpact();
+}
+function updateOutputAmount(value: string | number | null): void {
+  outputAmount.value = sanitizeProductAmountInput(value ?? "");
+  markDirty();
 }
 function reset(): void {
   componentRowsKey.value += 1;
@@ -552,6 +563,7 @@ const schema = z
           amount: z
             .number({ error: "Укажите количество компонента." })
             .min(0.001, amountConstraintMessage)
+            .max(MAX_PRODUCT_AMOUNT, amountConstraintMessage)
             .refine((value) => Number(value.toFixed(3)) === value, amountConstraintMessage),
         }),
       )
@@ -561,11 +573,16 @@ const schema = z
   .superRefine((value, context) => {
     if (!value.outputAmount.trim() && !value.outputUnitId) return;
     const amount = Number(value.outputAmount.replace(",", "."));
-    if (!Number.isFinite(amount) || amount <= 0)
+    if (
+      !Number.isFinite(amount) ||
+      amount < 0.001 ||
+      amount > MAX_PRODUCT_AMOUNT ||
+      Number(amount.toFixed(3)) !== amount
+    )
       context.addIssue({
         code: "custom",
         path: ["outputAmount"],
-        message: "Укажите положительный выход.",
+        message: "Выход должен быть от 0,001 до 999 999 999,999.",
       });
     if (!z.string().uuid().safeParse(value.outputUnitId).success)
       context.addIssue({

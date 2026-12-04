@@ -8,23 +8,29 @@
     @update:visible="emit('update:visible', $event)"
   >
     <template #header="{ class: titleClass }">
-      <div class="flex min-w-0 flex-wrap items-center gap-2">
-        <span :class="[titleClass, 'leading-none']">{{
-          product?.name ?? "Карточка продукта"
-        }}</span>
-        <Tag
-          v-if="product"
-          :value="productTypeLabels[product.type]"
-          severity="secondary"
-          :pt="compactTagPt"
-        />
-        <Tag
-          v-if="product?.category"
-          :value="product.category"
-          severity="secondary"
-          :pt="compactTagPt"
-        />
-        <Tag v-if="product" value="В архиве" severity="secondary" :pt="compactTagPt" />
+      <div class="flex min-w-0 flex-1 flex-col items-start gap-2 sm:flex-row sm:items-center">
+        <span
+          :class="[
+            titleClass,
+            'w-full min-w-0 flex-1 truncate whitespace-nowrap leading-none sm:w-auto',
+          ]"
+          >{{ product?.name ?? "Карточка продукта" }}</span
+        >
+        <div class="flex max-w-full flex-wrap items-center gap-2 sm:contents">
+          <Tag
+            v-if="product"
+            :value="productTypeLabels[product.type]"
+            severity="secondary"
+            :pt="compactTagPt"
+          />
+          <Tag
+            v-if="product?.category"
+            :value="product.category"
+            severity="secondary"
+            :pt="compactTagPt"
+          />
+          <Tag v-if="product" value="В архиве" severity="secondary" :pt="compactTagPt" />
+        </div>
       </div>
     </template>
     <Message v-if="cardQuery.isError.value" severity="error" :closable="false">
@@ -203,6 +209,7 @@
           :venue-id="venueId"
           :product-id="product.id"
           :product-type="product.type"
+          @restored="emit('restored', $event)"
         >
           <template #trigger="{ open, loading }">
             <Button
@@ -247,6 +254,7 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{
   "update:visible": [visible: boolean];
+  restored: [productId: string];
   deleted: [productId: string];
 }>();
 const companyId = computed(() => props.workspace.company.id);
@@ -269,7 +277,7 @@ const cardPt = { body: { class: "!p-0" }, content: { class: "!p-0" } };
 const sectionHeadingStyle = { backgroundColor: "var(--p-surface-50)" };
 const sectionMarkerStyle = { backgroundColor: "var(--p-primary-color)" };
 const drawerPt = {
-  header: { class: "!items-center" },
+  header: { class: "!items-start sm:!items-center" },
   title: { style: { fontSize: "1.25rem", fontWeight: "600" } },
   root: { class: "h-full" },
   content: { class: "flex min-h-0 flex-1 flex-col overflow-hidden" },

@@ -48,38 +48,62 @@
       </div>
     </aside>
 
-    <div
-      class="fixed inset-x-0 top-0 z-10 border-b border-surface bg-surface-0 p-3 lg:hidden"
-      style="border-color: var(--p-content-border-color)"
+    <header
+      class="fixed inset-x-0 top-0 z-10 border-surface p-3 lg:hidden"
+      :class="isHome ? 'border-b-0' : 'border-b'"
+      style="
+        border-color: var(--p-content-border-color);
+        background-color: var(--p-content-background);
+      "
     >
-      <div class="mb-2 flex items-center justify-between">
-        <NuxtLink
-          to="/"
-          class="text-sm font-bold uppercase tracking-[0.2em]"
-          style="color: var(--p-button-text-primary-color)"
-        >
-          IndieBar
-        </NuxtLink>
+      <div class="flex min-w-0 items-center justify-between gap-2">
+        <div class="min-w-0">
+          <NuxtLink
+            to="/"
+            class="truncate text-sm font-bold uppercase tracking-[0.2em]"
+            style="color: var(--p-button-text-primary-color)"
+          >
+            IndieBar
+          </NuxtLink>
+        </div>
+        <div class="mobile-workspace-actions flex shrink-0 items-center gap-1">
+          <WorkspaceActionBar class="mobile-action-icons" />
+          <AccountProfileButton
+            :full-name="fullName"
+            :compact-name="firstName"
+            @open="profileVisible = true"
+          />
+          <Button
+            type="button"
+            icon="pi pi-bars"
+            aria-label="Открыть меню"
+            severity="secondary"
+            variant="outlined"
+            size="small"
+            class="app-icon-button shrink-0"
+            @click="menuVisible = true"
+          />
+        </div>
       </div>
-      <WorkspaceIdentity
-        :workspace="workspace"
-        :workplaces="workplaces"
-        :full-name="fullName"
-        @switch="switchWorkspace"
-      />
-    </div>
+      <div v-if="isHome" class="mt-2 min-w-0">
+        <slot name="home-search" />
+      </div>
+    </header>
 
     <main
-      class="min-w-0 flex-1 px-4 pb-24 pt-28 sm:px-6 lg:px-8 lg:pb-8 lg:pt-4"
+      class="min-w-0 flex-1 px-4 pb-16 pt-16 sm:px-6 lg:px-8 lg:pb-8 lg:pt-4"
       :class="
         isSchedulePage
           ? 'flex h-dvh min-h-0 flex-col overflow-hidden'
           : isHome
-            ? 'lg:flex lg:h-dvh lg:min-h-0 lg:flex-col lg:overflow-y-auto'
+            ? 'pt-28 lg:flex lg:h-dvh lg:min-h-0 lg:flex-col lg:overflow-y-auto'
             : ''
       "
     >
-      <div class="mb-3 flex min-w-0 shrink-0 items-center gap-2">
+      <div
+        class="mb-3 min-w-0 shrink-0 items-center gap-2"
+        :class="isHome ? 'hidden lg:flex' : 'flex'"
+      >
         <div v-if="$slots['page-title']" class="min-w-0 flex-1">
           <slot name="page-title" />
         </div>
@@ -89,8 +113,12 @@
         <div v-else class="xl:hidden">
           <WorkspaceProductSearch :workspace="workspace" mode="trigger" />
         </div>
-        <WorkspaceActionBar class="ml-auto" />
-        <AccountProfileButton :full-name="fullName" @open="profileVisible = true" />
+        <WorkspaceActionBar class="ml-auto hidden lg:flex" />
+        <AccountProfileButton
+          class="hidden lg:block"
+          :full-name="fullName"
+          @open="profileVisible = true"
+        />
       </div>
       <CompanyClosureBanner :company-id="workspace.company.id" />
       <div v-if="isSchedulePage" class="flex min-h-0 min-w-0 flex-1 flex-col">
@@ -103,68 +131,34 @@
     </main>
 
     <WorkspaceProductDrawer :workspace="workspace" />
-    <nav
-      aria-label="Мобильная навигация"
-      class="fixed inset-x-0 bottom-0 z-10 flex border-t border-surface bg-surface-0 p-1 lg:hidden"
-      style="border-color: var(--p-content-border-color)"
-    >
-      <Button
-        v-for="item in mobileQuickItems"
-        :key="item.key"
-        :label="item.label"
-        :to="item.to"
-        as="router-link"
-        severity="secondary"
-        variant="text"
-        size="small"
-        class="min-w-0 flex-1 px-1 text-xs"
-        :class="{ 'workspace-nav-active': item.active }"
-        :aria-current="item.active ? 'page' : undefined"
-      />
-      <Button
-        v-if="supportUnreadCount > 0"
-        severity="secondary"
-        variant="text"
-        size="small"
-        class="flex min-w-0 flex-1 items-center justify-center gap-1 px-1 text-xs"
-        :class="{ 'workspace-nav-active': isMoreActive }"
-        @click="moreVisible = true"
-      >
-        <span>Ещё</span>
-        <Badge :value="supportUnreadCount" severity="success" size="small" />
-      </Button>
-      <Button
-        v-else
-        label="Ещё"
-        severity="secondary"
-        variant="text"
-        size="small"
-        class="min-w-0 flex-1 px-1 text-xs"
-        :class="{ 'workspace-nav-active': isMoreActive }"
-        @click="moreVisible = true"
-      />
-    </nav>
-
-    <Drawer
-      v-model:visible="moreVisible"
-      dismissable
-      header="Разделы"
-      position="right"
-      class="drawer-size-sm"
-      :pt="{ pcCloseButton: { root: { class: '!rounded-md' } } }"
+    <footer
+      class="fixed inset-x-0 bottom-0 z-20 border-t border-surface px-3 py-2 lg:hidden"
+      style="
+        border-color: var(--p-content-border-color);
+        background-color: var(--p-content-background);
+      "
     >
       <WorkspaceIdentity
         :workspace="workspace"
         :workplaces="workplaces"
         :full-name="fullName"
         :show-full-name="false"
-        class="mb-6 border-b border-surface pb-4"
-        style="border-color: var(--p-content-border-color)"
+        layout="horizontal"
         @switch="switchWorkspace"
       />
+    </footer>
+
+    <Drawer
+      v-model:visible="menuVisible"
+      dismissable
+      header="Меню"
+      position="right"
+      class="drawer-size-sm"
+      :pt="{ pcCloseButton: { root: { class: '!rounded-md' } } }"
+    >
       <PanelMenu
         v-model:expanded-keys="expandedKeys"
-        :model="moreMenuItems"
+        :model="menuItems"
         class="workspace-panel-menu w-full"
         :pt="supportMenuPt"
       >
@@ -179,11 +173,6 @@
           />
         </template>
       </PanelMenu>
-      <p
-        class="mt-6 truncate border-t border-surface pt-4 text-center text-xs text-color-secondary"
-      >
-        {{ fullName }}
-      </p>
     </Drawer>
     <AccountProfileDrawer v-model:visible="profileVisible" />
   </div>
@@ -211,7 +200,7 @@ const supportUnreadCount = computed(() => supportUnread.data.value?.totalCount ?
 const supportMenuPt = {
   headerLink: { class: "!flex !items-center" },
 };
-const moreVisible = ref(false);
+const menuVisible = ref(false);
 const expandedKeys = useState<Record<string, boolean>>(
   `workspace-navigation-expanded-${props.workspace.company.id}-${props.workspace.venue.id}`,
   () => ({ catalog: true, team: true, management: true }),
@@ -235,6 +224,7 @@ const paths = computed(() => ({
 const isHome = computed(() => route.path === homePath.value);
 const isSchedulePage = computed(() => route.path === paths.value.schedule);
 const profileVisible = ref(false);
+const firstName = computed(() => props.fullName.trim().split(/\s+/)[0] ?? props.fullName);
 
 function isPathActive(path: string): boolean {
   return route.path === path || route.path.startsWith(`${path}/`);
@@ -245,7 +235,7 @@ function linkItem(label: string, to: string, active: boolean): MenuItem {
     label,
     class: active ? "workspace-menu-item-active" : undefined,
     command: () => {
-      moreVisible.value = false;
+      menuVisible.value = false;
       return navigateTo(to);
     },
   };
@@ -305,35 +295,9 @@ const menuItems = computed<MenuItem[]>(() => {
   items.push(supportItem);
   return items;
 });
-const moreMenuItems = computed(() => menuItems.value.filter((item) => item.label !== "Главная"));
-const mobileQuickItems = computed(() =>
-  menuItems.value
-    .flatMap((item) => item.items ?? [item])
-    .filter(
-      (item) =>
-        typeof item.label === "string" &&
-        ["Главная", "Коктейли", "Заготовки", "Гарниры"].includes(item.label),
-    )
-    .map((item) => {
-      const { to, label } = getMenuLink(typeof item.label === "string" ? item.label : "");
-      return { key: label, label, to, active: isPathActive(to) };
-    }),
-);
-const isMoreActive = computed(() => mobileQuickItems.value.every((item) => !item.active));
-
 function switchWorkspace(workspace: Workspace): void {
-  moreVisible.value = false;
+  menuVisible.value = false;
   emit("switch", workspace);
-}
-
-function getMenuLink(label: string): { label: string; to: string } {
-  const links: Record<string, string> = {
-    Главная: homePath.value,
-    Коктейли: paths.value.cocktails,
-    Заготовки: paths.value.preparations,
-    Гарниры: paths.value.garnishes,
-  };
-  return { label, to: links[label] ?? homePath.value };
 }
 </script>
 
@@ -371,13 +335,11 @@ function getMenuLink(label: string): { label: string; to: string } {
   background: var(--p-navigation-item-focus-background);
 }
 
-:deep(.p-button.workspace-nav-active) {
-  color: var(--p-navigation-item-active-color);
-  background: var(--p-navigation-item-active-background);
+:deep(.mobile-action-icons .p-button.app-icon-button:first-child) {
+  order: 2;
 }
 
-:deep(.p-button.workspace-nav-active:hover) {
-  color: var(--p-navigation-item-focus-color);
-  background: var(--p-navigation-item-focus-background);
+:deep(.mobile-action-icons .p-button.app-icon-button:last-child) {
+  order: 1;
 }
 </style>

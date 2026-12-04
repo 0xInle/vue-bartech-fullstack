@@ -8,6 +8,7 @@
     header="Выйти из компании?"
     class="dialog-size-sm"
     :pt="{ pcCloseButton: { root: { class: '!rounded-md' } } }"
+    :draggable="false"
   >
     <form class="space-y-3 pt-2" novalidate @submit.prevent="submit">
       <div v-if="errorMessage" class="p-1">
@@ -41,9 +42,7 @@
           required
           :disabled="busy"
         />
-        <label for="company-exit-confirmation" class="text-xs">
-          Введите название компании для подтверждения
-        </label>
+        <label for="company-exit-confirmation" class="text-xs"> Название компании </label>
       </FloatLabel>
       <div class="grid grid-cols-2 gap-2">
         <Button

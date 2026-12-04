@@ -3,7 +3,7 @@
     <Button
       v-tooltip.top="{ value: 'Справочный центр', class: 'app-tooltip' }"
       as="router-link"
-      to="/docs"
+      :to="documentationPath"
       icon="pi pi-question-circle"
       aria-label="Справочный центр"
       severity="secondary"
@@ -29,5 +29,10 @@
 <script setup lang="ts">
 import { useColorScheme } from "~/composables/useColorScheme";
 
+const route = useRoute();
+const documentationPath = computed(() => ({
+  path: "/docs",
+  query: { returnTo: route.fullPath },
+}));
 const { colorScheme, toggleColorScheme } = useColorScheme();
 </script>

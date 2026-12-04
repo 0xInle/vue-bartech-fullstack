@@ -42,7 +42,7 @@ import type {
   ArchiveRestoreResultDto,
   CocktailCardResponseDto,
   CocktailGarnishOptionResponseDto,
-  CocktailListItemResponseDto,
+  CocktailListResponseDto,
   CompanyProductsControllerGetCompanyProductParams,
   CompanyProductsControllerSearchCompanyParams,
   CostCalculationRequestDto,
@@ -57,8 +57,8 @@ import type {
   CreatePreparationDto,
   GarnishCardResponseDto,
   GarnishImpactResponseDto,
-  GarnishListItemResponseDto,
-  LocalIngredientListItemResponseDto,
+  GarnishListResponseDto,
+  LocalIngredientListResponseDto,
   PermanentDeleteConflictDto,
   PermanentDeleteDto,
   PermanentDeletePlanDto,
@@ -66,7 +66,7 @@ import type {
   PreparationCardResponseDto,
   PreparationCategoryResponseDto,
   PreparationImpactResponseDto,
-  PreparationListItemResponseDto,
+  PreparationListResponseDto,
   ProductCreatedDto,
   ProductReferencesResponseDto,
   ProductSearchItemResponseDto,
@@ -328,7 +328,7 @@ export const useProductsControllerCalculateCost = <TError = void,
       return useMutation(getProductsControllerCalculateCostMutationOptions(options), queryClient);
     }
     export type productsControllerListLocalIngredientsResponse200 = {
-  data: LocalIngredientListItemResponseDto[]
+  data: LocalIngredientListResponseDto
   status: 200
 }
 
@@ -1400,7 +1400,7 @@ export const useProductsControllerRestoreProduct = <TError = void | ArchiveConfl
       return useMutation(getProductsControllerRestoreProductMutationOptions(options), queryClient);
     }
     export type productsControllerListGarnishesResponse200 = {
-  data: GarnishListItemResponseDto[]
+  data: GarnishListResponseDto
   status: 200
 }
 
@@ -1894,7 +1894,7 @@ export const useProductsControllerUpdateGarnish = <TError = void | GarnishImpact
       return useMutation(getProductsControllerUpdateGarnishMutationOptions(options), queryClient);
     }
     export type productsControllerListPreparationsResponse200 = {
-  data: PreparationListItemResponseDto[]
+  data: PreparationListResponseDto
   status: 200
 }
 
@@ -2388,7 +2388,7 @@ export const useProductsControllerUpdatePreparation = <TError = void | Preparati
       return useMutation(getProductsControllerUpdatePreparationMutationOptions(options), queryClient);
     }
     export type productsControllerListCocktailsResponse200 = {
-  data: CocktailListItemResponseDto[]
+  data: CocktailListResponseDto
   status: 200
 }
 

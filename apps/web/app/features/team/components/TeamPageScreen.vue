@@ -13,18 +13,37 @@
     @switch="switchWorkspace"
   >
     <template #page-title>
-      <h1 class="text-xl font-semibold">График работы</h1>
+      <div class="flex w-full min-w-0 items-center gap-2">
+        <h1 class="whitespace-nowrap text-xl font-semibold">График работы</h1>
+        <div class="ml-auto flex shrink-0 items-center gap-1 xl:hidden">
+          <ScheduleLegendPopover />
+          <Button
+            v-tooltip.top="{
+              value: isScheduleFullscreen ? 'Свернуть график' : 'Развернуть график',
+              class: 'app-tooltip',
+            }"
+            :icon="isScheduleFullscreen ? 'pi pi-compress' : 'pi pi-expand'"
+            severity="secondary"
+            variant="outlined"
+            size="small"
+            :aria-label="isScheduleFullscreen ? 'Свернуть график' : 'Развернуть график'"
+            @click="isScheduleFullscreen = !isScheduleFullscreen"
+          />
+        </div>
+      </div>
     </template>
-    <TeamManagementScreen :workspace="workspace" />
+    <TeamManagementScreen v-model:fullscreen="isScheduleFullscreen" :workspace="workspace" />
   </WorkspaceShell>
 </template>
 
 <script setup lang="ts">
 import { compactMessagePt } from "~/utils/primevue-message";
 import WorkspaceShell from "~/features/workspace/components/WorkspaceShell.vue";
+import ScheduleLegendPopover from "~/features/schedule/components/ScheduleLegendPopover.vue";
 import { useVenueWorkspace } from "~/features/workspace/composables/useVenueWorkspace";
 import TeamManagementScreen from "./TeamManagementScreen.vue";
 
 const { currentUser, errorMessage, loading, switchWorkspace, workspace, workplaces } =
   useVenueWorkspace();
+const isScheduleFullscreen = ref(false);
 </script>

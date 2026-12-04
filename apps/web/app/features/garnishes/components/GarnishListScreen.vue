@@ -11,16 +11,21 @@
     @switch="switchWorkspace"
   >
     <template #page-title>
-      <h1 class="text-xl font-semibold tracking-tight">Гарниры</h1>
+      <div class="flex w-full min-w-0 items-center justify-between gap-2">
+        <h1 class="text-xl font-semibold tracking-tight">Гарниры</h1>
+        <div v-if="canManage" class="lg:hidden">
+          <Button
+            label="Создать гарнир"
+            size="small"
+            class="shrink-0 whitespace-nowrap"
+            @click="drawerVisible = true"
+          />
+        </div>
+      </div>
     </template>
     <section class="w-full">
       <div
-        class="mt-5 grid items-center gap-3 pt-2"
-        :class="
-          canManage
-            ? 'sm:grid-cols-[minmax(0,1fr)_12rem_auto]'
-            : 'sm:grid-cols-[minmax(0,1fr)_12rem]'
-        "
+        class="mt-5 grid gap-3 pt-2 lg:grid-cols-[minmax(0,1fr)_10rem_auto] xl:grid-cols-[minmax(0,1fr)_12rem_auto]"
       >
         <FloatLabel variant="on" class="min-w-0"
           ><IconField
@@ -48,13 +53,14 @@
           />
           <label for="garnish-workflow-status-filter" class="text-xs">Статус</label>
         </FloatLabel>
-        <Button
-          v-if="canManage"
-          label="Создать гарнир"
-          size="small"
-          class="w-full whitespace-nowrap sm:w-auto"
-          @click="drawerVisible = true"
-        />
+        <div v-if="canManage" class="hidden lg:block">
+          <Button
+            label="Создать гарнир"
+            size="small"
+            class="whitespace-nowrap"
+            @click="drawerVisible = true"
+          />
+        </div>
       </div>
       <Message
         v-if="listQuery.isError.value"
@@ -65,126 +71,94 @@
         >Не удалось загрузить гарниры. Попробуйте обновить страницу.</Message
       >
       <div v-else-if="listQuery.isLoading.value" class="mt-5"><LoadingIndicator screen /></div>
-      <div v-else-if="garnishes.length" class="mt-5">
-        <DataTable
-          :value="garnishes"
-          data-key="id"
-          size="small"
-          row-hover
-          class="product-list-table hidden text-sm md:block"
-          :pt="tablePt"
-          @row-click="openGarnish"
-        >
-          <Column field="name" header="Название" :pt="columnPt"
-            ><template #body="{ data }"
-              ><span class="font-medium">{{ data.name }}</span></template
-            ></Column
+      <div v-else-if="garnishes.length" class="mt-5 min-w-0">
+        <div class="min-w-0 overflow-x-auto">
+          <DataTable
+            :value="garnishes"
+            data-key="id"
+            size="small"
+            scrollable
+            row-hover
+            class="catalog-list-table product-list-table w-full text-sm"
+            :class="{ 'catalog-list-table--has-actions': hasActions }"
+            :pt="tablePt"
+            @row-click="openGarnish"
           >
-          <Column
-            header="Статус"
-            style="width: 1%; white-space: nowrap"
-            header-class="px-2"
-            body-class="px-2"
-            :pt="columnPt"
-            ><template #body="{ data }"
-              ><Tag
-                :value="data.workflowStatus === 'IN_DEVELOPMENT' ? 'Проработка' : 'Активен'"
-                :severity="data.workflowStatus === 'IN_DEVELOPMENT' ? 'warn' : 'success'"
-                :pt="compactTagPt" /></template
-          ></Column>
-          <Column
-            v-if="hasActions"
-            header=""
-            style="width: 30px; min-width: 30px; max-width: 30px"
-            header-class="!p-0"
-            body-class="!p-0"
-          />
-          <Column
-            v-if="hasActions"
-            header="Действие"
-            style="width: 1%; white-space: nowrap"
-            header-class="px-2"
-            body-class="px-2"
-            :pt="columnPt"
-            ><template #body="{ data }"
-              ><div class="flex items-center gap-1" @click.stop>
-                <Button
-                  v-if="canManage"
-                  v-tooltip.top="{ value: 'Редактировать', class: 'app-tooltip' }"
-                  icon="pi pi-pencil"
-                  size="small"
-                  severity="secondary"
-                  variant="text"
-                  aria-label="Редактировать гарнир"
-                  @click="openGarnishForEdit(data.id)"
-                /><ArchiveActionButton
-                  :company-id="companyId"
-                  :venue-id="venueId"
-                  :product-id="data.id"
-                  product-type="GARNISH"
-                  :product-name="data.name"
-                  :can-manage="canArchive"
-                  icon-only
-                  stay-on-page
-                  @archived="listQuery.refetch()"
-                /><PermanentDeleteActionButton
-                  :company-id="companyId"
-                  :venue-id="venueId"
-                  :product-id="data.id"
-                  :product-name="data.name"
-                  product-type="GARNISH"
-                  :can-manage="canDeletePermanently"
-                  @deleted="handlePermanentDelete"
-                /></div></template
-          ></Column>
-        </DataTable>
-        <div class="grid gap-3 md:hidden">
-          <article
-            v-for="item in garnishes"
-            :key="item.id"
-            class="rounded-lg border border-surface bg-surface-0 p-4"
-            style="border-color: var(--p-content-border-color)"
-          >
-            <button class="w-full text-left" @click="openGarnish(item.id)">
-              <h2 class="text-sm font-semibold">{{ item.name }}</h2>
-              <div class="mt-3 flex items-center gap-2 text-sm">
-                <span class="text-color-secondary">Статус</span>
-                <Tag
-                  :value="item.workflowStatus === 'IN_DEVELOPMENT' ? 'Проработка' : 'Активен'"
-                  :severity="item.workflowStatus === 'IN_DEVELOPMENT' ? 'warn' : 'success'"
-                  :pt="compactTagPt"
-                />
-              </div>
-            </button>
-            <div v-if="hasActions" class="mt-2 flex gap-1">
-              <Button
-                v-if="canManage"
-                label="Редактировать"
-                size="small"
-                severity="secondary"
-                variant="text"
-                @click="openGarnishForEdit(item.id)"
-              /><ArchiveActionButton
-                :company-id="companyId"
-                :venue-id="venueId"
-                :product-id="item.id"
-                product-type="GARNISH"
-                :product-name="item.name"
-                :can-manage="canArchive"
-                stay-on-page
-                @archived="listQuery.refetch()"
-              /><PermanentDeleteActionButton
-                :company-id="companyId"
-                :venue-id="venueId"
-                :product-id="item.id"
-                :product-name="item.name"
-                product-type="GARNISH"
-                :can-manage="canDeletePermanently"
-                @deleted="handlePermanentDelete"
-              />
-            </div>
-          </article>
+            <Column field="name" header="Название" :pt="columnPt"
+              ><template #body="{ data }"
+                ><span class="font-medium">{{ data.name }}</span></template
+              ></Column
+            >
+            <Column
+              header="Статус"
+              style="width: 1%; white-space: nowrap"
+              header-class="px-2"
+              body-class="px-2"
+              :pt="columnPt"
+              ><template #body="{ data }"
+                ><Tag
+                  :value="data.workflowStatus === 'IN_DEVELOPMENT' ? 'Проработка' : 'Активен'"
+                  :severity="data.workflowStatus === 'IN_DEVELOPMENT' ? 'warn' : 'success'"
+                  :pt="compactTagPt" /></template
+            ></Column>
+            <Column
+              v-if="hasActions"
+              header=""
+              header-class="catalog-list-spacer-column hidden !p-0 md:table-cell"
+              body-class="catalog-list-spacer-column hidden !p-0 md:table-cell"
+            />
+            <Column
+              v-if="hasActions"
+              header="Действие"
+              style="width: 1%; white-space: nowrap"
+              header-class="hidden whitespace-nowrap px-2 md:table-cell"
+              body-class="hidden px-2 md:table-cell"
+              :pt="columnPt"
+              ><template #body="{ data }"
+                ><div class="flex items-center gap-1" @click.stop>
+                  <Button
+                    v-if="canManage"
+                    v-tooltip.top="{ value: 'Редактировать', class: 'app-tooltip' }"
+                    icon="pi pi-pencil"
+                    size="small"
+                    severity="secondary"
+                    variant="text"
+                    aria-label="Редактировать гарнир"
+                    @click="openGarnishForEdit(data.id)"
+                  /><ArchiveActionButton
+                    :company-id="companyId"
+                    :venue-id="venueId"
+                    :product-id="data.id"
+                    product-type="GARNISH"
+                    :product-name="data.name"
+                    :can-manage="canArchive"
+                    icon-only
+                    stay-on-page
+                    @archived="listQuery.refetch()"
+                  /><PermanentDeleteActionButton
+                    :company-id="companyId"
+                    :venue-id="venueId"
+                    :product-id="data.id"
+                    :product-name="data.name"
+                    product-type="GARNISH"
+                    :can-manage="canDeletePermanently"
+                    @deleted="handlePermanentDelete"
+                  /></div></template
+            ></Column>
+          </DataTable>
         </div>
+        <Paginator
+          v-if="totalRecords > pageSize"
+          :template="responsivePaginatorTemplate"
+          :current-page-report-template="paginatorCurrentPageReportTemplate"
+          :first="first"
+          :rows="pageSize"
+          :total-records="totalRecords"
+          :rows-per-page-options="pageSizeOptions"
+          :pt="paginatorPt"
+          class="mt-3"
+          @page="handlePageChange"
+        />
       </div>
       <div
         v-else
@@ -207,6 +181,8 @@
       :workspace="workspace"
       @update:visible="handleCardVisibilityChange"
       @edit="openGarnishForEdit"
+      @archived="handleGarnishArchived"
+      @deleted="handlePermanentDelete"
     />
     <GarnishFormDrawer
       v-model:visible="drawerVisible"
@@ -234,13 +210,15 @@ import { computed, nextTick, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import WorkspaceShell from "~/features/workspace/components/WorkspaceShell.vue";
 import { useVenueWorkspace } from "~/features/workspace/composables/useVenueWorkspace";
-import { ArchiveActionButton, PermanentDeleteActionButton } from "~/features/archive";
 import GarnishFormDrawer from "./GarnishFormDrawer.vue";
 import GarnishCardDrawer from "./GarnishCardDrawer.vue";
 import { useGarnishes } from "../composables/useGarnishes";
 import { compactMessagePt } from "~/utils/primevue-message";
 import IconField from "primevue/iconfield";
 import InputIcon from "primevue/inputicon";
+import ArchiveActionButton from "~/features/archive/components/ArchiveActionButton.vue";
+import PermanentDeleteActionButton from "~/features/archive/components/PermanentDeleteActionButton.vue";
+import { paginatorCurrentPageReportTemplate, responsivePaginatorTemplate } from "~/utils/paginator";
 
 const props = defineProps<{ garnishId?: string }>();
 const route = useRoute();
@@ -249,16 +227,30 @@ const { currentUser, errorMessage, loading, switchWorkspace, workspace, workplac
 const companyId = computed(() => workspace.value?.company.id ?? "");
 const venueId = computed(() => workspace.value?.venue.id ?? "");
 const {
+  first,
+  handlePageChange,
   listQuery,
+  pageSize,
+  pageSizeOptions,
   rememberScroll,
   restoreScroll,
   searchText,
+  totalRecords,
   workflowStatus,
   setWorkflowStatus,
   garnishQuery: createGarnishQuery,
 } = useGarnishes(companyId, venueId);
 const drawerVisible = ref(false);
 const canManage = computed(() => workspace.value?.permissions.includes("manage_products") ?? false);
+const canArchive = computed(
+  () => workspace.value?.permissions.includes("manage_product_archive") ?? false,
+);
+const canDeletePermanently = computed(
+  () => workspace.value?.permissions.includes("delete_products_permanently") ?? false,
+);
+const hasActions = computed(
+  () => canManage.value || canArchive.value || canDeletePermanently.value,
+);
 const requestedEditGarnishId = computed(() =>
   typeof route.query.editGarnish === "string" ? route.query.editGarnish : "",
 );
@@ -271,16 +263,7 @@ const editDrawerVisible = computed({
 });
 const editQuery = createGarnishQuery(() => editGarnishId.value);
 const editGarnish = computed(() => editQuery.data.value ?? null);
-const garnishes = computed(() => listQuery.data.value ?? []);
-const canArchive = computed(
-  () => workspace.value?.permissions.includes("manage_product_archive") ?? false,
-);
-const canDeletePermanently = computed(
-  () => workspace.value?.permissions.includes("delete_products_permanently") ?? false,
-);
-const hasActions = computed(
-  () => canManage.value || canArchive.value || canDeletePermanently.value,
-);
+const garnishes = computed(() => listQuery.data.value?.items ?? []);
 const selectedGarnishId = computed(
   () =>
     props.garnishId ?? (typeof route.query.garnish === "string" ? route.query.garnish : undefined),
@@ -295,6 +278,17 @@ const workflowStatusOptions = [
 const compactTagPt = {
   root: { style: { fontSize: "0.75rem", padding: "0.125rem 0.375rem" } },
   label: { style: { fontWeight: "400" } },
+};
+const paginatorPt = {
+  root: {
+    class: "mobile-single-row-paginator !flex-nowrap gap-1 border-0 bg-transparent p-0 text-sm",
+  },
+  content: { class: "!flex-nowrap" },
+  first: { class: "!h-8 !min-w-8 text-xs" },
+  prev: { class: "!h-8 !min-w-8 text-xs" },
+  page: { class: "!h-8 !min-w-8 text-xs" },
+  next: { class: "!h-8 !min-w-8 text-xs" },
+  last: { class: "!h-8 !min-w-8 text-xs" },
 };
 const restoredContext = ref("");
 watch(
@@ -350,7 +344,7 @@ const tablePt = {
   bodyRow: { class: "cursor-pointer" },
 };
 const columnPt = computed(() => ({
-  bodyCell: { style: { paddingBlock: hasActions.value ? "0" : "0.375rem" } },
+  bodyCell: { style: { paddingBlock: "0.375rem" } },
 }));
 const listPath = computed(
   () => `/app/companies/${companyId.value}/venues/${venueId.value}/garnishes`,
@@ -379,6 +373,10 @@ async function handlePermanentDelete(productId: string): Promise<void> {
   if (selectedGarnishId.value === productId) await handleCardVisibilityChange(false);
   await listQuery.refetch();
 }
+async function handleGarnishArchived(): Promise<void> {
+  await handleCardVisibilityChange(false);
+  await listQuery.refetch();
+}
 function handleGarnishCreated(): void {
   void listQuery.refetch();
 }
@@ -400,6 +398,24 @@ async function closeEditDrawer(): Promise<void> {
 </script>
 
 <style scoped>
+:deep(.product-list-table .catalog-list-spacer-column) {
+  width: 10px;
+  min-width: 10px;
+  max-width: 10px;
+}
+
+@media (min-width: 48rem) {
+  :deep(.catalog-list-table--has-actions .p-datatable-tbody > tr > td) {
+    padding-block: 0 !important;
+  }
+
+  :deep(.product-list-table .catalog-list-spacer-column) {
+    width: 30px;
+    min-width: 30px;
+    max-width: 30px;
+  }
+}
+
 :deep(.product-list-table .p-datatable-tbody > tr:last-child > td) {
   border-block-end-width: 0;
 }

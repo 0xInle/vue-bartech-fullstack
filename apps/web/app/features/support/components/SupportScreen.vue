@@ -1,6 +1,6 @@
 <template>
   <section class="w-full">
-    <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+    <div class="grid gap-4 xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
       <div class="space-y-4">
         <section class="space-y-4">
           <h2 class="text-base font-semibold">Новое обращение</h2>
@@ -105,10 +105,10 @@
         </section>
       </div>
 
-      <Divider layout="vertical" class="!mx-0 !my-0 !hidden self-stretch lg:!flex" />
-      <Divider class="!my-0 lg:!hidden" />
+      <Divider layout="vertical" class="!mx-0 !my-0 !hidden self-stretch xl:!flex" />
+      <Divider class="!my-0 xl:!hidden" />
 
-      <section class="space-y-3">
+      <section class="min-w-0 space-y-3">
         <h2 class="text-base font-semibold">Мои обращения</h2>
         <LoadingIndicator v-if="requests.requestsQuery.isLoading.value" />
         <Message
@@ -122,253 +122,259 @@
         <p v-else-if="!displayedRequests.length" class="mt-3 text-sm text-color-secondary">
           Обращений пока нет.
         </p>
-        <DataTable
-          v-else
-          v-model:expanded-rows="expandedRows"
-          :value="displayedRequests"
-          data-key="id"
-          size="small"
-          row-hover
-          class="support-requests-table text-sm"
-          :pt="supportRequestsTablePt"
-          @row-click="toggleRequest($event.data.id)"
-          @row-keydown="onRequestRowKeydown"
-        >
-          <Column
-            field="createdAt"
-            header="Дата"
-            :style="{ width: '1%', whiteSpace: 'nowrap' }"
-            body-class="whitespace-nowrap text-sm font-normal"
+        <div v-else class="min-w-0 overflow-x-auto">
+          <DataTable
+            v-model:expanded-rows="expandedRows"
+            :value="displayedRequests"
+            data-key="id"
+            size="small"
+            row-hover
+            class="support-requests-table text-sm"
+            :pt="supportRequestsTablePt"
+            @row-click="toggleRequest($event.data.id)"
+            @row-keydown="onRequestRowKeydown"
           >
-            <template #body="{ data }">
-              <div class="flex items-center gap-2">
-                <i
-                  aria-hidden="true"
-                  :class="expandedRows[data.id] ? 'pi-chevron-down' : 'pi-chevron-right'"
-                  class="pi text-xs"
-                />
-                <span>{{ formatRequestDate(data.createdAt) }}</span>
-              </div>
-            </template>
-          </Column>
-          <Column
-            header=""
-            :style="{ width: '30px', minWidth: '30px', maxWidth: '30px' }"
-            header-class="!p-0"
-            body-class="!p-0"
-          />
-          <Column field="reason" header="Тип">
-            <template #body="{ data }">
-              <span class="text-sm font-normal">{{ reasonLabel(data.reason) }}</span>
-            </template>
-          </Column>
-          <Column
-            header=""
-            :style="{ width: '30px', minWidth: '30px', maxWidth: '30px' }"
-            header-class="!p-0"
-            body-class="!p-0"
-          />
-          <Column
-            header=""
-            :style="{ width: '1%', whiteSpace: 'nowrap' }"
-            header-class="!p-0"
-            body-class="!p-0 text-center"
-          >
-            <template #body="{ data }">
-              <Badge
-                v-if="unreadCount(data.id) > 0"
-                :value="unreadCount(data.id)"
-                :aria-label="`Непрочитанных сообщений: ${unreadCount(data.id)}`"
-                severity="success"
-                size="small"
-              />
-            </template>
-          </Column>
-          <Column
-            field="status"
-            header="Статус"
-            :style="{ width: '1%', whiteSpace: 'nowrap' }"
-            body-class="whitespace-nowrap"
-          >
-            <template #body="{ data }">
-              <Tag
-                :value="statusLabel(data.status)"
-                :severity="statusSeverity(data.status)"
-                :pt="compactTagPt"
-              />
-            </template>
-          </Column>
-          <template #expansion="{ data }">
-            <div
-              :id="`support-request-${data.id}`"
-              role="region"
-              aria-label="Переписка с техподдержкой"
-              class="space-y-3 py-1.5 text-sm"
+            <Column
+              field="createdAt"
+              header="Дата"
+              :style="{ width: '1%', whiteSpace: 'nowrap' }"
+              body-class="whitespace-nowrap text-sm font-normal"
             >
-              <div ref="conversationHistory" class="max-h-[180px] space-y-3 overflow-y-auto">
-                <LoadingIndicator v-if="conversation.messagesQuery.isLoading.value" />
-                <div
-                  v-for="item in conversationMessages(data.id)"
-                  :key="item.id"
-                  class="flex"
-                  :class="item.authorType === 'customer' ? 'justify-end' : 'justify-start'"
-                >
-                  <article
-                    class="max-w-[85%] rounded-lg px-3 py-2"
-                    :class="
-                      item.authorType === 'customer'
-                        ? 'support-message-bubble--customer'
-                        : 'support-message-bubble--support'
-                    "
-                  >
-                    <p class="text-xs font-semibold">
-                      {{ item.authorName }}
-                      <span class="font-normal text-color-secondary"
-                        >· {{ formatRequestDate(item.createdAt) }}</span
-                      >
-                    </p>
-                    <p class="mt-1 whitespace-pre-wrap">{{ item.body }}</p>
-                    <p
-                      v-if="
-                        item.kind === 'access_request' &&
-                        !item.accessGrant &&
-                        !activeAccessGrant?.active
-                      "
-                      class="mt-2 text-xs text-color-secondary"
-                    >
-                      Для переноса данных техподдержке потребуется временный доступ к продукции
-                      сроком до 7 дней. Вы сможете отозвать его раньше.
-                    </p>
-                    <ul v-if="item.attachments.length" class="mt-2 space-y-1">
-                      <li
-                        v-for="attachment in item.attachments"
-                        :key="attachment.id"
-                        class="flex items-center gap-2 text-xs text-color-secondary"
-                      >
-                        <span class="min-w-0 flex-1 truncate"
-                          >{{ attachment.originalName }} ·
-                          {{ formatBytes(attachment.sizeBytes) }}</span
-                        >
-                        <Button
-                          v-if="attachment.status === 'clean'"
-                          label="Скачать"
-                          severity="secondary"
-                          size="small"
-                          @click="requests.download(data.id, attachment.id)"
-                        />
-                        <span v-else>{{
-                          attachment.status === "pending_scan" ? "Проверяется" : "Недоступен"
-                        }}</span>
-                      </li>
-                    </ul>
-                    <Button
-                      v-if="item.kind === 'access_request' && !item.accessGrant"
-                      label="Согласиться и предоставить доступ"
-                      size="small"
-                      class="mt-2"
-                      @click="approveAccess(item.id)"
-                    />
-                  </article>
-                </div>
-              </div>
-              <Message
-                v-if="activeAccessGrant"
-                severity="info"
-                :closable="false"
-                :pt="accessGrantMessagePt"
-              >
-                <div class="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-                  <span class="min-w-0">{{
-                    activeAccessGrant.active
-                      ? "Временный доступ действует до " +
-                        formatRequestDate(activeAccessGrant.expiresAt)
-                      : "Временный доступ завершён"
-                  }}</span>
-                  <Button
-                    v-if="activeAccessGrant.active"
-                    label="Отозвать доступ"
-                    severity="secondary"
-                    size="small"
-                    @click="revokeGrant(activeAccessGrant.id)"
+              <template #body="{ data }">
+                <div class="flex items-center gap-2">
+                  <i
+                    aria-hidden="true"
+                    :class="expandedRows[data.id] ? 'pi-chevron-down' : 'pi-chevron-right'"
+                    class="pi text-xs"
                   />
+                  <span>{{ formatRequestDate(data.createdAt) }}</span>
                 </div>
-              </Message>
-              <div v-if="data.status !== 'closed'" class="space-y-2">
-                <div class="relative w-full mb-3">
-                  <Textarea
-                    v-model="replyText"
-                    rows="3"
-                    maxlength="1000"
-                    class="block w-full resize-none overflow-y-auto"
-                    placeholder="Напишите сообщение"
-                    :disabled="replySending"
-                    :invalid="replyText.length >= 1000"
-                    :aria-invalid="replyText.length >= 1000"
-                    :class="{ 'support-message-limit-invalid': replyText.length >= 1000 }"
-                  />
-                </div>
-                <input
-                  ref="replyFileInput"
-                  type="file"
-                  multiple
-                  accept=".xlsx,.xls,.doc,.docx,.pdf"
-                  class="sr-only"
-                  :disabled="replySending"
-                  @change="selectReplyFiles"
+              </template>
+            </Column>
+            <Column
+              header=""
+              header-class="support-requests-spacer-column !p-0"
+              body-class="support-requests-spacer-column !p-0"
+            />
+            <Column
+              field="reason"
+              header="Тип"
+              :style="{ width: '1%', whiteSpace: 'nowrap' }"
+              body-class="whitespace-nowrap"
+            >
+              <template #body="{ data }">
+                <span class="whitespace-nowrap text-sm font-normal">{{
+                  reasonLabel(data.reason)
+                }}</span>
+              </template>
+            </Column>
+            <Column
+              header=""
+              header-class="support-requests-spacer-column !p-0"
+              body-class="support-requests-spacer-column !p-0"
+            />
+            <Column
+              header=""
+              :style="{ width: '1%', whiteSpace: 'nowrap' }"
+              header-class="!p-0"
+              body-class="!p-0 text-center"
+            >
+              <template #body="{ data }">
+                <Badge
+                  v-if="unreadCount(data.id) > 0"
+                  :value="unreadCount(data.id)"
+                  :aria-label="`Непрочитанных сообщений: ${unreadCount(data.id)}`"
+                  severity="success"
+                  size="small"
                 />
-                <ul v-if="replyFiles.length" class="space-y-1">
-                  <li
-                    v-for="(file, index) in replyFiles"
-                    :key="`${file.name}-${file.size}`"
-                    class="flex items-center gap-2 text-xs text-color-secondary"
+              </template>
+            </Column>
+            <Column
+              field="status"
+              header="Статус"
+              :style="{ width: '1%', whiteSpace: 'nowrap' }"
+              body-class="whitespace-nowrap"
+            >
+              <template #body="{ data }">
+                <Tag
+                  :value="statusLabel(data.status)"
+                  :severity="statusSeverity(data.status)"
+                  :pt="compactTagPt"
+                />
+              </template>
+            </Column>
+            <template #expansion="{ data }">
+              <div
+                :id="`support-request-${data.id}`"
+                role="region"
+                aria-label="Переписка с техподдержкой"
+                class="space-y-3 py-1.5 text-sm"
+              >
+                <div ref="conversationHistory" class="max-h-[180px] space-y-3 overflow-y-auto">
+                  <LoadingIndicator v-if="conversation.messagesQuery.isLoading.value" />
+                  <div
+                    v-for="item in conversationMessages(data.id)"
+                    :key="item.id"
+                    class="flex"
+                    :class="item.authorType === 'customer' ? 'justify-end' : 'justify-start'"
                   >
-                    <span class="min-w-0 flex-1 truncate"
-                      >{{ file.name }} · {{ formatBytes(file.size) }}</span
-                    ><Button
-                      severity="secondary"
-                      variant="text"
-                      size="small"
-                      label="Удалить"
-                      :aria-label="`Удалить файл ${file.name}`"
-                      :disabled="replySending"
-                      @click="replyFiles.splice(index, 1)"
-                    />
-                  </li>
-                </ul>
-                <Message
-                  v-if="replyError"
-                  severity="error"
-                  :closable="false"
-                  :pt="compactMessagePt"
-                  >{{ replyError }}</Message
-                >
-                <div class="flex items-center justify-between">
-                  <Button
-                    label="Прикрепить файл"
-                    severity="secondary"
-                    variant="outlined"
-                    size="small"
-                    :disabled="
-                      replySending ||
-                      data.attachments.length + replyFiles.length >= MAX_SUPPORT_FILE_COUNT
-                    "
-                    @click="replyFileInput?.click()"
-                  />
-                  <Button
-                    label="Отправить"
-                    size="small"
-                    :disabled="replySending || (!replyText.trim() && !replyFiles.length)"
-                    :loading="replySending"
-                    @click="sendReply"
-                  />
+                    <article
+                      class="max-w-[85%] rounded-lg px-3 py-2"
+                      :class="
+                        item.authorType === 'customer'
+                          ? 'support-message-bubble--customer'
+                          : 'support-message-bubble--support'
+                      "
+                    >
+                      <p class="text-xs font-semibold">
+                        {{ item.authorName }}
+                        <span class="font-normal text-color-secondary"
+                          >· {{ formatRequestDate(item.createdAt) }}</span
+                        >
+                      </p>
+                      <p class="mt-1 whitespace-pre-wrap">{{ item.body }}</p>
+                      <p
+                        v-if="
+                          item.kind === 'access_request' &&
+                          !item.accessGrant &&
+                          !activeAccessGrant?.active
+                        "
+                        class="mt-2 text-xs text-color-secondary"
+                      >
+                        Для переноса данных техподдержке потребуется временный доступ к продукции
+                        сроком до 7 дней. Вы сможете отозвать его раньше.
+                      </p>
+                      <ul v-if="item.attachments.length" class="mt-2 space-y-1">
+                        <li
+                          v-for="attachment in item.attachments"
+                          :key="attachment.id"
+                          class="flex items-center gap-2 text-xs text-color-secondary"
+                        >
+                          <span class="min-w-0 flex-1 truncate"
+                            >{{ attachment.originalName }} ·
+                            {{ formatBytes(attachment.sizeBytes) }}</span
+                          >
+                          <Button
+                            v-if="attachment.status === 'clean'"
+                            label="Скачать"
+                            severity="secondary"
+                            size="small"
+                            @click="requests.download(data.id, attachment.id)"
+                          />
+                          <span v-else>{{
+                            attachment.status === "pending_scan" ? "Проверяется" : "Недоступен"
+                          }}</span>
+                        </li>
+                      </ul>
+                      <Button
+                        v-if="item.kind === 'access_request' && !item.accessGrant"
+                        label="Согласиться и предоставить доступ"
+                        size="small"
+                        class="mt-2"
+                        @click="approveAccess(item.id)"
+                      />
+                    </article>
+                  </div>
                 </div>
+                <Message
+                  v-if="activeAccessGrant"
+                  severity="info"
+                  :closable="false"
+                  :pt="accessGrantMessagePt"
+                >
+                  <div class="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+                    <span class="min-w-0">{{
+                      activeAccessGrant.active
+                        ? "Временный доступ действует до " +
+                          formatRequestDate(activeAccessGrant.expiresAt)
+                        : "Временный доступ завершён"
+                    }}</span>
+                    <Button
+                      v-if="activeAccessGrant.active"
+                      label="Отозвать доступ"
+                      severity="secondary"
+                      size="small"
+                      @click="revokeGrant(activeAccessGrant.id)"
+                    />
+                  </div>
+                </Message>
+                <div v-if="data.status !== 'closed'" class="space-y-2">
+                  <div class="relative w-full mb-3">
+                    <Textarea
+                      v-model="replyText"
+                      rows="3"
+                      maxlength="1000"
+                      class="block w-full resize-none overflow-y-auto"
+                      placeholder="Напишите сообщение"
+                      :disabled="replySending"
+                      :invalid="replyText.length >= 1000"
+                      :aria-invalid="replyText.length >= 1000"
+                      :class="{ 'support-message-limit-invalid': replyText.length >= 1000 }"
+                    />
+                  </div>
+                  <input
+                    ref="replyFileInput"
+                    type="file"
+                    multiple
+                    accept=".xlsx,.xls,.doc,.docx,.pdf"
+                    class="sr-only"
+                    :disabled="replySending"
+                    @change="selectReplyFiles"
+                  />
+                  <ul v-if="replyFiles.length" class="space-y-1">
+                    <li
+                      v-for="(file, index) in replyFiles"
+                      :key="`${file.name}-${file.size}`"
+                      class="flex items-center gap-2 text-xs text-color-secondary"
+                    >
+                      <span class="min-w-0 flex-1 truncate"
+                        >{{ file.name }} · {{ formatBytes(file.size) }}</span
+                      ><Button
+                        severity="secondary"
+                        variant="text"
+                        size="small"
+                        label="Удалить"
+                        :aria-label="`Удалить файл ${file.name}`"
+                        :disabled="replySending"
+                        @click="replyFiles.splice(index, 1)"
+                      />
+                    </li>
+                  </ul>
+                  <Message
+                    v-if="replyError"
+                    severity="error"
+                    :closable="false"
+                    :pt="compactMessagePt"
+                    >{{ replyError }}</Message
+                  >
+                  <div class="flex items-center justify-between">
+                    <Button
+                      label="Прикрепить файл"
+                      severity="secondary"
+                      variant="outlined"
+                      size="small"
+                      :disabled="
+                        replySending ||
+                        data.attachments.length + replyFiles.length >= MAX_SUPPORT_FILE_COUNT
+                      "
+                      @click="replyFileInput?.click()"
+                    />
+                    <Button
+                      label="Отправить"
+                      size="small"
+                      :disabled="replySending || (!replyText.trim() && !replyFiles.length)"
+                      :loading="replySending"
+                      @click="sendReply"
+                    />
+                  </div>
+                </div>
+                <p v-else class="text-xs text-color-secondary">
+                  Обращение закрыто. Чтобы продолжить, создайте новое обращение.
+                </p>
               </div>
-              <p v-else class="text-xs text-color-secondary">
-                Обращение закрыто. Чтобы продолжить, создайте новое обращение.
-              </p>
-            </div>
-          </template>
-        </DataTable>
+            </template>
+          </DataTable>
+        </div>
       </section>
     </div>
   </section>
@@ -708,6 +714,29 @@ useSeoMeta({ title: "Обращение в техподдержку — IndieBar
 
 .support-message-bubble--support {
   background-color: var(--p-content-border-color);
+}
+
+:deep(.support-requests-table .support-requests-spacer-column) {
+  width: 10px;
+  min-width: 10px;
+  max-width: 10px;
+}
+
+:deep(.support-requests-table .p-datatable-table) {
+  width: max-content;
+  min-width: 100%;
+}
+
+@media (min-width: 48rem) {
+  :deep(.support-requests-table .support-requests-spacer-column) {
+    width: 30px;
+    min-width: 30px;
+    max-width: 30px;
+  }
+
+  :deep(.support-requests-table .p-datatable-table) {
+    width: 100%;
+  }
 }
 
 :deep(.support-requests-table .p-datatable-row-expansion:hover > td) {

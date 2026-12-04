@@ -8,16 +8,16 @@
     header="Изменение затронет другие карточки"
     class="dialog-size-md"
     :pt="{ pcCloseButton: { root: { class: '!rounded-md' } } }"
+    :draggable="false"
     @update:visible="emit('cancel')"
   >
     <p class="text-sm text-color-secondary">
       Сохранение изменит заготовку, которая используется в других активных продуктах:
-      {{ products.length }}.
     </p>
-    <ul class="mt-4 max-h-72 space-y-2 overflow-y-auto text-sm">
-      <li v-for="product in products" :key="product.id" class="flex gap-2">
-        <span class="min-w-24 text-color-secondary">{{ typeLabel(product.type) }}</span>
-        <span>{{ product.name }}</span>
+    <ul class="mt-4 max-h-72 list-disc space-y-2 overflow-y-auto pl-5 text-sm">
+      <li v-for="product in products" :key="product.id" class="pl-1">
+        <span class="text-color-secondary">{{ typeLabel(product.type) }} · </span>
+        <span class="font-medium">{{ product.name }}</span>
       </li>
     </ul>
     <template #footer>

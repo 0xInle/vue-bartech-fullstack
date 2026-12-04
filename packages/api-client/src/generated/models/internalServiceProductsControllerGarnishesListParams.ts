@@ -10,6 +10,16 @@ import type { InternalServiceProductsControllerGarnishesListWorkflowStatus } fro
 
 export type InternalServiceProductsControllerGarnishesListParams = {
 /**
+ * @minimum 0
+ * @maximum 100000
+ */
+offset?: number;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+limit?: number;
+/**
  * @maxLength 160
  */
 query?: string;

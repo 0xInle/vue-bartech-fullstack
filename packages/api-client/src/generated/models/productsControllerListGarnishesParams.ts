@@ -10,6 +10,16 @@ import type { ProductsControllerListGarnishesWorkflowStatus } from './productsCo
 
 export type ProductsControllerListGarnishesParams = {
 /**
+ * @minimum 0
+ * @maximum 100000
+ */
+offset?: number;
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+limit?: number;
+/**
  * @maxLength 160
  */
 query?: string;

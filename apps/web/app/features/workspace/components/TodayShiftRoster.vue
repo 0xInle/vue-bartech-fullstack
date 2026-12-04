@@ -3,35 +3,19 @@
     class="w-full min-w-0 rounded-lg border border-[var(--p-content-border-color)] p-2"
     :aria-labelledby="headingId"
   >
-    <header class="flex items-center justify-between gap-2">
-      <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+    <header class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2 lg:flex">
+      <div class="col-span-1 flex min-w-0 items-center gap-2 lg:contents">
         <i class="pi pi-calendar text-sm text-primary" aria-hidden="true" />
-        <h2 :id="headingId" class="text-sm font-semibold">{{ title }}</h2>
-        <Divider layout="vertical" class="!mx-0 !my-0 self-stretch" />
-        <div class="flex items-center gap-1">
-          <Button
-            icon="pi pi-chevron-left"
-            aria-label="Предыдущий день"
-            size="small"
-            severity="secondary"
-            variant="text"
-            :disabled="!canGoPrevious"
-            class="workspace-action-icon-button shrink-0"
-            @click="previousDay"
-          />
-          <span class="whitespace-nowrap text-sm text-color-secondary">{{ formattedDate }}</span>
-          <Button
-            icon="pi pi-chevron-right"
-            aria-label="Следующий день"
-            size="small"
-            severity="secondary"
-            variant="text"
-            :disabled="!canGoNext"
-            class="workspace-action-icon-button shrink-0"
-            @click="nextDay"
-          />
-        </div>
-        <span v-if="!isLoading && !isError" class="ml-auto text-sm text-color-secondary">
+        <h2 :id="headingId" class="whitespace-nowrap text-sm font-semibold">{{ title }}</h2>
+        <Divider
+          v-if="!isLoading && !isError"
+          layout="vertical"
+          class="!hidden !mx-0 !my-0 self-stretch xl:!flex lg:order-3"
+        />
+        <span
+          v-if="!isLoading && !isError"
+          class="ml-auto shrink-0 whitespace-nowrap text-xs text-color-secondary lg:order-3 lg:text-sm"
+        >
           {{ shifts.length }} {{ employeeWord(shifts.length) }}
         </span>
       </div>
@@ -42,9 +26,34 @@
         size="small"
         severity="secondary"
         variant="text"
-        class="workspace-action-icon-button shrink-0"
+        class="workspace-action-icon-button col-start-2 row-start-1 shrink-0 lg:order-last"
         @click="collapsed = !collapsed"
       />
+      <div class="col-span-2 hidden items-center gap-1 xl:contents">
+        <Button
+          icon="pi pi-chevron-left"
+          aria-label="Предыдущий день"
+          size="small"
+          severity="secondary"
+          variant="text"
+          :disabled="!canGoPrevious"
+          class="workspace-action-icon-button shrink-0 lg:order-2"
+          @click="previousDay"
+        />
+        <span class="whitespace-nowrap text-xs text-color-secondary lg:order-2 lg:text-sm">
+          {{ formattedDate }}
+        </span>
+        <Button
+          icon="pi pi-chevron-right"
+          aria-label="Следующий день"
+          size="small"
+          severity="secondary"
+          variant="text"
+          :disabled="!canGoNext"
+          class="workspace-action-icon-button shrink-0 lg:order-2"
+          @click="nextDay"
+        />
+      </div>
     </header>
 
     <Transition name="dashboard-collapse">
@@ -69,7 +78,11 @@
             :pt="tablePt"
           >
             <Column field="fullName" header="Сотрудник" body-class="whitespace-nowrap" />
-            <Column field="roleLabel" header="Роль" body-class="whitespace-nowrap" />
+            <Column field="roleLabel" header="Роль" body-class="whitespace-nowrap">
+              <template #body="{ data }">
+                <Tag :value="data.roleLabel" severity="secondary" :pt="compactTagPt" />
+              </template>
+            </Column>
             <Column field="shiftName" header="Смена" body-class="whitespace-nowrap">
               <template #body="{ data }">
                 <Tag :value="data.shiftName" severity="secondary" :pt="compactTagPt" />

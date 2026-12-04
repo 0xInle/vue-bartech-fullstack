@@ -130,14 +130,19 @@ export class SchedulesService {
         const cells = Array.from({ length: daysInMonth }, (_, index) => {
           const date = new Date(start.getTime() + index * DAY_MS);
           const applicable = date >= roleStart && (!roleEnd || date < roleEnd);
+          const coveredByAnyRole = membership.rolePeriods.some(
+            (period) => date >= period.startedOn && (!period.endedOn || date < period.endedOn),
+          );
+          const displaysValue =
+            applicable || (!coveredByAnyRole && rolePeriod.id === membership.rolePeriods[0]?.id);
           const day = daysByMembership.get(membership.id + ":" + dateKey(date));
-          const value = day && !isEmpty(day) ? toValue(day) : null;
+          const value = displaysValue && day && !isEmpty(day) ? toValue(day) : null;
           return {
             date: dateKey(date),
             applicable,
-            value: applicable ? value : null,
+            value,
             comment:
-              applicable && day?.comment
+              displaysValue && day?.comment
                 ? {
                     text: day.comment.text,
                     updatedAt: day.comment.updatedAt,
@@ -149,16 +154,14 @@ export class SchedulesService {
                     })),
                   }
                 : null,
-            history: applicable
-              ? (day?.changes ?? [])
-                  .map((entry) => ({
-                    oldValue: visibleHistoryValue(entry.oldValue),
-                    newValue: visibleHistoryValue(entry.newValue),
-                    createdAt: entry.createdAt,
-                    author: entry.changedBy.profile?.fullName ?? "",
-                  }))
-                  .filter((entry) => entry.oldValue !== null || entry.newValue !== null)
-              : [],
+            history: (displaysValue ? (day?.changes ?? []) : [])
+              .map((entry) => ({
+                oldValue: visibleHistoryValue(entry.oldValue),
+                newValue: visibleHistoryValue(entry.newValue),
+                createdAt: entry.createdAt,
+                author: entry.changedBy.profile?.fullName ?? "",
+              }))
+              .filter((entry) => entry.oldValue !== null || entry.newValue !== null),
           };
         });
         const shifts = cells.flatMap(({ value }) =>
@@ -167,7 +170,7 @@ export class SchedulesService {
         return {
           membershipId: membership.id,
           rolePeriodId: rolePeriod.id,
-          fullName: namesByMembership.get(membership.id) ?? "",
+          fullName: membership.user.profile?.fullName ?? namesByMembership.get(membership.id) ?? "",
           role: rolePeriod.role,
           roleLabel: roleLabel(rolePeriod.role),
           previousTemplateName:
@@ -628,7 +631,7 @@ export class SchedulesService {
       const [membership, actorMembership, actorChefMembership] = await Promise.all([
         tx.venueMembership.findFirst({
           where: { id: membershipId, venueId },
-          include: { rolePeriods: true, user: { include: { profile: true } } },
+          include: { user: { include: { profile: true } } },
         }),
         tx.venueMembership.findFirst({
           where: {
@@ -649,15 +652,8 @@ export class SchedulesService {
           select: { id: true },
         }),
       ]);
-      if (!membership || !membershipCovers(membership, date)) {
+      if (!membership) {
         throw new NotFoundException("Сотрудник не найден в этом заведении");
-      }
-      if (
-        !membership.rolePeriods.some(
-          (period) => date >= period.startedOn && (!period.endedOn || date < period.endedOn),
-        )
-      ) {
-        throw new ConflictException("День находится вне периода должности сотрудника");
       }
       if (!actorMembership && !actorChefMembership) {
         throw new ForbiddenException("У вас нет доступа к комментированию графика");
@@ -737,18 +733,15 @@ export class SchedulesService {
     await tx.$queryRaw`SELECT "id" FROM "venue_memberships" WHERE "id" = ${input.membershipId}::uuid FOR UPDATE`;
     const membership = await tx.venueMembership.findFirst({
       where: { id: input.membershipId, venueId },
-      include: { rolePeriods: true, user: { include: { profile: true } } },
+      include: { user: { include: { profile: true } } },
     });
-    if (!membership || !membershipCovers(membership, date)) {
-      throw new ConflictException("День находится за пределами периода работы сотрудника");
-    }
-    if (
-      !membership.rolePeriods.some(
-        (role) => date >= role.startedOn && (!role.endedOn || date < role.endedOn),
-      )
-    ) {
-      throw new ConflictException("День находится вне интервала должности сотрудника");
-    }
+    if (!membership) throw new ConflictException("Сотрудник не найден в этом заведении");
+    const key = { venueMembershipId: membership.id, date };
+    const old = await tx.scheduleDay.findUnique({ where: { venueMembershipId_date: key } });
+    const newValue = input.value.kind === "EMPTY" ? null : input.value;
+    const oldValue = old && !isEmpty(old) ? toValue(old) : null;
+    if (JSON.stringify(oldValue) === JSON.stringify(newValue)) return old ?? null;
+
     const month = date.getUTCMonth() + 1;
     const schedule = scheduleId
       ? await tx.schedule.findUniqueOrThrow({ where: { id: scheduleId } })
@@ -767,11 +760,6 @@ export class SchedulesService {
       ],
       skipDuplicates: true,
     });
-    const key = { venueMembershipId: membership.id, date };
-    const old = await tx.scheduleDay.findUnique({ where: { venueMembershipId_date: key } });
-    const oldValue = old && !isEmpty(old) ? toValue(old) : null;
-    const newValue = input.value.kind === "EMPTY" ? null : input.value;
-    if (JSON.stringify(oldValue) === JSON.stringify(newValue) && old) return old;
     const day = await tx.scheduleDay.upsert({
       where: { venueMembershipId_date: key },
       create: {

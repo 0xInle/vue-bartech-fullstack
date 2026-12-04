@@ -47,6 +47,7 @@ import {
   UpdateGarnishDto,
   UpdatePreparationDto,
   CocktailListQueryDto,
+  CocktailGarnishListQueryDto,
 } from "./products.dto.js";
 
 class ProductScopeParams {
@@ -113,6 +114,8 @@ export class InternalServiceProductsController {
       query.query,
       query.categoryId,
       query.workflowStatus === "ALL" ? undefined : query.workflowStatus,
+      query.offset,
+      query.limit,
     );
   }
 
@@ -121,7 +124,7 @@ export class InternalServiceProductsController {
   async cocktailGarnishes(
     @CurrentInternalIdentity() identity: InternalIdentity,
     @Param() params: ProductScopeParams,
-    @Query() query: CocktailListQueryDto,
+    @Query() query: CocktailGarnishListQueryDto,
   ) {
     return this.cocktails.listGarnishes(await this.context(identity, params), query.query);
   }
@@ -149,6 +152,8 @@ export class InternalServiceProductsController {
       query.categoryCode,
       query.workflowStatus === "ALL" ? undefined : query.workflowStatus,
       query.sort,
+      query.offset,
+      query.limit,
     );
   }
 
@@ -174,6 +179,8 @@ export class InternalServiceProductsController {
       query.query,
       query.workflowStatus === "ALL" ? undefined : query.workflowStatus,
       query.sort,
+      query.offset,
+      query.limit,
     );
   }
 

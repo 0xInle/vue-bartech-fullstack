@@ -18,42 +18,44 @@
           </IconField>
           <label for="export-search" class="text-xs">Поиск по названию</label>
         </FloatLabel>
-        <FloatLabel variant="on" class="w-full min-w-0 md:w-56 md:flex-none">
-          <MultiSelect
-            v-model="types"
-            input-id="export-type-filter"
-            :options="typeOptions"
-            option-label="label"
-            option-value="value"
-            size="small"
-            class="w-full"
-            show-clear
-            :show-toggle-all="false"
-            fluid
-            :max-selected-labels="1"
-            selected-items-label="{0} выбрано"
-            aria-label="Фильтр по категории продукции"
-          />
-          <label for="export-type-filter" class="text-xs">Категория</label>
-        </FloatLabel>
-        <FloatLabel variant="on" class="w-full min-w-0 md:w-56 md:flex-none">
-          <MultiSelect
-            v-model="statuses"
-            input-id="export-status-filter"
-            :options="statusOptions"
-            option-label="label"
-            option-value="value"
-            size="small"
-            class="w-full"
-            show-clear
-            :show-toggle-all="false"
-            fluid
-            :max-selected-labels="1"
-            selected-items-label="{0} выбрано"
-            aria-label="Фильтр по статусу продукции"
-          />
-          <label for="export-status-filter" class="text-xs">Статус продукции</label>
-        </FloatLabel>
+        <div class="grid w-full grid-cols-2 gap-3 md:contents">
+          <FloatLabel variant="on" class="min-w-0 md:w-40 md:flex-none lg:w-44 xl:w-56">
+            <MultiSelect
+              v-model="types"
+              input-id="export-type-filter"
+              :options="typeOptions"
+              option-label="label"
+              option-value="value"
+              size="small"
+              class="w-full"
+              show-clear
+              :show-toggle-all="false"
+              fluid
+              :max-selected-labels="1"
+              selected-items-label="{0} выбрано"
+              aria-label="Фильтр по категории продукции"
+            />
+            <label for="export-type-filter" class="text-xs">Категория</label>
+          </FloatLabel>
+          <FloatLabel variant="on" class="min-w-0 md:w-40 md:flex-none lg:w-44 xl:w-56">
+            <MultiSelect
+              v-model="statuses"
+              input-id="export-status-filter"
+              :options="statusOptions"
+              option-label="label"
+              option-value="value"
+              size="small"
+              class="w-full"
+              show-clear
+              :show-toggle-all="false"
+              fluid
+              :max-selected-labels="1"
+              selected-items-label="{0} выбрано"
+              aria-label="Фильтр по статусу продукции"
+            />
+            <label for="export-status-filter" class="text-xs">Статус продукции</label>
+          </FloatLabel>
+        </div>
         <Button
           label="Выгрузить"
           size="small"
@@ -87,74 +89,55 @@
         <LoadingIndicator screen />
       </div>
       <template v-else-if="filteredProducts.length">
-        <DataTable
-          :value="pageItems"
-          data-key="id"
-          size="small"
-          row-hover
-          class="product-list-table mt-5 hidden text-sm md:block"
-          :pt="exportTablePt"
-        >
-          <Column field="name" header="Название">
-            <template #body="{ data }">
-              <span class="font-medium">{{ data.name }}</span>
-            </template>
-          </Column>
-          <Column field="type" header="Категория" style="width: 1%; white-space: nowrap">
-            <template #body="{ data }">
-              <Tag :value="productTypeLabel(data.type)" severity="secondary" :pt="compactTagPt" />
-            </template>
-          </Column>
-          <Column
-            header=""
-            style="width: 30px; min-width: 30px; max-width: 30px"
-            header-class="!p-0"
-            body-class="!p-0"
-          />
-          <Column field="status" header="Статус" style="width: 1%; white-space: nowrap">
-            <template #body="{ data }">
-              <Tag
-                :value="productStatusLabel(data)"
-                :severity="productStatusSeverity(data)"
-                :pt="compactTagPt"
-              />
-            </template>
-          </Column>
-        </DataTable>
-        <div class="mt-5 grid gap-3 md:hidden">
-          <article
-            v-for="product in pageItems"
-            :key="product.id"
-            class="rounded-lg border border-surface bg-surface-0 p-4"
-            style="border-color: var(--p-content-border-color)"
+        <div class="mt-5 min-w-0 overflow-x-auto">
+          <DataTable
+            :value="pageItems"
+            data-key="id"
+            size="small"
+            scrollable
+            row-hover
+            class="catalog-list-table product-list-table w-full text-sm"
+            :pt="exportTablePt"
           >
-            <div class="min-w-0 flex-1">
-              <h2 class="text-sm font-semibold">{{ product.name }}</h2>
-              <div class="mt-3 flex flex-wrap items-center gap-2 text-sm">
-                <span class="text-color-secondary">Категория</span>
+            <Column
+              field="name"
+              header="Название"
+              header-class="whitespace-nowrap"
+              body-class="whitespace-nowrap"
+            >
+              <template #body="{ data }">
+                <span class="font-medium whitespace-nowrap">{{ data.name }}</span>
+              </template>
+            </Column>
+            <Column field="type" header="Категория" style="width: 1%; white-space: nowrap">
+              <template #body="{ data }">
+                <Tag :value="productTypeLabel(data.type)" severity="secondary" :pt="compactTagPt" />
+              </template>
+            </Column>
+            <Column
+              header=""
+              header-class="catalog-list-spacer-column !p-0"
+              body-class="catalog-list-spacer-column !p-0"
+            />
+            <Column field="status" header="Статус" style="width: 1%; white-space: nowrap">
+              <template #body="{ data }">
                 <Tag
-                  :value="productTypeLabel(product.type)"
-                  severity="secondary"
+                  :value="productStatusLabel(data)"
+                  :severity="productStatusSeverity(data)"
                   :pt="compactTagPt"
                 />
-              </div>
-              <div class="mt-2 flex flex-wrap items-center gap-2 text-sm">
-                <span class="text-color-secondary">Статус</span>
-                <Tag
-                  :value="productStatusLabel(product)"
-                  :severity="productStatusSeverity(product)"
-                  :pt="compactTagPt"
-                />
-              </div>
-            </div>
-          </article>
+              </template>
+            </Column>
+          </DataTable>
         </div>
         <Paginator
           v-if="filteredProducts.length > pageSize"
+          :template="responsivePaginatorTemplate"
+          :current-page-report-template="paginatorCurrentPageReportTemplate"
           :first="first"
           :rows="pageSize"
           :total-records="filteredProducts.length"
-          :rows-per-page-options="[10, 20, 30]"
+          :rows-per-page-options="pageSizeOptions"
           :pt="paginatorPt"
           class="mt-3"
           @page="handlePageChange"
@@ -205,6 +188,7 @@ import { compactMessagePt } from "~/utils/primevue-message";
 import IconField from "primevue/iconfield";
 import InputIcon from "primevue/inputicon";
 import ProductExportProgressDialog from "./ProductExportProgressDialog.vue";
+import { paginatorCurrentPageReportTemplate, responsivePaginatorTemplate } from "~/utils/paginator";
 
 const props = defineProps<{
   companyId: string;
@@ -215,7 +199,7 @@ const props = defineProps<{
 const identity = useIdentityFlow();
 const route = useRoute();
 const router = useRouter();
-const pageSize = ref(20);
+const { pageSize, pageSizeOptions, setPageSize } = usePageSizePreference();
 const creating = ref(false);
 const downloading = ref(false);
 const exportDialogVisible = ref(Boolean(props.exportId));
@@ -272,7 +256,10 @@ const exportTablePt = {
   },
 };
 const paginatorPt = {
-  root: { class: "gap-1 border-0 bg-transparent p-0 text-sm" },
+  root: {
+    class: "mobile-single-row-paginator !flex-nowrap gap-1 border-0 bg-transparent p-0 text-sm",
+  },
+  content: { class: "!flex-nowrap" },
   first: { class: "!h-8 !min-w-8 text-xs" },
   prev: { class: "!h-8 !min-w-8 text-xs" },
   page: { class: "!h-8 !min-w-8 text-xs" },
@@ -322,51 +309,59 @@ const productsQuery = useQuery({
   retry: false,
   queryFn: async ({ signal }): Promise<ExportProduct[]> => {
     const [cocktails, preparations, garnishes, archive] = await Promise.all([
-      productsControllerListCocktails(
-        props.companyId,
-        props.venueId,
-        undefined,
-        { credentials: "include", signal },
-        identity.apiFetch,
+      loadAllCatalogPages<CocktailListItemResponseDto>((offset, limit) =>
+        productsControllerListCocktails(
+          props.companyId,
+          props.venueId,
+          { offset, limit },
+          { credentials: "include", signal, cache: "no-store" },
+          identity.apiFetch,
+        ),
       ),
-      productsControllerListPreparations(
-        props.companyId,
-        props.venueId,
-        undefined,
-        { credentials: "include", signal },
-        identity.apiFetch,
+      loadAllCatalogPages<PreparationListItemResponseDto>((offset, limit) =>
+        productsControllerListPreparations(
+          props.companyId,
+          props.venueId,
+          { offset, limit },
+          { credentials: "include", signal, cache: "no-store" },
+          identity.apiFetch,
+        ),
       ),
-      productsControllerListGarnishes(
-        props.companyId,
-        props.venueId,
-        undefined,
-        { credentials: "include", signal },
-        identity.apiFetch,
+      loadAllCatalogPages<GarnishListItemResponseDto>((offset, limit) =>
+        productsControllerListGarnishes(
+          props.companyId,
+          props.venueId,
+          { offset, limit },
+          { credentials: "include", signal, cache: "no-store" },
+          identity.apiFetch,
+        ),
       ),
       canViewArchive.value
         ? productsControllerListArchive(
             props.companyId,
             props.venueId,
             undefined,
-            { credentials: "include", signal },
+            { credentials: "include", signal, cache: "no-store" },
             identity.apiFetch,
           )
         : Promise.resolve({ data: [], status: 200 }),
     ]);
     const activeProducts: ExportProduct[] = [
-      ...(await requestApi<CocktailListItemResponseDto[]>(Promise.resolve(cocktails))).map(
-        (item) => ({ ...item, type: "COCKTAIL" as const, storageStatus: "ACTIVE" as const }),
-      ),
-      ...(await requestApi<PreparationListItemResponseDto[]>(Promise.resolve(preparations))).map(
-        (item) => ({ ...item, type: "PREPARATION" as const, storageStatus: "ACTIVE" as const }),
-      ),
-      ...(await requestApi<GarnishListItemResponseDto[]>(Promise.resolve(garnishes))).map(
-        (item) => ({
-          ...item,
-          type: "GARNISH" as const,
-          storageStatus: "ACTIVE" as const,
-        }),
-      ),
+      ...cocktails.map((item) => ({
+        ...item,
+        type: "COCKTAIL" as const,
+        storageStatus: "ACTIVE" as const,
+      })),
+      ...preparations.map((item) => ({
+        ...item,
+        type: "PREPARATION" as const,
+        storageStatus: "ACTIVE" as const,
+      })),
+      ...garnishes.map((item) => ({
+        ...item,
+        type: "GARNISH" as const,
+        storageStatus: "ACTIVE" as const,
+      })),
     ];
     const archived = await requestApi<ArchiveListItemDto[]>(Promise.resolve(archive));
     return [
@@ -375,6 +370,26 @@ const productsQuery = useQuery({
     ];
   },
 });
+
+async function loadAllCatalogPages<T>(
+  fetchPage: (offset: number, limit: number) => Promise<{ data: unknown; status: number }>,
+): Promise<T[]> {
+  const limit = 100;
+  const items: T[] = [];
+  let offset = 0;
+  let totalRecords = Number.POSITIVE_INFINITY;
+
+  while (offset < totalRecords) {
+    const page = await requestApi<{ items: T[]; totalRecords: number }>(fetchPage(offset, limit));
+    if (!page.items.length) break;
+    items.push(...page.items);
+    offset += page.items.length;
+    totalRecords = page.totalRecords;
+  }
+
+  return items;
+}
+
 const products = computed(() => productsQuery.data.value ?? []);
 const filteredProducts = computed(() =>
   products.value.filter((product) => {
@@ -426,7 +441,7 @@ watch(filteredProducts, (items) => {
 });
 
 function handlePageChange(event: { page: number; rows: number }): void {
-  pageSize.value = event.rows;
+  setPageSize(event.rows);
   updateQuery({ page: String(event.page + 1) });
 }
 
@@ -517,11 +532,23 @@ type ExportProduct = ActiveExportProduct | (ArchiveListItemDto & { storageStatus
 </script>
 
 <style scoped>
+:deep(.product-list-table .catalog-list-spacer-column) {
+  width: 10px;
+  min-width: 10px;
+  max-width: 10px;
+}
+
 @media (min-width: 48rem) {
   .export-filters {
     flex-direction: row;
     flex-wrap: nowrap;
     align-items: flex-end;
+  }
+
+  :deep(.product-list-table .catalog-list-spacer-column) {
+    width: 30px;
+    min-width: 30px;
+    max-width: 30px;
   }
 }
 

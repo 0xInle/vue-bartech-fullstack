@@ -21,30 +21,38 @@ export class PreparationReadRepository {
     categoryCode?: string,
     workflowStatus?: "ACTIVE" | "IN_DEVELOPMENT",
     sort: PreparationListSort = "name",
-  ): Promise<PreparationListItem[]> {
-    const preparations = await this.database.product.findMany({
-      where: {
-        venueId,
-        type: "PREPARATION",
-        status: "ACTIVE",
-        ...(matchingIds ? { id: { in: matchingIds } } : {}),
-        ...(categoryCode ? { preparation: { categoryCode } } : {}),
-        ...(workflowStatus ? { workflowStatus } : {}),
-      },
-      orderBy: sort === "updated" ? [{ updatedAt: "desc" }, { name: "asc" }] : { name: "asc" },
-      select: {
-        id: true,
-        name: true,
-        workflowStatus: true,
-        updatedAt: true,
-        preparation: { select: { category: { select: { name: true } } } },
-        parentComponents: {
-          orderBy: { position: "asc" },
-          take: 3,
-          select: { componentProductId: true },
+    offset = 0,
+    limit = 20,
+  ): Promise<{ items: PreparationListItem[]; totalRecords: number }> {
+    const where = {
+      venueId,
+      type: "PREPARATION" as const,
+      status: "ACTIVE" as const,
+      ...(matchingIds ? { id: { in: matchingIds } } : {}),
+      ...(categoryCode ? { preparation: { categoryCode } } : {}),
+      ...(workflowStatus ? { workflowStatus } : {}),
+    };
+    const [preparations, totalRecords] = await Promise.all([
+      this.database.product.findMany({
+        where,
+        orderBy: sort === "updated" ? [{ updatedAt: "desc" }, { name: "asc" }] : { name: "asc" },
+        skip: offset,
+        take: limit,
+        select: {
+          id: true,
+          name: true,
+          workflowStatus: true,
+          updatedAt: true,
+          preparation: { select: { category: { select: { name: true } } } },
+          parentComponents: {
+            orderBy: { position: "asc" },
+            take: 3,
+            select: { componentProductId: true },
+          },
         },
-      },
-    });
+      }),
+      this.database.product.count({ where }),
+    ]);
 
     const products = await readComponentProducts(
       this.database,
@@ -53,7 +61,7 @@ export class PreparationReadRepository {
         preparation.parentComponents.map((component) => component.componentProductId),
       ),
     );
-    return preparations.flatMap((preparation) => {
+    const items = preparations.flatMap((preparation) => {
       const categoryName = preparation.preparation?.category.name;
       if (!categoryName) return [];
       return [
@@ -70,6 +78,7 @@ export class PreparationReadRepository {
         },
       ];
     });
+    return { items, totalRecords };
   }
 
   async getById(venueId: string, preparationId: string): Promise<PreparationCard | null> {

@@ -7,7 +7,10 @@
  */
 
 export interface ProductOutputDto {
-  /** @minimum 0.001 */
+  /**
+     * @minimum 0.001
+     * @maximum 999999999.999
+     */
   amount: number;
   unitId: string;
 }

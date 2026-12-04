@@ -1,7 +1,18 @@
 <template>
-  <div class="flex flex-col gap-3">
-    <div v-for="(row, index) in modelValue" :key="row.key" class="flex flex-col gap-2">
-      <div class="grid gap-2 sm:grid-cols-[minmax(0,1fr)_4.5rem_max-content_auto]">
+  <div class="flex flex-col gap-4">
+    <div
+      v-for="(row, index) in modelValue"
+      :key="row.key"
+      class="flex flex-col gap-2 rounded-lg border p-3"
+      :style="{
+        borderColor: 'var(--p-content-border-color)',
+        backgroundColor: 'var(--p-surface-100)',
+      }"
+    >
+      <div
+        class="grid gap-x-2 gap-y-4 sm:grid-cols-[minmax(0,1fr)_4.5rem_max-content_auto] sm:gap-2"
+        :class="modelValue.length > 1 ? 'grid-cols-[minmax(0,1fr)_auto]' : 'grid-cols-1'"
+      >
         <div class="min-w-0">
           <IngredientSelector
             ref="ingredientSelector"
@@ -67,40 +78,6 @@
             </template>
           </IngredientSelector>
         </div>
-        <FloatLabel variant="on">
-          <InputText
-            :id="`garnish-component-${row.key}-amount`"
-            :model-value="row.amount"
-            inputmode="decimal"
-            size="small"
-            fluid
-            :invalid="Boolean(errors?.[index]?.amount)"
-            @update:model-value="updateRow(row.key, { amount: String($event ?? '') })"
-          />
-          <label :for="`garnish-component-${row.key}-amount`" class="text-xs">Кол-во</label>
-        </FloatLabel>
-        <FloatLabel variant="on">
-          <Select
-            :ref="(instance) => setUnitSelectRef(row.key, instance)"
-            :input-id="`garnish-component-${row.key}-unit`"
-            :model-value="row.unitId"
-            append-to="self"
-            :pt="{ overlay: { class: 'w-max min-w-full' } }"
-            :options="availableUnits()"
-            option-label="label"
-            option-value="id"
-            size="small"
-            class="w-24"
-            :invalid="Boolean(errors?.[index]?.unitId)"
-            @show="handleUnitSelectShow(row.key)"
-            @update:model-value="updateRow(row.key, { unitId: $event })"
-          >
-            <template #value="slotProps">
-              {{ unitLabel(row.unitId) || slotProps.placeholder }}
-            </template>
-          </Select>
-          <label :for="`garnish-component-${row.key}-unit`" class="text-xs">Ед. изм.</label>
-        </FloatLabel>
         <Button
           v-if="modelValue.length > 1"
           icon="pi pi-times"
@@ -108,10 +85,52 @@
           variant="text"
           rounded
           size="small"
-          class="justify-self-end sm:self-center"
+          class="self-center justify-self-end sm:order-last"
           aria-label="Удалить компонент"
           @click="remove(row.key)"
         />
+        <div
+          class="grid grid-cols-[minmax(0,1fr)_6rem] gap-2 sm:contents"
+          :class="modelValue.length > 1 ? 'col-span-2' : 'col-span-1'"
+        >
+          <FloatLabel variant="on">
+            <InputText
+              :id="`garnish-component-${row.key}-amount`"
+              :model-value="row.amount"
+              inputmode="decimal"
+              :maxlength="MAX_PRODUCT_AMOUNT_LENGTH"
+              size="small"
+              fluid
+              :invalid="Boolean(errors?.[index]?.amount)"
+              @update:model-value="
+                updateRow(row.key, { amount: sanitizeProductAmountInput($event ?? '') })
+              "
+            />
+            <label :for="`garnish-component-${row.key}-amount`" class="text-xs">Кол-во</label>
+          </FloatLabel>
+          <FloatLabel variant="on">
+            <Select
+              :ref="(instance) => setUnitSelectRef(row.key, instance)"
+              :input-id="`garnish-component-${row.key}-unit`"
+              :model-value="row.unitId"
+              append-to="self"
+              :pt="{ overlay: { class: 'w-max min-w-full' } }"
+              :options="availableUnits()"
+              option-label="label"
+              option-value="id"
+              size="small"
+              class="w-full sm:w-24"
+              :invalid="Boolean(errors?.[index]?.unitId)"
+              @show="handleUnitSelectShow(row.key)"
+              @update:model-value="updateRow(row.key, { unitId: $event })"
+            >
+              <template #value="slotProps">
+                {{ unitLabel(row.unitId) || slotProps.placeholder }}
+              </template>
+            </Select>
+            <label :for="`garnish-component-${row.key}-unit`" class="text-xs">Ед. изм.</label>
+          </FloatLabel>
+        </div>
       </div>
     </div>
     <Button label="Добавить ингредиент" size="small" class="w-full" @click="add" />
@@ -122,6 +141,10 @@
 import { computed, nextTick, ref } from "vue";
 import IngredientSelector from "~/features/products/components/IngredientSelector.vue";
 import LocalIngredientCreateForm from "~/features/products/components/LocalIngredientCreateForm.vue";
+import {
+  MAX_PRODUCT_AMOUNT_LENGTH,
+  sanitizeProductAmountInput,
+} from "~/features/products/utils/amount-input";
 import type { ProductCreated, ProductSearchItem } from "~/features/products/types";
 import {
   keepPrimeVueOverlayOpenOnScroll,

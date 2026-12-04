@@ -47,6 +47,7 @@
       rounded: true,
     }"
     :pt="{ pcCloseButton: { root: { class: '!rounded-md' } } }"
+    :draggable="false"
   >
     <LoadingIndicator v-if="preparingOperation" class="py-8" />
     <template v-else>
@@ -89,9 +90,7 @@
             autocomplete="off"
             :disabled="isSubmitting"
           />
-          <label for="closure-confirmation" class="text-xs">
-            Введите название заведения для подтверждения
-          </label>
+          <label for="closure-confirmation" class="text-xs"> Название заведения </label>
         </FloatLabel>
       </div>
     </template>
@@ -118,11 +117,11 @@
           @click="closeDialog"
         />
         <Button
-          label="Выгрузить"
+          :label="closureExportPickerRef?.isReady ? 'Скачать' : 'Выгрузить'"
           size="small"
           class="flex-auto whitespace-nowrap"
-          :loading="closureExportPickerRef?.isCreating"
-          :disabled="!operationId || closureExportPickerRef?.isProcessing"
+          :loading="closureExportPickerRef?.isBusy"
+          :disabled="!operationId || closureExportPickerRef?.isBusy"
           @click="requestVenueExport"
         />
         <Button
@@ -146,6 +145,7 @@
     header="Покинуть заведение?"
     class="dialog-size-sm"
     :pt="{ pcCloseButton: { root: { class: '!rounded-md' } } }"
+    :draggable="false"
   >
     <div v-if="selfLeaveError" class="mb-3 p-1">
       <Message severity="error" :closable="false">
@@ -371,7 +371,9 @@ defineExpose({ openVenueClosure, openCompanyClosure, openSelfLeave });
 
 function requestVenueExport() {
   errorMessage.value = "";
-  void closureExportPickerRef.value?.createVenueExport();
+  const picker = closureExportPickerRef.value;
+  if (picker?.isReady) void picker.download();
+  else void picker?.createVenueExport();
 }
 
 function onVenueExportRequested() {

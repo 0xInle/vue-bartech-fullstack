@@ -19,6 +19,8 @@ export class PreparationReadService {
     categoryCode?: string,
     workflowStatus?: string,
     sort?: string,
+    offset = 0,
+    limit = 20,
   ) {
     await this.assertViewAccess(context);
     const normalizedQuery = normalizeQuery(query);
@@ -31,6 +33,8 @@ export class PreparationReadService {
       normalizeCategoryCode(categoryCode),
       normalizeWorkflowStatus(workflowStatus),
       normalizeSort(sort),
+      offset,
+      limit,
     );
   }
 

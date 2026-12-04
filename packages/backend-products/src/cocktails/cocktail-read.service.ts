@@ -17,13 +17,22 @@ export class CocktailReadService {
     query?: string,
     categoryId?: string,
     workflowStatus?: "ACTIVE" | "IN_DEVELOPMENT",
+    offset = 0,
+    limit = 20,
   ) {
     await this.assertViewAccess(context);
     const normalizedQuery = normalizeQuery(query);
     const matchingIds = normalizedQuery
       ? await this.search.findWorkspaceMatches(context, "COCKTAIL", normalizedQuery)
       : undefined;
-    return this.repository.list(context.venueId, matchingIds, categoryId, workflowStatus);
+    return this.repository.list(
+      context.venueId,
+      matchingIds,
+      categoryId,
+      workflowStatus,
+      offset,
+      limit,
+    );
   }
 
   async getById(context: CreateProductContext, cocktailId: string) {

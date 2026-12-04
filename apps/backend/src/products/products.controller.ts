@@ -53,15 +53,16 @@ import {
   ReferenceValueResponseDto,
   CocktailCardResponseDto,
   CocktailGarnishOptionResponseDto,
-  CocktailListItemResponseDto,
+  CocktailGarnishListQueryDto,
+  CocktailListResponseDto,
   CocktailListQueryDto,
   PreparationCardResponseDto,
-  PreparationListItemResponseDto,
+  PreparationListResponseDto,
   PreparationListQueryDto,
   GarnishCardResponseDto,
-  GarnishListItemResponseDto,
+  GarnishListResponseDto,
   GarnishListQueryDto,
-  LocalIngredientListItemResponseDto,
+  LocalIngredientListResponseDto,
   LocalIngredientListQueryDto,
   CostCalculationRequestDto,
   CostCalculationResponseDto,
@@ -143,7 +144,7 @@ export class ProductsController {
   @Get("local-ingredients")
   @RequirePermissions("view_products")
   @ApiOperation({ summary: "Получить активные локальные ингредиенты текущего заведения" })
-  @ApiOkResponse({ type: LocalIngredientListItemResponseDto, isArray: true })
+  @ApiOkResponse({ type: LocalIngredientListResponseDto })
   listLocalIngredients(
     @CurrentUser() user: AuthenticatedUser,
     @Param("companyId") companyId: string,
@@ -151,14 +152,21 @@ export class ProductsController {
     @Query() query: LocalIngredientListQueryDto,
   ) {
     return this.products
-      .listLocalIngredients(context(user, companyId, venueId), query.query)
-      .then((items) =>
-        items.map(({ ingredient, ...item }) => ({
+      .listLocalIngredients(
+        context(user, companyId, venueId),
+        query.query,
+        query.category,
+        query.offset,
+        query.limit,
+      )
+      .then(({ items, totalRecords }) => ({
+        items: items.map(({ ingredient, ...item }) => ({
           ...item,
           category: ingredient?.category.name ?? "",
           categoryCode: ingredient?.categoryCode ?? "",
         })),
-      );
+        totalRecords,
+      }));
   }
 
   @Get("archive")
@@ -290,7 +298,7 @@ export class ProductsController {
   @Get("garnishes")
   @RequirePermissions("view_products")
   @ApiOperation({ summary: "Получить активные гарниры текущего заведения" })
-  @ApiOkResponse({ type: GarnishListItemResponseDto, isArray: true })
+  @ApiOkResponse({ type: GarnishListResponseDto })
   listGarnishes(
     @CurrentUser() user: AuthenticatedUser,
     @Param("companyId") companyId: string,
@@ -302,6 +310,8 @@ export class ProductsController {
       query.query,
       query.workflowStatus === "ALL" ? undefined : query.workflowStatus,
       query.sort,
+      query.offset,
+      query.limit,
     );
   }
 
@@ -340,7 +350,7 @@ export class ProductsController {
   @Get("preparations")
   @RequirePermissions("view_products")
   @ApiOperation({ summary: "Получить активные заготовки текущего заведения" })
-  @ApiOkResponse({ type: PreparationListItemResponseDto, isArray: true })
+  @ApiOkResponse({ type: PreparationListResponseDto })
   listPreparations(
     @CurrentUser() user: AuthenticatedUser,
     @Param("companyId") companyId: string,
@@ -353,6 +363,8 @@ export class ProductsController {
       query.categoryCode,
       query.workflowStatus === "ALL" ? undefined : query.workflowStatus,
       query.sort,
+      query.offset,
+      query.limit,
     );
   }
 
@@ -391,7 +403,7 @@ export class ProductsController {
   @Get("cocktails")
   @RequirePermissions("view_products")
   @ApiOperation({ summary: "Получить неархивные коктейли текущего заведения" })
-  @ApiOkResponse({ type: CocktailListItemResponseDto, isArray: true })
+  @ApiOkResponse({ type: CocktailListResponseDto })
   listCocktails(
     @CurrentUser() user: AuthenticatedUser,
     @Param("companyId") companyId: string,
@@ -403,6 +415,8 @@ export class ProductsController {
       query.query,
       query.categoryId,
       query.workflowStatus === "ALL" ? undefined : query.workflowStatus,
+      query.offset,
+      query.limit,
     );
   }
 
@@ -414,7 +428,7 @@ export class ProductsController {
     @CurrentUser() user: AuthenticatedUser,
     @Param("companyId") companyId: string,
     @Param("venueId") venueId: string,
-    @Query() query: CocktailListQueryDto,
+    @Query() query: CocktailGarnishListQueryDto,
   ) {
     return this.cocktails.listGarnishes(context(user, companyId, venueId), query.query);
   }

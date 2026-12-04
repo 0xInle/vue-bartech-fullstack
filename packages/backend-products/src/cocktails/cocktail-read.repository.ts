@@ -16,33 +16,41 @@ export class CocktailReadRepository {
     matchingIds?: string[],
     categoryId?: string,
     workflowStatus?: "ACTIVE" | "IN_DEVELOPMENT",
-  ): Promise<CocktailListItem[]> {
-    const cocktails = await this.database.product.findMany({
-      where: {
-        venueId,
-        type: "COCKTAIL",
-        status: "ACTIVE",
-        ...(matchingIds ? { id: { in: matchingIds } } : {}),
-        ...(categoryId ? { cocktailCategories: { some: { referenceValueId: categoryId } } } : {}),
-        ...(workflowStatus ? { workflowStatus } : {}),
-      },
-      orderBy: [{ updatedAt: "desc" }, { name: "asc" }],
-      select: {
-        id: true,
-        name: true,
-        workflowStatus: true,
-        updatedAt: true,
-        cocktailCategories: {
-          orderBy: { referenceValue: { label: "asc" } },
-          select: { referenceValue: { select: { label: true } } },
+    offset = 0,
+    limit = 20,
+  ): Promise<{ items: CocktailListItem[]; totalRecords: number }> {
+    const where = {
+      venueId,
+      type: "COCKTAIL" as const,
+      status: "ACTIVE" as const,
+      ...(matchingIds ? { id: { in: matchingIds } } : {}),
+      ...(categoryId ? { cocktailCategories: { some: { referenceValueId: categoryId } } } : {}),
+      ...(workflowStatus ? { workflowStatus } : {}),
+    };
+    const [cocktails, totalRecords] = await Promise.all([
+      this.database.product.findMany({
+        where,
+        orderBy: [{ updatedAt: "desc" }, { name: "asc" }],
+        skip: offset,
+        take: limit,
+        select: {
+          id: true,
+          name: true,
+          workflowStatus: true,
+          updatedAt: true,
+          cocktailCategories: {
+            orderBy: { referenceValue: { label: "asc" } },
+            select: { referenceValue: { select: { label: true } } },
+          },
+          parentComponents: {
+            orderBy: { position: "asc" },
+            take: 3,
+            select: { componentProductId: true },
+          },
         },
-        parentComponents: {
-          orderBy: { position: "asc" },
-          take: 3,
-          select: { componentProductId: true },
-        },
-      },
-    });
+      }),
+      this.database.product.count({ where }),
+    ]);
 
     const products = await readComponentProducts(
       this.database,
@@ -51,19 +59,22 @@ export class CocktailReadRepository {
         cocktail.parentComponents.map((component) => component.componentProductId),
       ),
     );
-    return cocktails.map((cocktail) => ({
-      id: cocktail.id,
-      name: cocktail.name,
-      workflowStatus: cocktail.workflowStatus!,
-      categories: cocktail.cocktailCategories.flatMap(({ referenceValue }) =>
-        referenceValue ? [referenceValue.label] : [],
-      ),
-      componentSummary: componentSummary(
-        products,
-        cocktail.parentComponents.map((component) => component.componentProductId),
-      ),
-      updatedAt: cocktail.updatedAt,
-    }));
+    return {
+      items: cocktails.map((cocktail) => ({
+        id: cocktail.id,
+        name: cocktail.name,
+        workflowStatus: cocktail.workflowStatus!,
+        categories: cocktail.cocktailCategories.flatMap(({ referenceValue }) =>
+          referenceValue ? [referenceValue.label] : [],
+        ),
+        componentSummary: componentSummary(
+          products,
+          cocktail.parentComponents.map((component) => component.componentProductId),
+        ),
+        updatedAt: cocktail.updatedAt,
+      })),
+      totalRecords,
+    };
   }
 
   async getById(venueId: string, cocktailId: string): Promise<CocktailCard | null> {

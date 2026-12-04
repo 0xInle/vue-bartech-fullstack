@@ -7,15 +7,16 @@
     header="Подтвердите изменение гарнира"
     class="dialog-size-md"
     :pt="{ pcCloseButton: { root: { class: '!rounded-md' } } }"
+    :draggable="false"
     @update:visible="(next) => !next && emit('cancel')"
   >
     <p class="text-sm text-color-secondary">
-      Гарнир используется в {{ products.length }} активных коктейлях. Подтвердите изменение
-      техкарты.
+      Гарнир используется в следующих активных коктейлях. Подтвердите изменение техкарты.
     </p>
-    <ul class="mt-4 max-h-64 divide-y divide-surface overflow-auto">
-      <li v-for="product in products" :key="product.id" class="py-2 text-sm">
-        {{ product.name }}
+    <ul class="mt-4 max-h-64 list-disc space-y-2 overflow-y-auto pl-5 text-sm">
+      <li v-for="product in products" :key="product.id" class="pl-1">
+        <span class="text-color-secondary">Коктейль · </span>
+        <span class="font-medium">{{ product.name }}</span>
       </li>
     </ul>
     <template #footer>

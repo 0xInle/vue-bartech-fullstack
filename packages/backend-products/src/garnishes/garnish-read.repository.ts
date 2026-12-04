@@ -16,28 +16,36 @@ export class GarnishReadRepository {
     matchingIds?: string[],
     workflowStatus?: "ACTIVE" | "IN_DEVELOPMENT",
     sort: GarnishListSort = "name",
-  ): Promise<GarnishListItem[]> {
-    const garnishes = await this.database.product.findMany({
-      where: {
-        venueId,
-        type: "GARNISH",
-        status: "ACTIVE",
-        ...(matchingIds ? { id: { in: matchingIds } } : {}),
-        ...(workflowStatus ? { workflowStatus } : {}),
-      },
-      orderBy: sort === "updated" ? [{ updatedAt: "desc" }, { name: "asc" }] : { name: "asc" },
-      select: {
-        id: true,
-        name: true,
-        workflowStatus: true,
-        updatedAt: true,
-        parentComponents: {
-          orderBy: { position: "asc" },
-          take: 3,
-          select: { componentProductId: true },
+    offset = 0,
+    limit = 20,
+  ): Promise<{ items: GarnishListItem[]; totalRecords: number }> {
+    const where = {
+      venueId,
+      type: "GARNISH" as const,
+      status: "ACTIVE" as const,
+      ...(matchingIds ? { id: { in: matchingIds } } : {}),
+      ...(workflowStatus ? { workflowStatus } : {}),
+    };
+    const [garnishes, totalRecords] = await Promise.all([
+      this.database.product.findMany({
+        where,
+        orderBy: sort === "updated" ? [{ updatedAt: "desc" }, { name: "asc" }] : { name: "asc" },
+        skip: offset,
+        take: limit,
+        select: {
+          id: true,
+          name: true,
+          workflowStatus: true,
+          updatedAt: true,
+          parentComponents: {
+            orderBy: { position: "asc" },
+            take: 3,
+            select: { componentProductId: true },
+          },
         },
-      },
-    });
+      }),
+      this.database.product.count({ where }),
+    ]);
 
     const products = await readComponentProducts(
       this.database,
@@ -46,16 +54,19 @@ export class GarnishReadRepository {
         garnish.parentComponents.map((component) => component.componentProductId),
       ),
     );
-    return garnishes.map((garnish) => ({
-      id: garnish.id,
-      name: garnish.name,
-      workflowStatus: garnish.workflowStatus!,
-      componentSummary: componentSummary(
-        products,
-        garnish.parentComponents.map((component) => component.componentProductId),
-      ),
-      updatedAt: garnish.updatedAt,
-    }));
+    return {
+      items: garnishes.map((garnish) => ({
+        id: garnish.id,
+        name: garnish.name,
+        workflowStatus: garnish.workflowStatus!,
+        componentSummary: componentSummary(
+          products,
+          garnish.parentComponents.map((component) => component.componentProductId),
+        ),
+        updatedAt: garnish.updatedAt,
+      })),
+      totalRecords,
+    };
   }
 
   async getById(venueId: string, garnishId: string): Promise<GarnishCard | null> {

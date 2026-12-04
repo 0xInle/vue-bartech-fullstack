@@ -11,16 +11,21 @@
     @switch="switchWorkspace"
   >
     <template #page-title>
-      <h1 class="text-xl font-semibold tracking-tight">Ингредиенты</h1>
+      <div class="flex w-full min-w-0 items-center justify-between gap-2">
+        <h1 class="text-xl font-semibold tracking-tight">Ингредиенты</h1>
+        <div v-if="canManage" class="lg:hidden">
+          <Button
+            label="Создать ингредиент"
+            size="small"
+            class="shrink-0 whitespace-nowrap"
+            @click="openCreateDialog"
+          />
+        </div>
+      </div>
     </template>
     <section class="w-full">
       <div
-        class="mt-5 grid items-center gap-3 pt-2"
-        :class="
-          canManage
-            ? 'sm:grid-cols-[minmax(0,1fr)_14rem_auto]'
-            : 'sm:grid-cols-[minmax(0,1fr)_14rem]'
-        "
+        class="mt-5 grid gap-3 pt-2 lg:grid-cols-[minmax(0,1fr)_12rem_auto] xl:grid-cols-[minmax(0,1fr)_14rem_auto]"
       >
         <FloatLabel variant="on" class="min-w-0">
           <IconField>
@@ -50,13 +55,14 @@
           />
           <label for="local-ingredient-category-filter" class="text-xs">Категория</label>
         </FloatLabel>
-        <Button
-          v-if="canManage"
-          label="Создать ингредиент"
-          size="small"
-          class="w-full whitespace-nowrap sm:w-auto"
-          @click="openCreateDialog"
-        />
+        <div v-if="canManage" class="hidden lg:block">
+          <Button
+            label="Создать ингредиент"
+            size="small"
+            class="whitespace-nowrap"
+            @click="openCreateDialog"
+          />
+        </div>
       </div>
       <Message
         v-if="listQuery.isError.value"
@@ -68,102 +74,46 @@
         Не удалось загрузить ингредиенты. Попробуйте обновить страницу.
       </Message>
       <div v-else-if="listQuery.isLoading.value" class="mt-5"><LoadingIndicator screen /></div>
-      <div v-else-if="ingredients.length" class="mt-5">
-        <DataTable
-          :value="ingredients"
-          data-key="id"
-          size="small"
-          row-hover
-          class="product-list-table hidden text-sm md:block"
-          :pt="tablePt"
-        >
-          <Column field="name" header="Название" :pt="columnPt">
-            <template #body="{ data }"
-              ><span class="font-medium">{{ data.name }}</span></template
+      <div v-else-if="ingredients.length" class="mt-5 min-w-0">
+        <div class="min-w-0 overflow-x-auto">
+          <DataTable
+            :value="ingredients"
+            data-key="id"
+            size="small"
+            scrollable
+            row-hover
+            class="catalog-list-table product-list-table w-full text-sm"
+            :pt="tablePt"
+            @row-click="handleIngredientRowClick"
+          >
+            <Column field="name" header="Название" :pt="columnPt">
+              <template #body="{ data }"
+                ><span class="font-medium">{{ data.name }}</span></template
+              >
+            </Column>
+            <Column
+              header="Категория"
+              style="width: 1%; white-space: nowrap"
+              header-class="px-2"
+              body-class="px-2"
+              :pt="columnPt"
             >
-          </Column>
-          <Column
-            header="Категория"
-            style="width: 1%; white-space: nowrap"
-            header-class="px-2"
-            body-class="px-2"
-            :pt="columnPt"
-          >
-            <template #body="{ data }">{{ data.category || "—" }}</template>
-          </Column>
-          <Column
-            v-if="hasActions"
-            header=""
-            style="width: 30px; min-width: 30px; max-width: 30px"
-            header-class="!p-0"
-            body-class="!p-0"
-          />
-          <Column
-            v-if="hasActions"
-            header="Действие"
-            style="width: 1%; white-space: nowrap"
-            header-class="px-2"
-            body-class="px-2"
-            :pt="columnPt"
-          >
-            <template #body="{ data }">
-              <div class="flex items-center gap-1" @click.stop>
-                <Button
-                  v-if="canManage"
-                  v-tooltip.top="{ value: 'Редактировать', class: 'app-tooltip' }"
-                  icon="pi pi-pencil"
-                  size="small"
-                  severity="secondary"
-                  variant="text"
-                  aria-label="Редактировать ингредиент"
-                  @click="openRenameDialog(data)"
-                />
-                <PermanentDeleteActionButton
-                  :company-id="companyId"
-                  :venue-id="venueId"
-                  :product-id="data.id"
-                  :product-name="data.name"
-                  product-type="INGREDIENT"
-                  :can-manage="canDeletePermanently"
-                  @deleted="listQuery.refetch()"
-                />
-              </div>
-            </template>
-          </Column>
-        </DataTable>
-        <div class="grid gap-3 md:hidden">
-          <article
-            v-for="item in ingredients"
-            :key="item.id"
-            class="rounded-lg border border-surface bg-surface-0 p-4"
-            style="border-color: var(--p-content-border-color)"
-          >
-            <h2 class="text-sm font-semibold">{{ item.name }}</h2>
-            <dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 text-sm">
-              <dt class="text-color-secondary">Категория</dt>
-              <dd>{{ item.category || "—" }}</dd>
-            </dl>
-            <div v-if="hasActions" class="mt-2 flex gap-1">
-              <Button
-                v-if="canManage"
-                label="Редактировать"
-                size="small"
-                severity="secondary"
-                variant="text"
-                @click="openRenameDialog(item)"
-              />
-              <PermanentDeleteActionButton
-                :company-id="companyId"
-                :venue-id="venueId"
-                :product-id="item.id"
-                :product-name="item.name"
-                product-type="INGREDIENT"
-                :can-manage="canDeletePermanently"
-                @deleted="listQuery.refetch()"
-              />
-            </div>
-          </article>
+              <template #body="{ data }">{{ data.category || "—" }}</template>
+            </Column>
+          </DataTable>
         </div>
+        <Paginator
+          v-if="totalRecords > pageSize"
+          :template="responsivePaginatorTemplate"
+          :current-page-report-template="paginatorCurrentPageReportTemplate"
+          :first="first"
+          :rows="pageSize"
+          :total-records="totalRecords"
+          :rows-per-page-options="pageSizeOptions"
+          :pt="paginatorPt"
+          class="mt-3"
+          @page="handlePageChange"
+        />
       </div>
       <div
         v-else
@@ -231,6 +181,7 @@
               size="small"
               fluid
               :invalid="renameAttempted && !renameValue.trim()"
+              :disabled="!canManage || renameSaving"
               maxlength="160"
               @keydown.enter.prevent="saveRename"
             />
@@ -247,6 +198,7 @@
               option-value="code"
               size="small"
               fluid
+              :disabled="!canManage || renameSaving"
               :invalid="renameAttempted && !editCategoryCode"
             />
             <label for="local-ingredient-edit-category" class="text-xs">Категория</label>
@@ -262,14 +214,31 @@
           :disabled="renameSaving"
           @click="renameDialogVisible = false"
         />
-        <Button label="Сохранить" size="small" :loading="renameSaving" @click="saveRename" />
+        <PermanentDeleteActionButton
+          v-if="canDeletePermanently && editingIngredient"
+          :company-id="companyId"
+          :venue-id="venueId"
+          :product-id="editingIngredient.id"
+          :product-name="editingIngredient.name"
+          product-type="INGREDIENT"
+          :can-manage="canDeletePermanently"
+          :icon-only="false"
+          @deleted="handleIngredientDeleted"
+        />
+        <Button
+          v-if="canManage"
+          label="Сохранить"
+          size="small"
+          :loading="renameSaving"
+          @click="saveRename"
+        />
       </template>
     </Dialog>
   </WorkspaceShell>
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { useQuery, useQueryClient } from "@tanstack/vue-query";
 import {
   productsControllerCreateIngredient,
@@ -293,6 +262,7 @@ import { useProductAnalytics } from "~/features/analytics/composables/useProduct
 import { requestApi } from "~/utils/api-response";
 import { compareCategoryNames } from "~/utils/category-order";
 import { compactMessagePt } from "~/utils/primevue-message";
+import { paginatorCurrentPageReportTemplate, responsivePaginatorTemplate } from "~/utils/paginator";
 import IconField from "primevue/iconfield";
 import InputIcon from "primevue/inputicon";
 
@@ -302,6 +272,15 @@ const companyId = computed(() => workspace.value?.company.id ?? "");
 const venueId = computed(() => workspace.value?.venue.id ?? "");
 const query = ref("");
 const categoryFilter = ref<string | null>(null);
+const { pageSize, pageSizeOptions, setPageSize } = usePageSizePreference();
+const currentPage = ref(0);
+const first = computed(() => currentPage.value * pageSize.value);
+const listFilters = computed(() => ({
+  query: query.value.trim() || undefined,
+  category: categoryFilter.value || undefined,
+  offset: first.value,
+  limit: pageSize.value,
+}));
 const createDialogVisible = ref(false);
 const createDialogKey = ref(0);
 const createSaving = ref(false);
@@ -321,12 +300,22 @@ const canDeletePermanently = computed(
 );
 const hasActions = computed(() => canManage.value || canDeletePermanently.value);
 const { localIngredients } = useProductArchive(companyId, venueId);
-const listQuery = localIngredients(query);
-const ingredients = computed(() => {
-  return (listQuery.data.value ?? []).filter(
-    (item) => !categoryFilter.value || item.category === categoryFilter.value,
-  );
-});
+const listQuery = localIngredients(listFilters);
+const ingredients = computed(() => listQuery.data.value?.items ?? []);
+const totalRecords = computed(() => listQuery.data.value?.totalRecords ?? 0);
+watch([query, categoryFilter], () => (currentPage.value = 0));
+watch(
+  () => listQuery.data.value,
+  (page) => {
+    if (page && currentPage.value * pageSize.value >= page.totalRecords && currentPage.value > 0) {
+      currentPage.value = Math.max(Math.ceil(page.totalRecords / pageSize.value) - 1, 0);
+    }
+  },
+);
+function handlePageChange(event: { page: number; rows: number }): void {
+  setPageSize(event.rows);
+  currentPage.value = event.page;
+}
 const categoryOptions = computed(() => {
   const names = new Set(
     (referencesQuery.data.value?.ingredientCategories ?? []).map((item) => item.name),
@@ -367,6 +356,17 @@ const referencesQuery = useQuery({
     ),
 });
 const ingredientCategories = computed(() => referencesQuery.data.value?.ingredientCategories ?? []);
+function handleIngredientRowClick(value: string | { data: LocalIngredient }): void {
+  const ingredient =
+    typeof value === "string" ? ingredients.value.find((item) => item.id === value) : value.data;
+  if (ingredient && (canManage.value || canDeletePermanently.value)) openRenameDialog(ingredient);
+}
+
+async function handleIngredientDeleted(): Promise<void> {
+  renameDialogVisible.value = false;
+  editingIngredient.value = null;
+  await listQuery.refetch();
+}
 
 async function createLocalIngredient(input: ProductsControllerCreateIngredientMutationBody) {
   createSaving.value = true;
@@ -441,7 +441,7 @@ async function saveRename(): Promise<void> {
   }
 }
 
-const tablePt = {
+const tablePt = computed(() => ({
   root: {
     style: {
       "--p-datatable-border-color": "var(--p-content-border-color)",
@@ -472,10 +472,22 @@ const tablePt = {
       borderBottom: "1px solid var(--p-content-border-color)",
     },
   },
-};
-const columnPt = computed(() => ({
-  bodyCell: { style: { paddingBlock: hasActions.value ? "0" : "0.375rem" } },
+  bodyRow: { class: hasActions.value ? "cursor-pointer" : undefined },
 }));
+const columnPt = computed(() => ({
+  bodyCell: { style: { paddingBlock: "0.375rem" } },
+}));
+const paginatorPt = {
+  root: {
+    class: "mobile-single-row-paginator !flex-nowrap gap-1 border-0 bg-transparent p-0 text-sm",
+  },
+  content: { class: "!flex-nowrap" },
+  first: { class: "!h-8 !min-w-8 text-xs" },
+  prev: { class: "!h-8 !min-w-8 text-xs" },
+  page: { class: "!h-8 !min-w-8 text-xs" },
+  next: { class: "!h-8 !min-w-8 text-xs" },
+  last: { class: "!h-8 !min-w-8 text-xs" },
+};
 </script>
 
 <style scoped>

@@ -6,12 +6,15 @@
     :icon="props.iconOnly ? 'pi pi-trash' : undefined"
     size="small"
     severity="danger"
-    :variant="props.iconOnly ? 'text' : undefined"
-    :class="props.iconOnly ? undefined : 'min-w-max flex-auto shrink-0 whitespace-nowrap'"
+    :variant="props.buttonVariant ?? (props.iconOnly ? 'text' : undefined)"
+    :class="
+      props.buttonClass ??
+      (props.iconOnly ? undefined : 'min-w-max flex-auto shrink-0 whitespace-nowrap')
+    "
     :loading="loadingPlan"
     :disabled="loadingPlan || busy"
     :aria-label="props.iconOnly ? 'Удалить продукт навсегда' : undefined"
-    @click.stop="open"
+    @click.stop="handleTrigger"
   />
   <Dialog
     v-model:visible="visible"
@@ -312,10 +315,12 @@ const props = withDefaults(
     productType: import("../composables/useProductArchive").ProductAnalyticsType;
     canManage: boolean;
     iconOnly?: boolean;
+    buttonVariant?: "outlined" | "text";
+    buttonClass?: string;
   }>(),
-  { iconOnly: true },
+  { iconOnly: true, buttonVariant: undefined, buttonClass: undefined },
 );
-const emit = defineEmits<{ deleted: [productId: string] }>();
+const emit = defineEmits<{ trigger: []; deleted: [productId: string] }>();
 const { permanentDeletePlan, deletePermanently } = useProductArchive(
   () => props.companyId,
   () => props.venueId,
@@ -576,6 +581,11 @@ async function open(): Promise<void> {
   plan.value = null;
   await loadPlan();
   visible.value = true;
+}
+
+function handleTrigger(): void {
+  emit("trigger");
+  void open();
 }
 
 async function submit(): Promise<void> {

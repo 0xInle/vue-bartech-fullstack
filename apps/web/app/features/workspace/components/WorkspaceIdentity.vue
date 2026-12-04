@@ -1,35 +1,61 @@
 <template>
-  <section class="space-y-2">
-    <p class="truncate px-3 text-center text-xs text-color-secondary">
-      {{ props.workspace.company.name }}
-    </p>
-    <Button
-      v-if="workplaces.length > 1"
-      type="button"
-      :label="props.workspace.venue.name"
-      :icon="workspaceSwitcherOpen ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
-      icon-pos="right"
-      severity="secondary"
-      variant="text"
-      size="small"
-      class="w-full justify-between"
-      :pt="{
-        label: {
-          style: {
-            fontFamily: 'inherit',
-            fontSize: '0.75rem',
-            color: 'var(--p-text-color)',
-          },
-        },
-      }"
-      aria-label="Выбрать заведение"
-      :aria-expanded="workspaceSwitcherOpen"
-      aria-haspopup="true"
-      @click="toggleWorkspaceList"
-    />
-    <p v-else class="truncate px-3 text-center text-xs text-color-secondary">
-      {{ props.workspace.venue.name }}
-    </p>
+  <section class="min-w-0">
+    <div
+      :class="
+        layout === 'horizontal'
+          ? 'flex w-full min-w-0 flex-nowrap items-center justify-between gap-2'
+          : 'space-y-2'
+      "
+    >
+      <p
+        class="min-w-0 truncate text-xs text-color-secondary"
+        :class="layout === 'horizontal' ? 'flex-1 text-left' : 'px-3 text-center'"
+      >
+        {{ props.workspace.company.name }}
+      </p>
+      <div class="min-w-0" :class="layout === 'horizontal' ? 'max-w-[55%] shrink-0' : ''">
+        <Button
+          v-if="workplaces.length > 1"
+          type="button"
+          :label="props.workspace.venue.name"
+          :icon="workspaceSwitcherOpen ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
+          icon-pos="right"
+          severity="secondary"
+          variant="text"
+          size="small"
+          :class="
+            layout === 'horizontal'
+              ? 'min-w-0 max-w-full justify-end whitespace-nowrap'
+              : 'w-full justify-between'
+          "
+          :pt="{
+            label: {
+              class: 'truncate whitespace-nowrap',
+              style: {
+                fontFamily: 'inherit',
+                fontSize: '0.75rem',
+                color: 'var(--p-text-color)',
+                whiteSpace: 'nowrap',
+              },
+            },
+          }"
+          aria-label="Выбрать заведение"
+          :aria-expanded="workspaceSwitcherOpen"
+          aria-haspopup="true"
+          @click="toggleWorkspaceList"
+        />
+        <p
+          v-else
+          class="max-w-full truncate whitespace-nowrap text-xs text-color-secondary"
+          :class="layout === 'horizontal' ? 'text-right' : 'px-3 text-center'"
+        >
+          {{ props.workspace.venue.name }}
+        </p>
+      </div>
+      <p v-if="props.showFullName" class="truncate px-3 text-center text-xs text-color-secondary">
+        {{ props.fullName }}
+      </p>
+    </div>
     <Menu
       ref="workspaceMenu"
       :model="workspaceMenuItems"
@@ -53,9 +79,6 @@
       @show="workspaceSwitcherOpen = true"
       @hide="workspaceSwitcherOpen = false"
     />
-    <p v-if="props.showFullName" class="truncate px-3 text-center text-xs text-color-secondary">
-      {{ props.fullName }}
-    </p>
   </section>
 </template>
 
@@ -70,8 +93,9 @@ const props = withDefaults(
     workplaces: Workspace[];
     fullName: string;
     showFullName?: boolean;
+    layout?: "stacked" | "horizontal";
   }>(),
-  { showFullName: true },
+  { showFullName: true, layout: "stacked" },
 );
 const emit = defineEmits<{ switch: [workspace: Workspace] }>();
 const workspaceMenu = ref<InstanceType<typeof Menu> | null>(null);

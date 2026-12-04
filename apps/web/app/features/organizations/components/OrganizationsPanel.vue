@@ -2,7 +2,12 @@
   <section>
     <ul v-if="groups.length" class="space-y-4">
       <li v-for="group in groups" :key="group.company.id">
-        <OrganizationCompanyGroup :company="group.company" :workplaces="group.workplaces" />
+        <OrganizationCompanyGroup
+          :ref="(instance) => setGroupRef(group.company.id, instance)"
+          :company="group.company"
+          :workplaces="group.workplaces"
+          :show-create-button="!createActionInFooter"
+        />
       </li>
     </ul>
     <p v-else class="brand-description mt-4 text-sm">
@@ -18,7 +23,10 @@ import OrganizationCompanyGroup from "./OrganizationCompanyGroup.vue";
 const props = defineProps<{
   workplaces: Workspace[];
   companies: CompanySummary[];
+  createActionInFooter?: boolean;
 }>();
+
+const createActionInFooter = computed(() => props.createActionInFooter ?? false);
 
 const groups = computed(() => {
   const grouped = new Map<string, { company: CompanySummary; workplaces: Workspace[] }>();
@@ -35,4 +43,23 @@ const groups = computed(() => {
   }
   return [...grouped.values()];
 });
+const createTargets = computed(() =>
+  groups.value.filter(
+    ({ workplaces }) =>
+      workplaces.length === 0 ||
+      workplaces.some((workplace) => workplace.permissions.includes("create_venues")),
+  ),
+);
+const groupRefs = new Map<string, InstanceType<typeof OrganizationCompanyGroup>>();
+
+function setGroupRef(companyId: string, instance: unknown) {
+  if (instance) groupRefs.set(companyId, instance as InstanceType<typeof OrganizationCompanyGroup>);
+  else groupRefs.delete(companyId);
+}
+
+function openCreateWorkspace(companyId: string) {
+  groupRefs.get(companyId)?.openCreateWorkspace();
+}
+
+defineExpose({ createTargets, openCreateWorkspace });
 </script>

@@ -107,7 +107,7 @@
                     class="cost-calculator-grid cost-calculator-row"
                     :class="{ 'cost-calculator-grid-with-sum': result }"
                   >
-                    <div class="min-w-0">
+                    <div class="cost-calculator-item min-w-0">
                       <div class="flex min-w-0 items-center gap-1">
                         <span
                           class="min-w-0 truncate"
@@ -123,6 +123,15 @@
                           :pt="compactTagPt"
                           class="shrink-0"
                         />
+                        <span
+                          v-if="
+                            data.kind === 'QUICK_GARNISH' &&
+                            quickInputs[data.id]!.mode === 'UNIT_PRICE'
+                          "
+                          class="cost-calculator-mobile-amount shrink-0 text-xs text-color-secondary"
+                        >
+                          1 шт
+                        </span>
                         <Button
                           v-if="data.kind === 'QUICK_GARNISH' || unsupportedIngredient(data)"
                           icon="pi pi-chevron-down"
@@ -134,23 +143,39 @@
                           class="cost-calculator-mode-button shrink-0"
                           @click="openCalculationMenu($event, data)"
                         />
+                        <span
+                          v-else-if="data.kind !== 'QUICK_GARNISH' && data.amount !== null"
+                          class="cost-calculator-mobile-amount shrink-0 text-xs text-color-secondary"
+                        >
+                          {{ formatAmount(data.amount) }} {{ data.unit?.label }}
+                        </span>
+                        <span
+                          v-else-if="data.kind !== 'QUICK_GARNISH'"
+                          class="cost-calculator-mobile-amount shrink-0 text-xs text-color-secondary"
+                        >
+                          —
+                        </span>
                       </div>
                       <template v-if="data.kind === 'QUICK_GARNISH'">
                         <span
                           v-if="quickInputs[data.id]!.mode === 'UNIT_PRICE'"
-                          class="block text-xs text-color-secondary"
+                          class="cost-calculator-desktop-amount block text-xs text-color-secondary"
                         >
                           1 шт
                         </span>
-                        <span v-else />
+                        <span v-else class="cost-calculator-desktop-amount" />
                       </template>
                       <span
                         v-else-if="data.amount !== null"
-                        class="block text-xs text-color-secondary"
+                        class="cost-calculator-desktop-amount block text-xs text-color-secondary"
                       >
                         {{ formatAmount(data.amount) }} {{ data.unit?.label }}
                       </span>
-                      <span v-else class="block text-xs text-color-secondary">—</span>
+                      <span
+                        v-else
+                        class="cost-calculator-desktop-amount block text-xs text-color-secondary"
+                        >—</span
+                      >
                       <span
                         v-if="data.kind === 'ISSUE'"
                         class="block truncate text-xs text-color-secondary"
@@ -159,7 +184,12 @@
                         {{ data.issue }}
                       </span>
                     </div>
-                    <div class="min-w-0">
+                    <div class="cost-calculator-price min-w-0">
+                      <span
+                        v-if="hasPriceInput(data)"
+                        class="cost-calculator-mobile-label mb-1 text-xs text-color-secondary"
+                        >Цена</span
+                      >
                       <InputNumber
                         v-if="data.kind === 'INGREDIENT' && ingredientMode(data) === 'UNIT_PRICE'"
                         v-model="ingredientInputs[data.key]!.unitPrice"
@@ -213,7 +243,12 @@
                       />
                       <span v-else />
                     </div>
-                    <div class="min-w-0">
+                    <div class="cost-calculator-price-unit min-w-0">
+                      <span
+                        v-if="hasPriceUnitInput(data)"
+                        class="cost-calculator-mobile-label mb-1 text-xs text-color-secondary"
+                        >Ед. изм.</span
+                      >
                       <Select
                         v-if="data.kind === 'INGREDIENT' && ingredientMode(data) === 'UNIT_PRICE'"
                         v-model="ingredientInputs[data.key]!.priceUnitId"
@@ -241,8 +276,11 @@
                     </div>
                     <div
                       v-if="result"
-                      class="flex min-w-0 items-center justify-start gap-1 whitespace-nowrap"
+                      class="cost-calculator-sum flex min-w-0 items-center justify-start whitespace-nowrap"
                     >
+                      <span class="cost-calculator-mobile-label mb-1 text-xs text-color-secondary"
+                        >Сумма</span
+                      >
                       <InputNumber
                         v-if="showResultValue(data)"
                         :model-value="resultLine(data.key)?.cost ?? null"
@@ -275,7 +313,7 @@
                   {{
                     result.complete
                       ? recipe.product.type === "COCKTAIL"
-                        ? "Себестоимость порции"
+                        ? "Себестоимость"
                         : "Стоимость выхода"
                       : "Сумма"
                   }}: {{ money(result.totalCost) }} ₽
@@ -672,6 +710,21 @@ function showResultValue(row: CalculatorTableRow): boolean {
 function quickUnitPriceEnabled(row: CalculatorTableRow): row is QuickGarnishRow {
   return row.kind === "QUICK_GARNISH" && quickInputs.value[row.id]!.mode === "UNIT_PRICE";
 }
+function hasPriceInput(row: CalculatorTableRow): boolean {
+  if (row.kind === "INGREDIENT")
+    return ingredientMode(row) === "UNIT_PRICE" || ingredientMode(row) === "ESTIMATE";
+  return (
+    row.kind === "QUICK_GARNISH" &&
+    (quickInputs.value[row.id]!.mode === "UNIT_PRICE" ||
+      quickInputs.value[row.id]!.mode === "ESTIMATE")
+  );
+}
+function hasPriceUnitInput(row: CalculatorTableRow): boolean {
+  return (
+    (row.kind === "INGREDIENT" && ingredientMode(row) === "UNIT_PRICE") ||
+    quickUnitPriceEnabled(row)
+  );
+}
 function quickPriceUnits(id: string): CostCalculatorRecipeResponseDto["units"] {
   const input = quickInputs.value[id];
   return input?.unitId ? priceUnits.value.filter((unit) => unit.id === input.unitId) : [];
@@ -814,6 +867,11 @@ function automaticFactor(
   padding-block: 0.25rem;
 }
 
+.cost-calculator-mobile-amount,
+.cost-calculator-mobile-label {
+  display: none;
+}
+
 :deep(.p-inputnumber-input) {
   min-width: 0;
   padding-inline: 0.375rem;
@@ -827,13 +885,38 @@ function automaticFactor(
 }
 
 @media (max-width: 640px) {
+  .cost-calculator-header {
+    display: none;
+  }
+
   .cost-calculator-grid {
-    grid-template-columns: minmax(0, 1fr) 110px 90px;
+    grid-template-columns: 110px 90px 80px;
     gap: 0.375rem;
   }
 
   .cost-calculator-grid-with-sum {
-    grid-template-columns: minmax(0, 1fr) 110px 90px 80px;
+    grid-template-columns: 110px 90px 80px;
+  }
+
+  .cost-calculator-item {
+    grid-column: 1 / -1;
+  }
+
+  .cost-calculator-mobile-amount {
+    display: inline;
+  }
+
+  .cost-calculator-desktop-amount {
+    display: none;
+  }
+
+  .cost-calculator-mobile-label {
+    display: block;
+  }
+
+  .cost-calculator-sum {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
 </style>

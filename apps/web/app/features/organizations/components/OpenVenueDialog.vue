@@ -8,6 +8,7 @@
     header="Создание рабочего пространства"
     class="dialog-size-sm"
     :pt="{ pcCloseButton: { root: { class: '!rounded-md' } } }"
+    :draggable="false"
   >
     <form class="space-y-3 pt-2" novalidate @submit.prevent="createVenue">
       <FloatLabel class="w-full" variant="on">

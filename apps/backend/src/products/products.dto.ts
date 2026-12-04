@@ -30,6 +30,24 @@ export const referenceValueTypes: ReferenceValueType[] = [
 export const cocktailWorkflowStatuses = ["ACTIVE", "IN_DEVELOPMENT"] as const;
 export const productWorkflowStatuses = cocktailWorkflowStatuses;
 
+export class CatalogPaginationQueryDto {
+  @ApiPropertyOptional({ type: Number, minimum: 0, maximum: 100000, default: 0 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  @Max(100000)
+  offset = 0;
+
+  @ApiPropertyOptional({ type: Number, minimum: 1, maximum: 100, default: 20 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  limit = 20;
+}
+
 export class CreateLocalIngredientDto {
   @ApiProperty({ maxLength: 160 })
   @IsString()
@@ -92,16 +110,18 @@ export class ProductComponentDto {
   @IsUUID()
   unitId!: string;
 
-  @ApiProperty({ minimum: 0.001 })
+  @ApiProperty({ minimum: 0.001, maximum: 999_999_999.999 })
   @IsNumber({ maxDecimalPlaces: 3 })
   @Min(0.001)
+  @Max(999_999_999.999)
   amount!: number;
 }
 
 export class ProductOutputDto {
-  @ApiProperty({ minimum: 0.001 })
+  @ApiProperty({ minimum: 0.001, maximum: 999_999_999.999 })
   @IsNumber({ maxDecimalPlaces: 3 })
   @Min(0.001)
+  @Max(999_999_999.999)
   amount!: number;
 
   @ApiProperty({ format: "uuid" })
@@ -514,12 +534,18 @@ export class ProductCatalogItemResponseDto {
   aliases!: ProductAliasResponseDto[];
 }
 
-export class LocalIngredientListQueryDto {
+export class LocalIngredientListQueryDto extends CatalogPaginationQueryDto {
   @ApiPropertyOptional({ maxLength: 160 })
   @IsOptional()
   @IsString()
   @MaxLength(160)
   query?: string;
+
+  @ApiPropertyOptional({ maxLength: 80 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  category?: string;
 }
 
 export class LocalIngredientListItemResponseDto {
@@ -530,6 +556,14 @@ export class LocalIngredientListItemResponseDto {
   @ApiProperty({ type: String, format: "date-time" }) updatedAt!: Date;
   @ApiProperty() category!: string;
   @ApiProperty() categoryCode!: string;
+}
+
+export class LocalIngredientListResponseDto {
+  @ApiProperty({ type: [LocalIngredientListItemResponseDto] })
+  items!: LocalIngredientListItemResponseDto[];
+
+  @ApiProperty()
+  totalRecords!: number;
 }
 
 export class ProductSearchQueryDto {
@@ -670,7 +704,7 @@ export class ProductSearchPageResponseDto {
   categories!: ProductSearchCategoryResponseDto[];
 }
 
-export class CocktailListQueryDto {
+export class CocktailListQueryDto extends CatalogPaginationQueryDto {
   @ApiPropertyOptional({ maxLength: 160 })
   @IsOptional()
   @IsString()
@@ -688,7 +722,15 @@ export class CocktailListQueryDto {
   workflowStatus?: "ALL" | (typeof cocktailWorkflowStatuses)[number];
 }
 
-export class PreparationListQueryDto {
+export class CocktailGarnishListQueryDto {
+  @ApiPropertyOptional({ maxLength: 160 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(160)
+  query?: string;
+}
+
+export class PreparationListQueryDto extends CatalogPaginationQueryDto {
   @ApiPropertyOptional({ maxLength: 160 })
   @IsOptional()
   @IsString()
@@ -712,7 +754,7 @@ export class PreparationListQueryDto {
   sort?: "name" | "updated";
 }
 
-export class GarnishListQueryDto {
+export class GarnishListQueryDto extends CatalogPaginationQueryDto {
   @ApiPropertyOptional({ maxLength: 160 })
   @IsOptional()
   @IsString()
@@ -748,6 +790,14 @@ export class CocktailListItemResponseDto {
 
   @ApiProperty({ type: String, format: "date-time" })
   updatedAt!: Date;
+}
+
+export class CocktailListResponseDto {
+  @ApiProperty({ type: [CocktailListItemResponseDto] })
+  items!: CocktailListItemResponseDto[];
+
+  @ApiProperty()
+  totalRecords!: number;
 }
 
 export class CocktailGarnishOptionResponseDto {
@@ -876,6 +926,14 @@ export class PreparationListItemResponseDto {
   updatedAt!: Date;
 }
 
+export class PreparationListResponseDto {
+  @ApiProperty({ type: [PreparationListItemResponseDto] })
+  items!: PreparationListItemResponseDto[];
+
+  @ApiProperty()
+  totalRecords!: number;
+}
+
 export class PreparationCardComponentResponseDto {
   @ApiProperty({ format: "uuid" })
   id!: string;
@@ -960,6 +1018,14 @@ export class GarnishListItemResponseDto {
 
   @ApiProperty({ type: String, format: "date-time" })
   updatedAt!: Date;
+}
+
+export class GarnishListResponseDto {
+  @ApiProperty({ type: [GarnishListItemResponseDto] })
+  items!: GarnishListItemResponseDto[];
+
+  @ApiProperty()
+  totalRecords!: number;
 }
 
 export class GarnishCardComponentResponseDto {

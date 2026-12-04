@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/vue-query";
-import { toValue, type MaybeRefOrGetter } from "vue";
+import { toValue, watch, type MaybeRefOrGetter } from "vue";
 import {
   schedulesControllerDeleteTemplate,
   schedulesControllerExtend,
@@ -285,7 +285,7 @@ export function useScheduleMonthQuery(
   options: { keepPreviousData?: boolean } = {},
 ) {
   const identity = useIdentityFlow();
-  return useQuery({
+  const monthQuery = useQuery({
     queryKey: computed(() => [
       "schedule",
       toValue(companyId),
@@ -308,4 +308,13 @@ export function useScheduleMonthQuery(
       return requestApi<ScheduleMonth>(Promise.resolve(response));
     },
   });
+  watch(
+    () => identity.currentUser.value?.fullName,
+    (fullName, previousFullName) => {
+      if (enabled.value && fullName && previousFullName && fullName !== previousFullName) {
+        void monthQuery.refetch();
+      }
+    },
+  );
+  return monthQuery;
 }

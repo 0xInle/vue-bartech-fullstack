@@ -6,11 +6,13 @@
       :initial-role="initialRole"
       :busy="busy"
       :disabled="disabled"
+      :workspaces-button-label="workspacesButtonLabel"
+      :workspaces-button-icon="workspacesButtonIcon"
       @update:company-name="$emit('update:companyName', $event)"
       @update:venue-name="$emit('update:venueName', $event)"
       @update:initial-role="$emit('update:initialRole', $event)"
       @submit="$emit('submit')"
-      @cancel="$emit('cancel')"
+      @workspaces="$emit('workspaces')"
     />
   </section>
 </template>
@@ -26,6 +28,8 @@ defineProps<{
   initialRole: InitialRole | "";
   busy: boolean;
   disabled: boolean;
+  workspacesButtonLabel?: string;
+  workspacesButtonIcon?: string;
 }>();
 
 defineEmits<{
@@ -33,6 +37,6 @@ defineEmits<{
   "update:venueName": [value: string];
   "update:initialRole": [value: InitialRole];
   submit: [];
-  cancel: [];
+  workspaces: [];
 }>();
 </script>

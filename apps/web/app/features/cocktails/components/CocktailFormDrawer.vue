@@ -17,7 +17,7 @@
     <form
       v-else
       id="cocktail-form"
-      class="flex flex-col gap-5 pt-3"
+      class="flex flex-col gap-4 pt-3"
       :inert="saving"
       @submit.prevent="submit"
     >
@@ -158,17 +158,18 @@
         />
       </div>
 
-      <div class="grid gap-4 sm:grid-cols-[1fr_10rem]">
+      <div class="grid grid-cols-[minmax(0,1fr)_6rem] gap-4 sm:grid-cols-[1fr_10rem]">
         <div class="flex flex-col gap-2">
           <FloatLabel variant="on">
             <InputText
               id="cocktail-output"
-              v-model="outputAmount"
+              :model-value="outputAmount"
               inputmode="decimal"
+              :maxlength="MAX_PRODUCT_AMOUNT_LENGTH"
               size="small"
               fluid
               :invalid="Boolean(errors.outputAmount)"
-              @input="markDirty"
+              @update:model-value="updateOutputAmount"
             />
             <label for="cocktail-output" class="text-xs">Фактический выход</label>
           </FloatLabel>
@@ -244,6 +245,7 @@
     header="Закрыть форму?"
     class="dialog-size-sm"
     :pt="{ pcCloseButton: { root: { class: '!rounded-md' } } }"
+    :draggable="false"
   >
     <p class="text-sm text-color-secondary">Несохранённые изменения будут потеряны.</p>
     <template #footer>
@@ -276,6 +278,11 @@ import CocktailGarnishSelect from "./CocktailGarnishSelect.vue";
 import CocktailCategorySelect from "./CocktailCategorySelect.vue";
 import { useCocktails, type CocktailCardResponseDto } from "../composables/useCocktails";
 import type { ProductSearchItem } from "~/features/products/types";
+import {
+  MAX_PRODUCT_AMOUNT,
+  MAX_PRODUCT_AMOUNT_LENGTH,
+  sanitizeProductAmountInput,
+} from "~/features/products/utils/amount-input";
 import { compactMessagePt } from "~/utils/primevue-message";
 import { compareCategoryNames } from "~/utils/category-order";
 import {
@@ -438,6 +445,11 @@ function markDirty(): void {
   dirty.value = true;
 }
 
+function updateOutputAmount(value: string | number | null): void {
+  outputAmount.value = sanitizeProductAmountInput(value ?? "");
+  markDirty();
+}
+
 function handleOutputUnitSelectShow(): void {
   keepPrimeVueOverlayOpenOnScroll(outputUnitSelect.value);
   keepPrimeVueOverlayWithinDrawer(outputUnitSelect.value);
@@ -575,9 +587,9 @@ const submit = handleSubmit(async (values) => {
 });
 
 const cocktailAmountError =
-  "Количество должно быть не менее 0,001 и содержать не более трёх знаков после запятой.";
+  "Количество должно быть от 0,001 до 999 999 999,999 и содержать не более трёх знаков после запятой.";
 const cocktailOutputAmountError =
-  "Фактический выход должен быть не менее 0,001 и содержать не более трёх знаков после запятой.";
+  "Фактический выход должен быть от 0,001 до 999 999 999,999 и содержать не более трёх знаков после запятой.";
 
 const cocktailComponentSchema = z.object({
   productId: z.string().uuid("Выберите ингредиент или заготовку."),
@@ -647,7 +659,12 @@ function parseCocktailAmount(value: string): number | null {
 
   const decimalPlaces = normalized.split(".")[1]?.length ?? 0;
   const amount = Number(normalized);
-  return decimalPlaces <= 3 && Number.isFinite(amount) && amount >= 0.001 ? amount : null;
+  return decimalPlaces <= 3 &&
+    Number.isFinite(amount) &&
+    amount >= 0.001 &&
+    amount <= MAX_PRODUCT_AMOUNT
+    ? amount
+    : null;
 }
 
 function refreshValidationState(): void {

@@ -6,16 +6,16 @@
     </p>
     <div class="mt-4">
       <Button
-        label="Подготовить PDF-архив компании"
+        :label="isReady ? 'Скачать' : 'Подготовить PDF-архив компании'"
         size="small"
-        :loading="creating"
-        :disabled="creating || isProcessing || !canCreate"
-        @click="createCompanyExport"
+        :loading="isBusy"
+        :disabled="isBusy || (!isReady && !canCreate)"
+        @click="handleCompanyAction"
       />
     </div>
   </section>
   <Message
-    v-if="errorMessage && operationType === 'COMPANY'"
+    v-if="errorMessage && operationType === 'COMPANY' && !failedStatusText"
     severity="error"
     size="small"
     :closable="false"
@@ -25,28 +25,14 @@
     {{ errorMessage }}
   </Message>
   <Message
-    v-if="exportRequest"
-    :severity="statusSeverity"
+    v-if="operationType === 'COMPANY' && failedStatusText"
+    severity="error"
     size="small"
     :closable="false"
     :pt="compactMessagePt"
     class="mt-3"
   >
-    <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-      <span
-        >{{ statusText
-        }}<span v-if="exportRequest.expiresAt">
-          · хранится до {{ formatDate(exportRequest.expiresAt) }}</span
-        ></span
-      >
-      <Button
-        v-if="exportRequest.status === 'READY'"
-        label="Скачать файл"
-        size="small"
-        text
-        @click="download"
-      />
-    </div>
+    {{ failedStatusText }}
   </Message>
 </template>
 
@@ -79,6 +65,7 @@ const emit = defineEmits<{
 const identity = useIdentityFlow();
 const canCreate = computed(() => props.canCreate ?? true);
 const creating = ref(false);
+const downloading = ref(false);
 const errorMessage = ref("");
 const operationQuery = useQuery<ClosureOperationResponseDto>({
   queryKey: computed(() => ["closure-operation", props.operationId]),
@@ -101,24 +88,26 @@ const exportRequest = computed(() => operationQuery.data.value?.export ?? null);
 const isProcessing = computed(
   () => exportRequest.value?.status === "QUEUED" || exportRequest.value?.status === "PROCESSING",
 );
-const statusText = computed(() => {
+const isReady = computed(() => {
+  const request = exportRequest.value;
+  return (
+    request?.status === "READY" &&
+    Boolean(request.expiresAt) &&
+    new Date(request.expiresAt!) > new Date()
+  );
+});
+const isBusy = computed(
+  () =>
+    creating.value || downloading.value || isProcessing.value || operationQuery.isFetching.value,
+);
+const failedStatusText = computed(() => {
   const status = exportRequest.value?.status;
-  if (!status) return "";
+  if (status !== "FAILED" && status !== "EXPIRED") return "";
   return {
-    QUEUED: "Выгрузка ожидает обработки",
-    PROCESSING: "Готовим файл",
-    READY: "Файл готов",
     FAILED: "Не удалось подготовить файл. Можно запросить выгрузку повторно.",
     EXPIRED: "Срок хранения файла завершён. Можно запросить выгрузку повторно.",
   }[status];
 });
-const statusSeverity = computed(() =>
-  exportRequest.value?.status === "FAILED" || exportRequest.value?.status === "EXPIRED"
-    ? "error"
-    : exportRequest.value?.status === "READY"
-      ? "success"
-      : "info",
-);
 let lastRequestedId = "";
 
 watch(
@@ -128,11 +117,19 @@ watch(
       lastRequestedId = request.id;
       emit("requested", request.id);
     }
-    if (
+    if (request?.status === "FAILED" || request?.status === "EXPIRED") {
+      const message =
+        request.status === "FAILED"
+          ? "Не удалось подготовить файл. Можно запросить выгрузку повторно."
+          : "Срок хранения файла завершён. Можно запросить выгрузку повторно.";
+      errorMessage.value = message;
+      if (props.operationType === "VENUE") emit("error", message);
+    } else if (
       request?.status === "READY" &&
       request.expiresAt &&
       new Date(request.expiresAt) > new Date()
     ) {
+      errorMessage.value = "";
       emit("ready", request.id);
     }
   },
@@ -145,6 +142,14 @@ async function createVenueExport() {
 
 async function createCompanyExport() {
   await createExport("COMPANY_CLOSURE_PDF_ZIP");
+}
+
+async function handleCompanyAction() {
+  if (isReady.value) {
+    await download();
+    return;
+  }
+  await createCompanyExport();
 }
 
 async function createExport(type: "VENUE_CLOSURE_PDF_ZIP" | "COMPANY_CLOSURE_PDF_ZIP") {
@@ -173,6 +178,7 @@ async function createExport(type: "VENUE_CLOSURE_PDF_ZIP" | "COMPANY_CLOSURE_PDF
 }
 
 async function download() {
+  downloading.value = true;
   try {
     const result = await requestApi<{ url: string }>(
       organizationsControllerGetClosureOperationDownload(
@@ -186,14 +192,10 @@ async function download() {
     errorMessage.value =
       error instanceof Error ? error.message : "Не удалось получить ссылку на файл.";
     if (props.operationType === "VENUE") emit("error", errorMessage.value);
+  } finally {
+    downloading.value = false;
   }
 }
 
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat("ru-RU", { dateStyle: "medium", timeStyle: "short" }).format(
-    new Date(value),
-  );
-}
-
-defineExpose({ createVenueExport, isCreating: creating, isProcessing });
+defineExpose({ createVenueExport, download, isReady, isBusy });
 </script>

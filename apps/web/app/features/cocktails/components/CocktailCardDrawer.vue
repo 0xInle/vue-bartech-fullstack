@@ -5,7 +5,7 @@
     position="right"
     class="drawer-size-md"
     :pt="{
-      header: { class: '!items-center' },
+      header: { class: '!items-start sm:!items-center' },
       title: { style: { fontSize: '1.25rem', fontWeight: '600' } },
       root: { class: 'h-full' },
       content: { class: 'flex min-h-0 flex-1 flex-col overflow-hidden' },
@@ -14,23 +14,29 @@
     @update:visible="emit('update:visible', $event)"
   >
     <template #header="{ class: titleClass }">
-      <div class="flex min-w-0 flex-wrap items-center gap-2">
-        <span :class="[titleClass, 'leading-none']">{{
-          cocktail?.name ?? "Карточка коктейля"
-        }}</span>
-        <Tag
-          v-for="category in cocktail?.categories ?? []"
-          :key="category.id"
-          :value="category.label"
-          severity="secondary"
-          :pt="compactTagPt"
-        />
-        <Tag
-          v-if="cocktail"
-          :value="cocktail.workflowStatus === 'IN_DEVELOPMENT' ? 'Проработка' : 'Активен'"
-          :severity="cocktail.workflowStatus === 'IN_DEVELOPMENT' ? 'warn' : 'success'"
-          :pt="compactTagPt"
-        />
+      <div class="flex min-w-0 flex-1 flex-col items-start gap-2 sm:flex-row sm:items-center">
+        <span
+          :class="[
+            titleClass,
+            'w-full min-w-0 flex-1 truncate whitespace-nowrap leading-none sm:w-auto',
+          ]"
+          >{{ cocktail?.name ?? "Карточка коктейля" }}</span
+        >
+        <div class="flex max-w-full flex-wrap items-center gap-2 sm:contents">
+          <Tag
+            v-for="category in cocktail?.categories ?? []"
+            :key="category.id"
+            :value="category.label"
+            severity="secondary"
+            :pt="compactTagPt"
+          />
+          <Tag
+            v-if="cocktail"
+            :value="cocktail.workflowStatus === 'IN_DEVELOPMENT' ? 'Проработка' : 'Активен'"
+            :severity="cocktail.workflowStatus === 'IN_DEVELOPMENT' ? 'warn' : 'success'"
+            :pt="compactTagPt"
+          />
+        </div>
       </div>
     </template>
 
@@ -166,36 +172,21 @@
           </template>
         </Card>
       </div>
-      <div class="mt-auto flex w-full shrink-0 flex-nowrap gap-2 bg-surface-0 py-2">
-        <Button
-          v-if="canManage"
-          class="min-w-max flex-auto shrink-0 whitespace-nowrap !px-1"
-          label="Редактировать"
-          size="small"
-          severity="secondary"
-          variant="outlined"
-          @click="requestEdit"
-        />
-        <ExportActionButton
-          class="min-w-max flex-auto shrink-0"
-          :company-id="companyId"
-          :venue-id="venueId"
-          :product-id="cocktail.id"
-          :can-export="canExport"
-          label="Скачать"
-          full-width
-        />
-        <Button
-          v-if="canViewHistory"
-          class="min-w-max flex-auto shrink-0 whitespace-nowrap !px-1"
-          :to="historyLocation"
-          as="router-link"
-          label="История изменений"
-          size="small"
-          severity="secondary"
-          variant="outlined"
-        />
-      </div>
+      <ProductCardActions
+        :company-id="companyId"
+        :venue-id="venueId"
+        :product-id="cocktail.id"
+        :product-name="cocktail.name"
+        product-type="COCKTAIL"
+        :can-manage="canManage"
+        :can-archive="canArchive"
+        :can-delete-permanently="canDeletePermanently"
+        :can-export="canExport"
+        :can-view-history="canViewHistory"
+        @edit="requestEdit"
+        @archived="emit('archived', cocktail.id)"
+        @deleted="emit('deleted', $event)"
+      />
     </article>
   </Drawer>
 </template>
@@ -204,7 +195,7 @@
 import { computed } from "vue";
 import type { Workspace } from "~/types/user-workspaces";
 import { useCocktails, type CocktailCardResponseDto } from "../composables/useCocktails";
-import ExportActionButton from "~/features/exports/components/ExportActionButton.vue";
+import ProductCardActions from "~/features/products/components/ProductCardActions.vue";
 import { compactMessagePt } from "~/utils/primevue-message";
 
 const props = defineProps<{
@@ -217,6 +208,8 @@ const emit = defineEmits<{
   "update:visible": [visible: boolean];
   edit: [cocktailId: string];
   "edit-product": [cocktail: CocktailCardResponseDto];
+  archived: [cocktailId: string];
+  deleted: [cocktailId: string];
 }>();
 const companyId = computed(() => props.workspace.company.id);
 const venueId = computed(() => props.workspace.venue.id);
@@ -229,6 +222,12 @@ const canViewHistory = computed(
 );
 const canManage = computed(
   () => !props.readOnly && props.workspace.permissions.includes("manage_products"),
+);
+const canArchive = computed(
+  () => !props.readOnly && props.workspace.permissions.includes("manage_product_archive"),
+);
+const canDeletePermanently = computed(
+  () => !props.readOnly && props.workspace.permissions.includes("delete_products_permanently"),
 );
 const compactTagPt = {
   root: { style: { fontSize: "0.75rem", padding: "0.125rem 0.375rem" } },
@@ -246,8 +245,4 @@ function requestEdit(): void {
   emit("edit", cocktail.value.id);
 }
 const sectionMarkerStyle = { backgroundColor: "var(--p-primary-color)" };
-const historyLocation = computed(() => ({
-  path: `/app/companies/${companyId.value}/venues/${venueId.value}/history`,
-  query: { entityType: "PRODUCT", entityId: props.cocktailId },
-}));
 </script>

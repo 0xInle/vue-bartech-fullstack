@@ -9,6 +9,9 @@
 export interface ProductComponentDto {
   productId: string;
   unitId: string;
-  /** @minimum 0.001 */
+  /**
+     * @minimum 0.001
+     * @maximum 999999999.999
+     */
   amount: number;
 }

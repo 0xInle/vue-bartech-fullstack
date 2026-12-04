@@ -7,7 +7,7 @@ import prettier from "eslint-config-prettier/flat";
 
 export default [
   {
-    ignores: ["**/.nuxt/**", "**/.output/**", "**/dist/**", "**/generated/**"],
+    ignores: ["**/.nuxt/**", "**/.output/**", "**/dist/**", "**/dist-worker/**", "**/generated/**"],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

@@ -1,7 +1,9 @@
 <template>
   <form class="space-y-4" @submit.prevent="submit">
-    <div class="flex items-center justify-between gap-3">
-      <h2 class="text-base font-semibold">Приглашение сотрудника</h2>
+    <div
+      class="flex flex-col items-start gap-2 xl:flex-row xl:items-center xl:justify-between xl:gap-3"
+    >
+      <h2 class="text-base font-semibold sm:whitespace-nowrap">Приглашение сотрудника</h2>
       <label
         v-if="allowNewVenueInvite"
         for="invite-new-venue"

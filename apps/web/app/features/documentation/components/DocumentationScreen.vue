@@ -4,7 +4,7 @@
       <div
         class="mx-auto flex h-16 max-w-screen-2xl items-center justify-between gap-4 px-4 sm:px-6"
       >
-        <NuxtLink v-slot="{ href, navigate }" to="/" custom>
+        <NuxtLink v-slot="{ href, navigate }" :to="returnPath" custom>
           <Button
             as="a"
             :href="href"
@@ -103,7 +103,30 @@ const activeArticleId = ref(documentationArticles[0]?.id ?? "start");
 const activeSectionId = ref("");
 const drawerVisible = ref(false);
 const drawerView = ref<DrawerView>("topics");
+const route = useRoute();
 let sectionObserver: IntersectionObserver | undefined;
+const returnPath = computed(() => {
+  const returnTo = route.query.returnTo;
+
+  if (typeof returnTo !== "string" || !returnTo.startsWith("/") || returnTo.startsWith("//")) {
+    return "/";
+  }
+
+  try {
+    const url = new URL(returnTo, "https://indiebar.local");
+
+    if (
+      url.origin !== "https://indiebar.local" ||
+      !/^\/app\/companies\/[^/]+\/venues\/[^/]+(?:\/.*)?$/.test(url.pathname)
+    ) {
+      return "/";
+    }
+
+    return `${url.pathname}${url.search}${url.hash}`;
+  } catch {
+    return "/";
+  }
+});
 const activeArticle = computed(
   () =>
     documentationArticles.find((article) => article.id === activeArticleId.value) ??

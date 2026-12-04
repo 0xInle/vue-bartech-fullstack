@@ -39,11 +39,20 @@ export class ProductsService {
     return this.repository.getReferences(context.venueId);
   }
 
-  async listLocalIngredients(context: CreateProductContext, query?: string) {
+  async listLocalIngredients(
+    context: CreateProductContext,
+    query?: string,
+    category?: string,
+    offset = 0,
+    limit = 20,
+  ) {
     await this.assertPermission(context, "view_products");
     return this.repository.listLocalIngredients(
       context.venueId,
       query?.trim().replace(/\s+/gu, " ") || undefined,
+      category,
+      offset,
+      limit,
     );
   }
 

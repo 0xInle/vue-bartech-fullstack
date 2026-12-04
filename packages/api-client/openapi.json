@@ -2338,11 +2338,42 @@
             }
           },
           {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "maximum": 100000,
+              "default": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
             "name": "query",
             "required": false,
             "in": "query",
             "schema": {
               "maxLength": 160,
+              "type": "string"
+            }
+          },
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 80,
               "type": "string"
             }
           }
@@ -2353,10 +2384,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/LocalIngredientListItemResponseDto"
-                  }
+                  "$ref": "#/components/schemas/LocalIngredientListResponseDto"
                 }
               }
             }
@@ -2897,6 +2925,28 @@
             }
           },
           {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "maximum": 100000,
+              "default": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
             "name": "query",
             "required": false,
             "in": "query",
@@ -2938,10 +2988,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/GarnishListItemResponseDto"
-                  }
+                  "$ref": "#/components/schemas/GarnishListResponseDto"
                 }
               }
             }
@@ -3167,6 +3214,28 @@
             }
           },
           {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "maximum": 100000,
+              "default": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
             "name": "query",
             "required": false,
             "in": "query",
@@ -3217,10 +3286,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/PreparationListItemResponseDto"
-                  }
+                  "$ref": "#/components/schemas/PreparationListResponseDto"
                 }
               }
             }
@@ -3446,6 +3512,28 @@
             }
           },
           {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "maximum": 100000,
+              "default": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
             "name": "query",
             "required": false,
             "in": "query",
@@ -3484,10 +3572,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/CocktailListItemResponseDto"
-                  }
+                  "$ref": "#/components/schemas/CocktailListResponseDto"
                 }
               }
             }
@@ -3589,29 +3674,6 @@
             "schema": {
               "maxLength": 160,
               "type": "string"
-            }
-          },
-          {
-            "name": "categoryId",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          },
-          {
-            "name": "workflowStatus",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "default": "ALL",
-              "type": "string",
-              "enum": [
-                "ALL",
-                "ACTIVE",
-                "IN_DEVELOPMENT"
-              ]
             }
           }
         ],
@@ -4610,6 +4672,28 @@
         "operationId": "InternalServiceProductsController_cocktailsList",
         "parameters": [
           {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "maximum": 100000,
+              "default": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
             "name": "query",
             "required": false,
             "in": "query",
@@ -4734,29 +4818,6 @@
             "schema": {
               "maxLength": 160,
               "type": "string"
-            }
-          },
-          {
-            "name": "categoryId",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          },
-          {
-            "name": "workflowStatus",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "default": "ALL",
-              "type": "string",
-              "enum": [
-                "ALL",
-                "ACTIVE",
-                "IN_DEVELOPMENT"
-              ]
             }
           },
           {
@@ -4900,6 +4961,28 @@
       "get": {
         "operationId": "InternalServiceProductsController_preparationsList",
         "parameters": [
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "maximum": 100000,
+              "default": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
           {
             "name": "query",
             "required": false,
@@ -5132,6 +5215,28 @@
       "get": {
         "operationId": "InternalServiceProductsController_garnishesList",
         "parameters": [
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "maximum": 100000,
+              "default": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
           {
             "name": "query",
             "required": false,
@@ -11195,6 +11300,24 @@
           "categoryCode"
         ]
       },
+      "LocalIngredientListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocalIngredientListItemResponseDto"
+            }
+          },
+          "totalRecords": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "totalRecords"
+        ]
+      },
       "ArchiveListItemDto": {
         "type": "object",
         "properties": {
@@ -11963,6 +12086,24 @@
           "updatedAt"
         ]
       },
+      "GarnishListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GarnishListItemResponseDto"
+            }
+          },
+          "totalRecords": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "totalRecords"
+        ]
+      },
       "GarnishCardComponentResponseDto": {
         "type": "object",
         "properties": {
@@ -12108,7 +12249,8 @@
           },
           "amount": {
             "type": "number",
-            "minimum": 0.001
+            "minimum": 0.001,
+            "maximum": 999999999.999
           }
         },
         "required": [
@@ -12122,7 +12264,8 @@
         "properties": {
           "amount": {
             "type": "number",
-            "minimum": 0.001
+            "minimum": 0.001,
+            "maximum": 999999999.999
           },
           "unitId": {
             "type": "string",
@@ -12294,6 +12437,24 @@
           "categoryName",
           "componentSummary",
           "updatedAt"
+        ]
+      },
+      "PreparationListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PreparationListItemResponseDto"
+            }
+          },
+          "totalRecords": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "totalRecords"
         ]
       },
       "PreparationCardComponentResponseDto": {
@@ -12569,6 +12730,24 @@
           "categories",
           "componentSummary",
           "updatedAt"
+        ]
+      },
+      "CocktailListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CocktailListItemResponseDto"
+            }
+          },
+          "totalRecords": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "totalRecords"
         ]
       },
       "CocktailGarnishOptionResponseDto": {

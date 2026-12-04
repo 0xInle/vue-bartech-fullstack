@@ -29,6 +29,7 @@
         class="public-entry-layout flex-1"
         :class="{
           'public-entry-layout--active': isEntryPanelVisible,
+          'public-entry-layout--mobile-workspaces': isMobileWorkspaceAvailable,
         }"
       >
         <section key="hero" class="public-entry-hero">
@@ -45,7 +46,10 @@
             Рабочее пространство для барной команды.
           </p>
           <p class="brand-description max-w-xl mt-3 text-xs leading-7">Ничего лишнего.</p>
-          <div class="public-entry-actions mt-3 flex flex-wrap items-center gap-3">
+          <div
+            class="public-entry-actions mt-3 flex flex-wrap items-center gap-3"
+            :class="{ 'public-entry-actions--mobile-workspaces': isMobileWorkspaceAvailable }"
+          >
             <Button
               v-if="!flow.identity.currentUser.value"
               type="button"
@@ -61,6 +65,18 @@
               size="small"
               :aria-expanded="flow.mode.value === 'company'"
               @click="flow.toggleMode('company')"
+            />
+            <Button
+              v-if="isMobileWorkspaceAvailable"
+              type="button"
+              label="Рабочие пространства"
+              size="small"
+              severity="secondary"
+              variant="outlined"
+              class="sm:hidden"
+              :aria-expanded="workspacesVisible"
+              aria-haspopup="dialog"
+              @click="workspacesVisible = true"
             />
             <Button
               v-if="
@@ -84,13 +100,18 @@
           id="public-entry-panel"
           key="entry-panel"
           class="public-entry-panel auth-panel rounded-2xl border p-4 shadow-sm sm:p-5"
+          :class="{
+            'public-entry-panel--mobile-hidden':
+              isMobileWorkspaceLanding || isMobileCompanyCreation,
+          }"
           aria-live="polite"
         >
           <CompanyCreationScreen
             v-if="
               flow.identity.currentUser.value &&
               flow.identity.currentUser.value.accountStatus !== 'PENDING_DELETION' &&
-              flow.mode.value === 'company'
+              flow.mode.value === 'company' &&
+              !isNarrowViewport
             "
             v-model:company-name="flow.companyForm.companyName"
             v-model:venue-name="flow.companyForm.venueName"
@@ -98,7 +119,7 @@
             :busy="flow.busy.value"
             :disabled="flow.formsDisabled.value"
             @submit="flow.run(flow.createCompany)"
-            @cancel="flow.toggleMode('company')"
+            @workspaces="flow.toggleMode('company')"
           />
           <PasswordRecoveryForm
             v-else-if="
@@ -127,6 +148,7 @@
           />
           <template v-else-if="flow.identity.currentUser.value">
             <OrganizationsPanel
+              v-if="!isNarrowViewport"
               :workplaces="flow.organizations.workplaces.value"
               :companies="flow.organizations.companies.value"
             />
@@ -195,6 +217,37 @@
           </Message>
         </section>
       </TransitionGroup>
+
+      <Dialog
+        v-if="isMobileCompanyCreation"
+        :visible="true"
+        modal
+        header="Создание компании"
+        class="dialog-size-md"
+        :dismissable-mask="!flow.busy.value"
+        :close-on-escape="!flow.busy.value"
+        :close-button-props="{
+          disabled: flow.busy.value,
+          severity: 'secondary',
+          text: true,
+          rounded: true,
+        }"
+        :pt="{ pcCloseButton: { root: { class: '!rounded-md' } } }"
+        :draggable="false"
+        @update:visible="handleCompanyDialogVisibility"
+      >
+        <CompanyCreationScreen
+          v-model:company-name="flow.companyForm.companyName"
+          v-model:venue-name="flow.companyForm.venueName"
+          v-model:initial-role="flow.companyForm.initialRole"
+          :busy="flow.busy.value"
+          :disabled="flow.formsDisabled.value"
+          workspaces-button-label="Рабочие пространства"
+          workspaces-button-icon=""
+          @submit="flow.run(flow.createCompany)"
+          @workspaces="workspacesVisible = true"
+        />
+      </Dialog>
 
       <footer class="public-entry-footer mt-auto grid items-end gap-3 pt-4">
         <span class="landing-section-counter text-sm" aria-label="Секция 01 из 05">01 | 05</span>
@@ -266,6 +319,35 @@
         </nav>
       </footer>
     </div>
+    <Drawer
+      v-if="isMobileWorkspaceAvailable"
+      v-model:visible="workspacesVisible"
+      dismissable
+      header="Рабочие пространства"
+      position="right"
+      class="drawer-size-md"
+      :pt="{ pcCloseButton: { root: { class: '!rounded-md' } } }"
+    >
+      <OrganizationsPanel
+        ref="organizationsPanelRef"
+        :workplaces="flow.organizations.workplaces.value"
+        :companies="flow.organizations.companies.value"
+        :create-action-in-footer="true"
+      />
+      <template #footer>
+        <div v-if="organizationsPanelRef?.createTargets.length" class="flex w-full flex-col gap-2">
+          <Button
+            v-for="target in organizationsPanelRef.createTargets"
+            :key="target.company.id"
+            type="button"
+            :label="createWorkspaceButtonLabel(target.company.name)"
+            size="small"
+            class="w-full"
+            @click="organizationsPanelRef.openCreateWorkspace(target.company.id)"
+          />
+        </div>
+      </template>
+    </Drawer>
     <AccountProfileDrawer v-model:visible="profileVisible" allow-account-deletion />
   </main>
 </template>
@@ -289,9 +371,17 @@ defineOptions({ name: "PublicEntryScreen" });
 const { colorScheme, toggleColorScheme } = useColorScheme();
 
 const flow = usePublicEntryFlow();
+const organizationsPanelRef = ref<InstanceType<typeof OrganizationsPanel> | null>(null);
 const profileVisible = ref(false);
+const workspacesVisible = ref(false);
+const isNarrowViewport = ref(false);
+let narrowViewportQuery: MediaQueryList | undefined;
 const cookieConsentStorageKey = "bartech-cookie-consent";
 const showCookieNotice = ref(false);
+const createWorkspaceButtonLabel = (companyName: string) =>
+  (organizationsPanelRef.value?.createTargets.length ?? 0) > 1
+    ? `Создать в «${companyName}»`
+    : "Создать рабочее пространство";
 const isEntryPanelVisible = computed(
   () =>
     Boolean(flow.identity.currentUser.value) ||
@@ -299,14 +389,45 @@ const isEntryPanelVisible = computed(
     Boolean(flow.notice.value) ||
     Boolean(flow.errorMessage.value),
 );
+const isMobileWorkspaceLanding = computed(
+  () =>
+    Boolean(flow.identity.currentUser.value) &&
+    flow.identity.currentUser.value?.accountStatus !== "PENDING_DELETION" &&
+    flow.mode.value === "landing",
+);
+const isMobileWorkspaceAvailable = computed(
+  () =>
+    Boolean(flow.identity.currentUser.value) &&
+    flow.identity.currentUser.value?.accountStatus !== "PENDING_DELETION" &&
+    isNarrowViewport.value,
+);
+const isMobileCompanyCreation = computed(
+  () => isMobileWorkspaceAvailable.value && flow.mode.value === "company",
+);
 
 onMounted(() => {
   showCookieNotice.value = localStorage.getItem(cookieConsentStorageKey) !== "accepted";
+  narrowViewportQuery = window.matchMedia("(max-width: 39.999rem)");
+  isNarrowViewport.value = narrowViewportQuery.matches;
+  narrowViewportQuery.addEventListener("change", handleViewportChange);
+});
+
+onBeforeUnmount(() => {
+  narrowViewportQuery?.removeEventListener("change", handleViewportChange);
 });
 
 function acceptCookieNotice(): void {
   localStorage.setItem(cookieConsentStorageKey, "accepted");
   showCookieNotice.value = false;
+}
+
+function handleCompanyDialogVisibility(visible: boolean): void {
+  if (!visible) flow.toggleMode("company");
+}
+
+function handleViewportChange(event: MediaQueryListEvent): void {
+  isNarrowViewport.value = event.matches;
+  if (!event.matches) workspacesVisible.value = false;
 }
 </script>
 
@@ -497,6 +618,56 @@ function acceptCookieNotice(): void {
     right: auto;
     width: 100%;
     translate: none;
+  }
+}
+
+@media (max-width: 39.999rem) {
+  .public-entry-layout--active {
+    align-content: center;
+    padding-block: 0;
+  }
+
+  .public-entry-layout--active .public-entry-hero {
+    grid-column: 1;
+    width: fit-content;
+    align-items: center;
+    margin-inline: auto;
+    text-align: center;
+    transition: none;
+  }
+
+  .public-entry-layout--active .public-entry-hero.public-entry-move {
+    transform: none;
+    transition: none;
+  }
+
+  .public-entry-layout--active .public-entry-actions {
+    justify-content: center;
+  }
+
+  .public-entry-layout--mobile-workspaces {
+    align-content: center;
+    row-gap: 0;
+    padding-block: 0;
+  }
+
+  .public-entry-layout--mobile-workspaces .public-entry-hero {
+    grid-column: 1;
+    width: fit-content;
+    max-width: 100%;
+    align-items: center;
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .public-entry-layout--mobile-workspaces .public-entry-actions {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .public-entry-panel--mobile-hidden {
+    display: none;
   }
 }
 

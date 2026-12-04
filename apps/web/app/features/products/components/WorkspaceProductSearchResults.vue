@@ -45,8 +45,8 @@
       >
         <Column field="name" header="Наименование">
           <template #body="{ data }">
-            <div class="flex items-center gap-1">
-              <span class="font-medium">{{ data.name }}</span>
+            <div class="flex min-w-0 items-center gap-1">
+              <span class="min-w-0 truncate font-medium">{{ data.name }}</span>
               <i
                 v-if="isPreviewable(data)"
                 class="pi pi-arrow-up-right shrink-0"
@@ -54,12 +54,21 @@
                 aria-hidden="true"
               />
             </div>
+          </template>
+        </Column>
+        <Column
+          field="workflowStatus"
+          header="Статус"
+          style="width: 1%; white-space: nowrap"
+          header-class="px-2"
+          body-class="px-2"
+        >
+          <template #body="{ data }">
             <Tag
-              v-if="data.workflowStatus === 'IN_DEVELOPMENT'"
-              value="Проработка"
-              severity="warn"
+              v-if="data.workflowStatus"
+              :value="workflowStatusLabels[data.workflowStatus]"
+              :severity="workflowStatusSeverities[data.workflowStatus]"
               :pt="compactTagPt"
-              class="ml-2 align-middle"
             />
           </template>
         </Column>
@@ -131,6 +140,15 @@ const productSearchTablePt = {
 const compactTagPt = {
   root: { style: { fontSize: "0.75rem", padding: "0.125rem 0.375rem" } },
   label: { style: { fontWeight: "400" } },
+};
+type WorkflowStatus = NonNullable<WorkspaceSearchItem["workflowStatus"]>;
+const workflowStatusLabels: Record<WorkflowStatus, string> = {
+  ACTIVE: "Активен",
+  IN_DEVELOPMENT: "Проработка",
+};
+const workflowStatusSeverities: Record<WorkflowStatus, "success" | "warn"> = {
+  ACTIVE: "success",
+  IN_DEVELOPMENT: "warn",
 };
 
 watch(

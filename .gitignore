@@ -11,6 +11,7 @@ AGENTS.md
 **/node_modules/
 .pnpm-store/
 **/dist/
+**/dist-worker/
 **/.nuxt/
 **/.output/
 **/*.tsbuildinfo

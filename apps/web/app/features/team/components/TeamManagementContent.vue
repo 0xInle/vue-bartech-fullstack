@@ -21,7 +21,7 @@
         <h2 class="text-base font-semibold">Сотрудники</h2>
         <div
           v-if="displayedMembers.length"
-          class="relative h-96 min-h-0 overflow-hidden lg:h-full lg:flex-1"
+          class="relative min-h-0 overflow-hidden lg:h-full lg:flex-1"
         >
           <TeamMembersTable :members="displayedMembers" @edit="openMemberEditor" />
         </div>

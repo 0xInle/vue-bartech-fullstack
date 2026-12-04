@@ -1,6 +1,17 @@
 @import "tailwindcss";
 @import "primeicons/primeicons.css";
 
+.catalog-list-table .p-datatable-table {
+  width: max-content;
+  min-width: 100%;
+}
+
+@media (min-width: 48rem) {
+  .catalog-list-table .p-datatable-table {
+    width: 100%;
+  }
+}
+
 .p-button.app-icon-button {
   width: 2rem;
   height: 2rem;
@@ -181,6 +192,33 @@ button:not(.p-inputnumber-button),
 .p-datepicker-input,
 .p-textarea {
   font-size: var(--p-form-field-sm-font-size, 0.875rem) !important;
+}
+
+.p-paginator-rpp-dropdown .p-select-label {
+  align-items: center;
+  line-height: 1rem;
+}
+
+.mobile-single-row-paginator .p-paginator-current {
+  display: none;
+}
+
+@media (max-width: 639px) {
+  .mobile-single-row-paginator .p-paginator-first,
+  .mobile-single-row-paginator .p-paginator-pages,
+  .mobile-single-row-paginator .p-paginator-last {
+    display: none !important;
+  }
+
+  .mobile-single-row-paginator .p-paginator-content {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+
+  .mobile-single-row-paginator .p-paginator-current {
+    display: inline-flex;
+    white-space: nowrap;
+  }
 }
 
 .p-inputtext::placeholder,

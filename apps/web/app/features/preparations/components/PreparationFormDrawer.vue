@@ -17,7 +17,7 @@
     <form
       v-else
       id="preparation-form"
-      class="flex flex-col gap-5 pt-3"
+      class="flex flex-col gap-4 pt-3"
       :inert="saving"
       @submit.prevent="submit"
     >
@@ -102,17 +102,18 @@
           @update:model-value="markDirty"
         />
       </div>
-      <div class="grid gap-4 sm:grid-cols-[1fr_10rem]">
+      <div class="grid grid-cols-[minmax(0,1fr)_6rem] gap-4 sm:grid-cols-[1fr_10rem]">
         <div class="flex flex-col gap-2">
           <FloatLabel variant="on">
             <InputText
               id="preparation-output"
-              v-model="outputAmount"
+              :model-value="outputAmount"
               inputmode="decimal"
+              :maxlength="MAX_PRODUCT_AMOUNT_LENGTH"
               size="small"
               fluid
               :invalid="Boolean(errors.outputAmount)"
-              @input="markDirty"
+              @update:model-value="updateOutputAmount"
             />
             <label for="preparation-output" class="text-xs">Фактический выход</label>
           </FloatLabel>
@@ -189,6 +190,7 @@
     header="Закрыть форму?"
     class="dialog-size-sm"
     :pt="{ pcCloseButton: { root: { class: '!rounded-md' } } }"
+    :draggable="false"
   >
     <p class="text-sm text-color-secondary">Несохранённые изменения будут потеряны.</p>
     <template #footer>
@@ -220,6 +222,11 @@ import type {
   ProductsControllerUpdatePreparationMutationBody as UpdatePreparationDto,
 } from "@bartech/api-client";
 import type { ProductSearchItem } from "~/features/products/types";
+import {
+  MAX_PRODUCT_AMOUNT,
+  MAX_PRODUCT_AMOUNT_LENGTH,
+  sanitizeProductAmountInput,
+} from "~/features/products/utils/amount-input";
 import PreparationComponentRows, {
   type PreparationComponentError,
   type PreparationComponentRow,
@@ -360,6 +367,10 @@ watch(
 function markDirty(): void {
   dirty.value = true;
   clearImpact();
+}
+function updateOutputAmount(value: string | number | null): void {
+  outputAmount.value = sanitizeProductAmountInput(value ?? "");
+  markDirty();
 }
 function reset(): void {
   componentRowsKey.value += 1;
@@ -564,6 +575,7 @@ const schema = z
           amount: z
             .number({ error: "Укажите количество компонента." })
             .min(0.001, "Количество должно быть не менее 0,001.")
+            .max(MAX_PRODUCT_AMOUNT, "Количество превышает допустимый максимум.")
             .refine(
               (value) => Number(value.toFixed(3)) === value,
               "Допустимо не более трёх знаков после запятой.",
@@ -576,11 +588,16 @@ const schema = z
     const hasOutput = Boolean(value.outputAmount.trim() || value.outputUnitId);
     if (!hasOutput) return;
     const amount = Number(value.outputAmount.replace(",", "."));
-    if (!Number.isFinite(amount) || amount <= 0)
+    if (
+      !Number.isFinite(amount) ||
+      amount < 0.001 ||
+      amount > MAX_PRODUCT_AMOUNT ||
+      Number(amount.toFixed(3)) !== amount
+    )
       context.addIssue({
         code: "custom",
         path: ["outputAmount"],
-        message: "Укажите положительный выход.",
+        message: "Выход должен быть от 0,001 до 999 999 999,999.",
       });
     if (!value.outputUnitId)
       context.addIssue({

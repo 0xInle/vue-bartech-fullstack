@@ -16,32 +16,39 @@
       <WorkspaceProductSearch :workspace="workspace" mode="home" />
     </template>
     <div class="grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
-      <section class="flex min-w-0 flex-col gap-3">
-        <ProductCostCalculator
+      <section class="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-3">
+        <div
           v-if="workspace.role === 'bar_manager' || workspace.role === 'chef_bartender'"
-          :workspace="workspace"
-        />
-        <VenueChecklists
-          :company-id="workspace.company.id"
-          :venue-id="workspace.venue.id"
-          :can-manage="workspace.permissions.includes('manage_venue')"
-        />
-        <TeamAnnouncements
-          :company-id="workspace.company.id"
-          :venue-id="workspace.venue.id"
-          :can-manage="workspace.permissions.includes('manage_venue')"
-        />
+          class="order-5 lg:order-none"
+        >
+          <ProductCostCalculator :workspace="workspace" />
+        </div>
+        <div class="order-3 lg:order-none">
+          <VenueChecklists
+            :company-id="workspace.company.id"
+            :venue-id="workspace.venue.id"
+            :can-manage="workspace.permissions.includes('manage_venue')"
+          />
+        </div>
+        <div class="order-4 lg:order-none">
+          <TeamAnnouncements
+            :company-id="workspace.company.id"
+            :venue-id="workspace.venue.id"
+            :can-manage="workspace.permissions.includes('manage_venue')"
+          />
+        </div>
       </section>
       <Divider layout="vertical" class="!mx-0 !my-0 !hidden self-stretch lg:!flex" />
-      <section class="min-w-0 space-y-3">
-        <Divider class="!my-0 lg:!hidden" />
-        <TodayShiftRoster :company-id="workspace.company.id" :venue-id="workspace.venue.id" />
-        <MyVenueReminders :company-id="workspace.company.id" :venue-id="workspace.venue.id" />
-        <RecentAuditEvents
-          v-if="workspace.permissions.includes('view_history')"
-          :company-id="workspace.company.id"
-          :venue-id="workspace.venue.id"
-        />
+      <section class="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-3">
+        <div class="order-1 lg:order-none">
+          <TodayShiftRoster :company-id="workspace.company.id" :venue-id="workspace.venue.id" />
+        </div>
+        <div class="order-2 lg:order-none">
+          <MyVenueReminders :company-id="workspace.company.id" :venue-id="workspace.venue.id" />
+        </div>
+        <div v-if="workspace.permissions.includes('view_history')" class="order-6 lg:order-none">
+          <RecentAuditEvents :company-id="workspace.company.id" :venue-id="workspace.venue.id" />
+        </div>
       </section>
     </div>
   </WorkspaceShell>

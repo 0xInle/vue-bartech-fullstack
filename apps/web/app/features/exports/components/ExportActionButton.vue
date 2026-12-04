@@ -2,11 +2,11 @@
   <div
     v-if="canExport"
     class="flex flex-col gap-2"
-    :class="fullWidth ? 'min-w-max items-stretch' : 'items-start'"
+    :class="fullWidth ? 'w-full min-w-0 items-stretch' : 'items-start'"
   >
     <Button
       class="whitespace-nowrap !px-1"
-      :class="{ 'w-full': fullWidth }"
+      :class="{ 'w-full min-w-0': fullWidth }"
       :label="label"
       size="small"
       severity="secondary"
@@ -51,6 +51,7 @@ const props = withDefaults(
     fullWidth: false,
   },
 );
+const emit = defineEmits<{ start: [] }>();
 const exportId = ref("");
 const exports = useProductExports(
   () => props.companyId,
@@ -69,6 +70,7 @@ const isPending = computed(
 );
 
 async function create(): Promise<void> {
+  emit("start");
   dialogVisible.value = true;
   dialogError.value = "";
   errorMessage.value = "";

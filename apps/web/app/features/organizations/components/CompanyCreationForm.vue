@@ -53,14 +53,14 @@
       />
       <Button
         type="button"
-        label="К рабочим пространствам"
-        icon="pi pi-arrow-left"
+        :label="workspacesButtonLabel"
+        :icon="workspacesButtonIcon"
         severity="secondary"
         variant="outlined"
         :disabled="busy"
         size="small"
         class="w-full"
-        @click="$emit('cancel')"
+        @click="$emit('workspaces')"
       />
     </form>
   </section>
@@ -75,6 +75,8 @@ const props = defineProps<{
   initialRole: InitialRole | "";
   busy: boolean;
   disabled: boolean;
+  workspacesButtonLabel?: string;
+  workspacesButtonIcon?: string;
 }>();
 
 const emit = defineEmits<{
@@ -82,8 +84,13 @@ const emit = defineEmits<{
   "update:venueName": [value: string];
   "update:initialRole": [value: InitialRole];
   submit: [];
-  cancel: [];
+  workspaces: [];
 }>();
+
+const workspacesButtonLabel = computed(
+  () => props.workspacesButtonLabel ?? "К рабочим пространствам",
+);
+const workspacesButtonIcon = computed(() => props.workspacesButtonIcon ?? "pi pi-arrow-left");
 
 const roles: { label: string; value: InitialRole }[] = [
   { label: "Шеф-бармен", value: "CHEF_BARTENDER" },

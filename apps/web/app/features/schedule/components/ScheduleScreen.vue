@@ -1,5 +1,11 @@
 <template>
-  <section class="flex min-h-0 min-w-0 flex-1 flex-col gap-5">
+  <section
+    class="flex min-h-0 min-w-0 flex-1 flex-col gap-5"
+    :class="{
+      'fixed inset-0 z-40 overflow-hidden bg-[var(--p-content-background)] p-3':
+        isScheduleFullscreen,
+    }"
+  >
     <header class="flex shrink-0 flex-wrap items-center gap-3">
       <div class="flex flex-wrap items-center gap-2">
         <Button
@@ -11,7 +17,7 @@
           :disabled="!canMove(-1)"
           @click="moveMonth(-1)"
         />
-        <span class="min-w-36 text-center text-sm">{{ monthLabel }}</span>
+        <span class="min-w-0 text-center text-sm">{{ monthLabel }}</span>
         <Button
           icon="pi pi-chevron-right"
           severity="secondary"
@@ -22,18 +28,109 @@
           @click="moveMonth(1)"
         />
       </div>
-      <div class="relative ml-auto flex flex-wrap items-center justify-end gap-2">
-        <template v-if="canManage && selectedCells.length">
-          <Divider layout="vertical" class="!mx-0 !my-0 self-stretch" />
-          <span class="text-xs text-color-secondary"
-            >Выбрано ячеек: {{ selectedCells.length }}</span
+      <div class="ml-auto flex flex-wrap items-center justify-end gap-2">
+        <ScheduleLegendPopover
+          v-if="isScheduleFullscreen"
+          class="shrink-0"
+          :show-desktop-hint="false"
+        />
+        <Button
+          v-if="isScheduleFullscreen"
+          v-tooltip.top="{ value: 'Свернуть график', class: 'app-tooltip' }"
+          icon="pi pi-compress"
+          severity="secondary"
+          variant="outlined"
+          size="small"
+          aria-label="Свернуть график"
+          @click="toggleScheduleFullscreen"
+        />
+        <div
+          v-if="
+            canManage &&
+            isCompactScheduleLayout &&
+            !selectedCells.length &&
+            !mobileBulkSelectionMode
+          "
+          ref="mobileActionsRoot"
+          class="relative z-30"
+        >
+          <Button
+            v-tooltip.top="{ value: 'Действия', class: 'app-tooltip' }"
+            type="button"
+            :label="isScheduleFullscreen ? undefined : 'Действия'"
+            :icon="mobileActionsVisible ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
+            severity="secondary"
+            variant="outlined"
+            size="small"
+            aria-label="Действия"
+            :aria-expanded="mobileActionsVisible"
+            aria-haspopup="true"
+            aria-controls="schedule-mobile-actions"
+            @click="mobileActionsVisible = !mobileActionsVisible"
+          />
+          <ButtonGroup
+            v-if="mobileActionsVisible"
+            id="schedule-mobile-actions"
+            class="schedule-mobile-actions absolute right-0 top-full z-50 mt-2 w-max flex-col items-stretch gap-2 p-2"
           >
-          <Button label="Изменить" size="small" :disabled="busy" @click="openBulkEditor" />
+            <Button
+              label="Настройка смен"
+              size="small"
+              class="w-full min-w-max justify-start"
+              @click="runMobileAction(openShiftSettings)"
+            />
+            <Button
+              label="Шаблоны"
+              size="small"
+              class="w-full min-w-max justify-start"
+              @click="runMobileAction(openTemplates)"
+            />
+            <Button
+              label="Заполнить график"
+              size="small"
+              class="w-full min-w-max justify-start"
+              @click="runMobileAction(openGenerate)"
+            />
+            <Button
+              label="Выгрузить"
+              size="small"
+              class="w-full min-w-max justify-start"
+              @click="runMobileAction(openExport)"
+            />
+            <Button
+              label="Массовое редактирование"
+              size="small"
+              class="w-full min-w-max justify-start"
+              @click="runMobileAction(enableMobileBulkSelection)"
+            />
+          </ButtonGroup>
+        </div>
+      </div>
+      <div
+        v-if="
+          canManage &&
+          (selectedCells.length || (isCompactScheduleLayout && mobileBulkSelectionMode))
+        "
+        ref="bulkActionsRoot"
+        class="relative ml-0 flex w-full flex-nowrap items-center justify-between gap-1 sm:ml-auto sm:w-auto sm:justify-end sm:flex-wrap sm:gap-2"
+      >
+        <span class="whitespace-nowrap text-xs text-color-secondary"
+          >Выбрано: {{ selectedCells.length }}</span
+        >
+        <Divider layout="vertical" class="!mx-0 !my-0 self-stretch sm:hidden" />
+        <div class="flex flex-nowrap items-center gap-1 sm:contents">
+          <Button
+            label="Изменить"
+            size="small"
+            :disabled="busy || !selectedCells.length"
+            @click="openBulkEditor"
+          />
           <Button
             label="Удалить"
             severity="danger"
             size="small"
             :loading="busy"
+            :disabled="!selectedCells.length"
             @click="bulkDeleteVisible = true"
           />
           <Button
@@ -41,16 +138,19 @@
             severity="secondary"
             variant="text"
             size="small"
-            :disabled="busy"
+            :disabled="busy || !selectedCells.length"
             @click="resetCellSelection"
           />
-        </template>
-        <template v-else>
-          <Button v-if="canManage" label="Настройка смен" size="small" @click="openShiftSettings" />
-          <Button v-if="canManage" label="Шаблоны" size="small" @click="openTemplates" />
-          <Button v-if="canManage" label="Заполнить график" size="small" @click="openGenerate" />
-          <Button v-if="canManage" label="Выгрузить" size="small" @click="openExport" />
-        </template>
+        </div>
+      </div>
+      <div
+        v-else-if="canManage && !isCompactScheduleLayout"
+        class="relative ml-auto hidden flex-wrap items-center justify-end gap-2 lg:flex"
+      >
+        <Button label="Настройка смен" size="small" @click="openShiftSettings" />
+        <Button label="Шаблоны" size="small" @click="openTemplates" />
+        <Button label="Заполнить график" size="small" @click="openGenerate" />
+        <Button label="Выгрузить" size="small" @click="openExport" />
       </div>
     </header>
 
@@ -73,6 +173,7 @@
     <div
       class="schedule-table-viewport relative min-h-0 min-w-0 flex-1"
       :aria-busy="(!previewMode && schedule.monthQuery.isFetching.value) || previewMonthLoading"
+      @pointerdown="handleScheduleTablePointerDown"
     >
       <DataTable
         :value="rows"
@@ -106,13 +207,14 @@
               :class="{ 'cursor-pointer': canEdit }"
               @click.stop="toggleEmployeeSelection($event, data)"
             >
-              {{ data.fullName }}
+              <span v-if="isCompactScheduleLayout">{{ compactEmployeeName(data.fullName) }}</span>
+              <span v-else>{{ data.fullName }}</span>
             </span>
           </template>
         </Column>
         <Column
           field="roleLabel"
-          frozen
+          :frozen="!isCompactScheduleLayout"
           header-class="whitespace-nowrap !font-semibold"
           body-class="whitespace-nowrap"
           :header-style="{
@@ -147,7 +249,7 @@
               :disabled="busy"
               :aria-pressed="isInventoryMarked(day)"
               :aria-label="inventoryDayLabel(day)"
-              @click="toggleInventoryMarker(day)"
+              @click="handleScheduleDayHeaderClick(day)"
             >
               <span>{{ day }}</span>
               <span class="text-sm text-color-secondary">{{ weekday(day) }}</span>
@@ -160,11 +262,9 @@
           <template #body="{ data }">
             <div
               class="schedule-day-cell flex w-full items-center justify-center"
-              :class="{ 'opacity-30': !data.cells[day - 1]?.applicable }"
               @click="handleDayCellClick($event, data, day - 1)"
             >
               <span
-                v-if="data.cells[day - 1]?.applicable"
                 v-tooltip.top="
                   cellTooltip(data.cells[day - 1].value)
                     ? {
@@ -180,7 +280,7 @@
                 {{ cellLabel(data.cells[day - 1].value) }}
               </span>
               <span
-                v-if="data.cells[day - 1]?.applicable && data.cells[day - 1]?.comment?.text?.trim()"
+                v-if="data.cells[day - 1]?.comment?.text?.trim()"
                 v-tooltip.top="{
                   value: commentPreview(data.cells[day - 1].comment?.text),
                   showDelay: 0,
@@ -189,11 +289,6 @@
                 class="schedule-comment-indicator"
                 :aria-label="commentPreview(data.cells[day - 1].comment?.text)"
                 role="img"
-              />
-              <span
-                v-else-if="!data.cells[day - 1]?.applicable"
-                class="flex h-[33px] min-h-[33px] w-full shrink-0 items-center justify-center p-0 text-center text-xs leading-none text-color-secondary"
-                aria-hidden="true"
               />
             </div>
           </template>
@@ -239,7 +334,7 @@
     </div>
 
     <div
-      class="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-md border border-[var(--p-content-border-color)] p-2 text-xs text-color-secondary"
+      class="hidden shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-md border border-[var(--p-content-border-color)] p-2 text-xs text-color-secondary xl:flex"
       aria-label="Обозначения графика"
     >
       <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -248,25 +343,25 @@
             class="inline-block h-4 w-4 shrink-0 rounded border"
             :style="shiftColorStyle(shift.value)"
           />
-          {{ shiftLetter(shift.value) }} | {{ shiftLegendName(shift.value) }}
+          {{ shiftLetter(shift.value) }} | {{ shiftLabel(shift.value) }}
         </span>
-        <span class="flex items-center gap-1.5">
-          <i class="inline-block h-4 w-4 shrink-0 rounded border" :style="statusColorStyle" />
-          О | Отпуск
-        </span>
-        <span class="flex items-center gap-1.5">
-          <i class="inline-block h-4 w-4 shrink-0 rounded border" :style="statusColorStyle" />
-          Б | Больничный
-        </span>
-        <span class="flex items-center gap-1.5">
-          <i class="inline-block h-4 w-4 shrink-0 rounded border" :style="statusColorStyle" />
-          Н | Неявка
+        <span
+          v-for="status in ['О | Отпуск', 'Б | Больничный', 'Н | Неявка']"
+          :key="status"
+          class="flex items-center gap-1.5"
+        >
+          <i
+            class="inline-block h-4 w-4 shrink-0 rounded border"
+            :style="{
+              backgroundColor: statusBackground,
+              borderColor: 'var(--p-content-border-color)',
+            }"
+          />
+          {{ status }}
         </span>
       </div>
       <Divider layout="vertical" class="!mx-0 !my-0 self-stretch" />
-      <div class="flex items-center gap-4">
-        <span>Ctrl + клик — выбрать ячейки для массового редактирования</span>
-      </div>
+      <span>Cmd/Ctrl + клик — выбрать ячейки для массового редактирования</span>
     </div>
 
     <Drawer
@@ -436,6 +531,7 @@
         root: { 'aria-labelledby': 'schedule-cell-dialog-title' },
         pcCloseButton: { root: { class: '!rounded-md' } },
       }"
+      :draggable="false"
     >
       <template #header="{ class: titleClass }">
         <div
@@ -554,16 +650,19 @@
             v-if="activeCell?.comment && !bulkEditMode"
             class="max-h-[calc(var(--spacing)*17)] space-y-2 overflow-y-auto text-xs text-color-secondary"
           >
-            <li class="whitespace-pre-wrap">
-              {{ activeCell.comment.updatedBy }} · {{ formatDate(activeCell.comment.updatedAt) }}:
-              {{ activeCell.comment.text }}
+            <li>
+              <span class="block font-medium sm:inline"
+                >{{ activeCell.comment.updatedBy }} ·
+                {{ formatDate(activeCell.comment.updatedAt) }}: </span
+              ><span class="whitespace-pre-wrap">{{ activeCell.comment.text }}</span>
             </li>
             <li
               v-for="(entry, index) in visibleCommentHistory"
               :key="`${entry.createdAt}-${index}`"
-              class="whitespace-pre-wrap"
             >
-              {{ entry.author }} · {{ formatDate(entry.createdAt) }}: {{ entry.text }}
+              <span class="block font-medium sm:inline"
+                >{{ entry.author }} · {{ formatDate(entry.createdAt) }}: </span
+              ><span class="whitespace-pre-wrap">{{ entry.text }}</span>
             </li>
           </ul>
         </section>
@@ -598,6 +697,7 @@
       header="Очистить выбранные ячейки?"
       class="dialog-size-sm"
       :pt="{ pcCloseButton: { root: { class: '!rounded-md' } } }"
+      :draggable="false"
     >
       <p class="text-sm text-color-secondary">
         Смены и статусы в {{ selectedCells.length }} ячейках будут удалены. Комментарии и история
@@ -630,15 +730,17 @@
       position="right"
       class="drawer-size-lg h-screen max-h-screen h-dvh max-h-dvh"
       :pt="{
-        header: { class: '!items-center' },
+        header: { class: '!items-start sm:!items-center' },
         title: { style: { fontSize: '1rem', fontWeight: '600' } },
         pcCloseButton: { root: { class: '!rounded-md' } },
         content: { class: '!flex !min-h-0 !flex-col !overflow-hidden' },
       }"
     >
       <template #header="{ class: titleClass }">
-        <div class="flex min-w-0 flex-1 items-center gap-4 pr-4">
-          <span :class="[titleClass, 'leading-none']">Заполнение графика</span>
+        <div
+          class="flex min-w-0 flex-1 flex-col items-start gap-2 pr-4 sm:flex-row sm:items-center sm:gap-4"
+        >
+          <span :class="[titleClass, 'whitespace-nowrap leading-none']">Заполнение графика</span>
           <SelectButton
             :model-value="generationMode"
             :options="generationModeOptions"
@@ -1145,6 +1247,7 @@
       header="Удалить шаблон?"
       class="w-full max-w-md"
       :pt="{ pcCloseButton: { root: { class: '!rounded-md' } } }"
+      :draggable="false"
     >
       <p class="mb-4 text-sm text-color-secondary">
         <template v-if="templateDeleteTarget?.assignmentCount">
@@ -1183,8 +1286,9 @@
       :closable="!exportBusy"
       :close-on-escape="!exportBusy"
       header="Выгрузка графика"
-      class="w-full max-w-md"
+      class="dialog-size-sm"
       :pt="{ pcCloseButton: { root: { class: '!rounded-md' } } }"
+      :draggable="false"
     >
       <div class="space-y-4">
         <Message v-if="exportError" severity="error" :closable="false" :pt="compactMessagePt">{{
@@ -1235,6 +1339,9 @@
 </template>
 
 <script setup lang="ts">
+import ButtonGroup from "primevue/buttongroup";
+import ScheduleLegendPopover from "./ScheduleLegendPopover.vue";
+import { sortByVenueRole } from "~/features/team/utils/venue-role-order";
 import { PREVIEW_TEAM_ROSTER } from "~/utils/preview-team-roster";
 import { compactMessagePt } from "~/utils/primevue-message";
 import type { Workspace } from "~/types/user-workspaces";
@@ -1307,6 +1414,20 @@ const commentText = ref("");
 const savedValueSignature = ref<string | null>(null);
 const remainingCommentCharacters = computed(() => Math.max(0, 250 - commentText.value.length));
 const selectedCells = ref<string[]>([]);
+const mobileActionsVisible = ref(false);
+const mobileActionsRoot = ref<HTMLElement | null>(null);
+const mobileBulkSelectionMode = ref(false);
+const bulkActionsRoot = ref<HTMLElement | null>(null);
+const isCompactScheduleViewport = ref(false);
+const isScheduleFullscreen = defineModel<boolean>("fullscreen", { default: false });
+watch(isScheduleFullscreen, (isFullscreen) => {
+  mobileActionsVisible.value = false;
+  if (!isFullscreen) mobileBulkSelectionMode.value = false;
+});
+const isCompactScheduleLayout = computed(
+  () => isCompactScheduleViewport.value || isScheduleFullscreen.value,
+);
+let compactScheduleViewportQuery: MediaQueryList | undefined;
 const exportFormat = ref<"xlsx" | "pdf">("xlsx");
 const exportVisible = ref(false);
 const exportPeriod = ref("");
@@ -1314,6 +1435,24 @@ const exportBusy = ref(false);
 const exportError = ref("");
 const shiftSettingsVisible = ref(false);
 const selectedTemplateId = ref<string | null>(null);
+
+watch(selectedCells, (cells) => {
+  if (cells.length) mobileActionsVisible.value = false;
+});
+
+onMounted(() => {
+  compactScheduleViewportQuery = window.matchMedia("(max-width: 79.999rem)");
+  isCompactScheduleViewport.value = compactScheduleViewportQuery.matches;
+  compactScheduleViewportQuery.addEventListener("change", handleCompactScheduleViewportChange);
+  document.addEventListener("pointerdown", closeMobileActionsOnOutsideClick);
+  document.addEventListener("keydown", closeMobileActionsOnEscape);
+});
+
+onBeforeUnmount(() => {
+  compactScheduleViewportQuery?.removeEventListener("change", handleCompactScheduleViewportChange);
+  document.removeEventListener("pointerdown", closeMobileActionsOnOutsideClick);
+  document.removeEventListener("keydown", closeMobileActionsOnEscape);
+});
 type ShiftCode = ScheduleShiftSetting["shiftCode"];
 const shiftBackgrounds: Record<ShiftCode, string> = {
   MORNING:
@@ -1325,10 +1464,6 @@ const shiftBackgrounds: Record<ShiftCode, string> = {
 };
 const statusBackground =
   "color-mix(in srgb, var(--schedule-palette-red-300) 70%, var(--p-content-background))";
-const statusColorStyle = {
-  backgroundColor: statusBackground,
-  borderColor: "var(--p-content-border-color)",
-};
 type ShiftSettingView = Omit<ScheduleShiftSetting, "id"> & { id?: string; startTime: Date };
 const draftShiftCode = ref<ShiftCode | null>(null);
 const draftEditingId = ref<string | null>(null);
@@ -1550,7 +1685,7 @@ const monthResponse = computed(() => {
   return schedule.monthQuery.data.value as unknown as
     import("../composables/useSchedule").ScheduleMonth | undefined;
 });
-const rows = computed(() => monthResponse.value?.rows ?? []);
+const rows = computed(() => sortByVenueRole(monthResponse.value?.rows ?? []));
 watch(
   () => schedule.shiftSettingsQuery.data.value,
   (settings) => {
@@ -1598,7 +1733,16 @@ const visibleCommentHistory = computed(() => {
 const bulkEditCells = computed(() =>
   bulkEditTargets.value.flatMap((key) => {
     const [membershipId, date] = key.split(":");
-    const row = rows.value.find((item) => item.membershipId === membershipId);
+    const matchingRows = rows.value.filter((item) => item.membershipId === membershipId);
+    const rowWithValue = matchingRows.find((item) =>
+      item.cells.some((cell) => cell.date === date && cell.value !== null),
+    );
+    const row =
+      rowWithValue ??
+      matchingRows.find((item) =>
+        item.cells.some((cell) => cell.date === date && cell.applicable),
+      ) ??
+      matchingRows[0];
     const cell = row?.cells.find((item) => item.date === date);
     return row && cell ? [{ row, cell }] : [];
   }),
@@ -1922,6 +2066,73 @@ function moveMonth(offset: number): void {
   month.value = target.getMonth() + 1;
   void navigateTo({ query: { ...route.query, year: year.value, month: month.value } });
 }
+
+function handleCompactScheduleViewportChange(event: MediaQueryListEvent): void {
+  isCompactScheduleViewport.value = event.matches;
+  mobileActionsVisible.value = false;
+  if (!isScheduleFullscreen.value) {
+    mobileBulkSelectionMode.value = false;
+    selectedCells.value = [];
+  }
+}
+
+function toggleScheduleFullscreen(): void {
+  isScheduleFullscreen.value = !isScheduleFullscreen.value;
+}
+
+function runMobileAction(action: () => void): void {
+  mobileActionsVisible.value = false;
+  action();
+}
+
+function enableMobileBulkSelection(): void {
+  mobileBulkSelectionMode.value = true;
+}
+
+function closeMobileActionsOnOutsideClick(event: PointerEvent): void {
+  const target = event.target as Node;
+  if (!mobileActionsRoot.value?.contains(target)) mobileActionsVisible.value = false;
+
+  if (
+    isCompactScheduleLayout.value &&
+    mobileBulkSelectionMode.value &&
+    !event
+      .composedPath()
+      .some(
+        (pathTarget) =>
+          pathTarget instanceof Element &&
+          pathTarget.matches(".schedule-table td, .schedule-table th"),
+      ) &&
+    !bulkActionsRoot.value?.contains(target) &&
+    !cellVisible.value &&
+    !bulkDeleteVisible.value
+  ) {
+    mobileBulkSelectionMode.value = false;
+    selectedCells.value = [];
+  }
+}
+
+function handleScheduleTablePointerDown(event: PointerEvent): void {
+  if (
+    event
+      .composedPath()
+      .some(
+        (pathTarget) =>
+          pathTarget instanceof Element &&
+          pathTarget.matches(".schedule-table td, .schedule-table th"),
+      )
+  ) {
+    event.stopPropagation();
+  }
+}
+
+function closeMobileActionsOnEscape(event: KeyboardEvent): void {
+  if (event.key === "Escape") {
+    mobileActionsVisible.value = false;
+    if (isScheduleFullscreen.value) toggleScheduleFullscreen();
+  }
+}
+
 function cellLabel(value: ScheduleValue | null | unknown): string {
   if (!value || typeof value !== "object" || !("kind" in value)) return "";
   const item = value as ScheduleValue;
@@ -2127,9 +2338,6 @@ function templateDayTooltip(id: string | null): string {
   const setting = templateDaySetting(id);
   return setting ? formatShiftTime(setting.startTime, setting.defaultDurationHours) : "Выходной";
 }
-function shiftLegendName(code: ShiftCode): string {
-  return { MORNING: "Утро", DAY: "День", EVENING: "Вечер", NIGHT: "Ночь" }[code];
-}
 function formatCycleName(name: string | null | undefined): string {
   return name ?? "";
 }
@@ -2189,22 +2397,27 @@ function isCellSelected(row: ScheduleRow, index: number): boolean {
   return !!cell && selectedCells.value.includes(`${row.membershipId}:${cell.date}`);
 }
 function scheduleRowClass(row: ScheduleRow): string | undefined {
-  const applicableCells = row.cells.filter((cell) => cell.applicable);
   if (
-    applicableCells.length &&
-    applicableCells.every((cell) =>
-      selectedCells.value.includes(`${row.membershipId}:${cell.date}`),
-    )
+    row.cells.length &&
+    row.cells.every((cell) => selectedCells.value.includes(`${row.membershipId}:${cell.date}`))
   ) {
     return "schedule-row-selected";
   }
   return undefined;
 }
 function toggleEmployeeSelection(event: MouseEvent, row: ScheduleRow): void {
+  if (isCompactScheduleLayout.value) {
+    if (mobileBulkSelectionMode.value && canEdit.value) {
+      toggleScheduleRowSelection(row);
+    }
+    return;
+  }
   if (!canEdit.value || (!event.ctrlKey && !event.metaKey)) return;
-  const keys = row.cells
-    .filter((cell) => cell.applicable)
-    .map((cell) => `${row.membershipId}:${cell.date}`);
+
+  toggleScheduleRowSelection(row);
+}
+function toggleScheduleRowSelection(row: ScheduleRow): void {
+  const keys = row.cells.map((cell) => `${row.membershipId}:${cell.date}`);
   const selected = new Set(selectedCells.value);
   if (keys.every((key) => selected.has(key))) {
     selectedCells.value = selectedCells.value.filter((key) => !keys.includes(key));
@@ -2212,20 +2425,35 @@ function toggleEmployeeSelection(event: MouseEvent, row: ScheduleRow): void {
   }
   selectedCells.value = [...new Set([...selectedCells.value, ...keys])];
 }
+function handleScheduleDayHeaderClick(day: number): void {
+  if (isCompactScheduleLayout.value && mobileBulkSelectionMode.value) return;
+  toggleInventoryMarker(day);
+}
 function handleDayCellClick(event: MouseEvent, row: ScheduleRow, index: number): void {
   const cell = row.cells[index];
-  if (!cell?.applicable) return;
+  if (!cell) return;
 
-  if ((event.ctrlKey || event.metaKey) && canEdit.value) {
-    const key = `${row.membershipId}:${cell.date}`;
-    selectedCells.value = selectedCells.value.includes(key)
-      ? selectedCells.value.filter((selectedKey) => selectedKey !== key)
-      : [...selectedCells.value, key];
+  if (isCompactScheduleLayout.value && mobileBulkSelectionMode.value && canEdit.value) {
+    toggleCellSelection(row, index);
+    return;
+  }
+
+  if (!isCompactScheduleLayout.value && (event.ctrlKey || event.metaKey) && canEdit.value) {
+    toggleCellSelection(row, index);
     return;
   }
 
   selectedCells.value = [];
   openCell(row, index);
+}
+function toggleCellSelection(row: ScheduleRow, index: number): void {
+  const cell = row.cells[index];
+  if (!cell) return;
+
+  const key = `${row.membershipId}:${cell.date}`;
+  selectedCells.value = selectedCells.value.includes(key)
+    ? selectedCells.value.filter((selectedKey) => selectedKey !== key)
+    : [...selectedCells.value, key];
 }
 function openCell(row: ScheduleRow, index: number): void {
   bulkEditMode.value = false;
@@ -2293,9 +2521,12 @@ function previewSetCell(
   value: ScheduleValue,
   target = previewMonth.value,
 ): void {
-  const row = target.rows.find((item) => item.membershipId === membershipId);
+  const matchingRows = target.rows.filter((item) => item.membershipId === membershipId);
+  const row =
+    matchingRows.find((item) => item.cells.some((cell) => cell.date === date && cell.applicable)) ??
+    matchingRows[0];
   const cell = row?.cells.find((item) => item.date === date);
-  if (!row || !cell || !cell.applicable) return;
+  if (!row || !cell) return;
   if (JSON.stringify(cell.value) !== JSON.stringify(value)) {
     cell.history.unshift({
       oldValue: cell.value,
@@ -2501,21 +2732,31 @@ function saveBulkEdit(): void {
       for (const cell of cells) previewSetCell(cell.membershipId, cell.date, cell.value);
     } else await schedule.updateCells(cells);
     selectedCells.value = [];
+    mobileBulkSelectionMode.value = false;
     cellVisible.value = false;
     bulkEditMode.value = false;
   });
 }
 function clearSelectedCells(): void {
-  const cells = selectedCells.value.map((key) => {
-    const [membershipId, date] = key.split(":");
-    return { membershipId, date, value: valueFor("EMPTY") };
-  });
-  if (!cells.length) return;
+  const cells = bulkEditCells.value
+    .filter(({ cell }) => cell.value !== null)
+    .map(({ row, cell }) => ({
+      membershipId: row.membershipId,
+      date: cell.date,
+      value: valueFor("EMPTY"),
+    }));
+  if (!cells.length) {
+    selectedCells.value = [];
+    mobileBulkSelectionMode.value = false;
+    bulkDeleteVisible.value = false;
+    return;
+  }
   void run(async () => {
     if (previewMode.value) {
       for (const cell of cells) previewSetCell(cell.membershipId, cell.date, cell.value);
     } else await schedule.updateCells(cells);
     selectedCells.value = [];
+    mobileBulkSelectionMode.value = false;
     bulkDeleteVisible.value = false;
   });
 }
@@ -2903,6 +3144,13 @@ function formatDate(value: string): string {
     new Date(value),
   );
 }
+function compactEmployeeName(fullName: string): string {
+  const nameParts = fullName.trim().split(/\s+/);
+  if (nameParts.length < 2) return fullName;
+
+  const surname = nameParts.pop()!;
+  return `${nameParts.join(" ")} ${surname[0].toLocaleUpperCase("ru-RU")}.`;
+}
 function formatCellDayMonth(value: string): string {
   const [yearValue, monthValue, dayValue] = value.split("-").map(Number);
   return new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "short" }).format(
@@ -2915,6 +3163,18 @@ function formatCellDayMonth(value: string): string {
 .schedule-table-viewport {
   overflow: clip;
   border-radius: var(--p-border-radius-md);
+}
+
+.schedule-mobile-actions :deep(.p-button) {
+  border-inline-end: 1px solid var(--p-primary-color) !important;
+  border-radius: var(--p-border-radius-md) !important;
+}
+
+.schedule-mobile-actions {
+  background: var(--p-menu-background);
+  border: 1px solid var(--p-menu-border-color);
+  border-radius: var(--p-menu-border-radius);
+  box-shadow: var(--p-menu-shadow);
 }
 
 .schedule-comment-indicator {

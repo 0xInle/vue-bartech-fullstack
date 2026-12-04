@@ -18,34 +18,38 @@
         />
         <label for="history-date-range" class="text-xs">Период</label>
       </FloatLabel>
-      <FloatLabel variant="on" class="w-full min-w-0 md:flex-1">
-        <Select
-          v-model="eventType"
-          input-id="history-event-filter"
-          :options="eventOptions"
-          option-label="label"
-          option-value="value"
-          size="small"
-          class="w-full"
-          show-clear
-          @update:model-value="applyFilters"
-        />
-        <label for="history-event-filter" class="text-xs">Действие</label>
-      </FloatLabel>
-      <FloatLabel variant="on" class="w-full min-w-0 md:flex-1">
-        <Select
-          v-model="actorId"
-          input-id="history-actor-filter"
-          :options="actorOptions"
-          option-label="name"
-          option-value="id"
-          size="small"
-          class="w-full"
-          show-clear
-          @update:model-value="applyFilters"
-        />
-        <label for="history-actor-filter" class="text-xs">Сотрудник</label>
-      </FloatLabel>
+      <div class="grid w-full grid-cols-2 gap-3 md:contents">
+        <FloatLabel variant="on" class="min-w-0 md:flex-1">
+          <Select
+            v-model="eventType"
+            input-id="history-event-filter"
+            :options="eventOptions"
+            option-label="label"
+            option-value="value"
+            size="small"
+            class="w-full"
+            append-to="self"
+            overlay-class="history-event-select-overlay"
+            show-clear
+            @update:model-value="applyFilters"
+          />
+          <label for="history-event-filter" class="text-xs">Действие</label>
+        </FloatLabel>
+        <FloatLabel variant="on" class="min-w-0 md:flex-1">
+          <Select
+            v-model="actorId"
+            input-id="history-actor-filter"
+            :options="actorOptions"
+            option-label="name"
+            option-value="id"
+            size="small"
+            class="w-full"
+            show-clear
+            @update:model-value="applyFilters"
+          />
+          <label for="history-actor-filter" class="text-xs">Сотрудник</label>
+        </FloatLabel>
+      </div>
     </div>
 
     <LoadingIndicator v-if="historyQuery.isLoading.value" screen />
@@ -118,10 +122,12 @@
 
     <Paginator
       v-if="totalRecords > pageSize"
+      :template="responsivePaginatorTemplate"
+      :current-page-report-template="paginatorCurrentPageReportTemplate"
       :first="first"
       :rows="pageSize"
       :total-records="totalRecords"
-      :rows-per-page-options="[10, 20, 30]"
+      :rows-per-page-options="pageSizeOptions"
       :pt="paginatorPt"
       class="mt-3"
       @page="handlePageChange"
@@ -134,9 +140,10 @@ import { computed, onActivated, ref, watch } from "vue";
 import type { AuditControllerListParams } from "@bartech/api-client";
 import { compactMessagePt } from "~/utils/primevue-message";
 import { useAuditHistory, type AuditEvent } from "../composables/useAuditHistory";
+import { paginatorCurrentPageReportTemplate, responsivePaginatorTemplate } from "~/utils/paginator";
 
 const props = defineProps<{ companyId: string; venueId: string }>();
-const pageSize = ref(20);
+const { pageSize, pageSizeOptions, setPageSize } = usePageSizePreference();
 const route = useRoute();
 const router = useRouter();
 const from = ref(queryString(route.query.from));
@@ -278,7 +285,7 @@ function updateDateRange(value: Date | Date[] | Array<Date | null> | null | unde
 }
 
 function handlePageChange(event: { page: number; rows: number }): void {
-  pageSize.value = event.rows;
+  setPageSize(event.rows);
   void router.replace({
     query: {
       ...route.query,
@@ -388,7 +395,10 @@ const historyTablePt = {
   bodyRow: { class: "cursor-pointer" },
 };
 const paginatorPt = {
-  root: { class: "gap-1 border-0 bg-transparent p-0 text-sm" },
+  root: {
+    class: "mobile-single-row-paginator !flex-nowrap gap-1 border-0 bg-transparent p-0 text-sm",
+  },
+  content: { class: "!flex-nowrap" },
   first: { class: "!h-8 !min-w-8 text-xs" },
   prev: { class: "!h-8 !min-w-8 text-xs" },
   page: { class: "!h-8 !min-w-8 text-xs" },
@@ -402,6 +412,14 @@ const paginatorPt = {
 </script>
 
 <style scoped>
+@media (max-width: 47.999rem) {
+  :deep(.history-event-select-overlay) {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+  }
+}
+
 :deep(.history-table .p-datatable-tbody > tr:last-child > td) {
   border-bottom: 0;
 }

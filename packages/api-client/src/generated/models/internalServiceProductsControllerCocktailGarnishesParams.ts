@@ -5,13 +5,10 @@
  * Служебный контракт API IndieBar
  * OpenAPI spec version: 1.0.0
  */
-import type { InternalServiceProductsControllerCocktailGarnishesWorkflowStatus } from './internalServiceProductsControllerCocktailGarnishesWorkflowStatus';
 
 export type InternalServiceProductsControllerCocktailGarnishesParams = {
 /**
  * @maxLength 160
  */
 query?: string;
-categoryId?: string;
-workflowStatus?: InternalServiceProductsControllerCocktailGarnishesWorkflowStatus;
 };

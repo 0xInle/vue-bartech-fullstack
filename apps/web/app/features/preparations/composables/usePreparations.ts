@@ -29,7 +29,7 @@ import { useProductAnalytics } from "~/features/analytics/composables/useProduct
 export type PreparationCardResponseDto = productsControllerGetPreparationResponse200["data"];
 export type PreparationCategoryResponseDto =
   productsControllerGetReferencesResponse200["data"]["preparationCategories"][number];
-type PreparationListItemResponseDto = productsControllerListPreparationsResponse200["data"][number];
+type PreparationListPageResponseDto = productsControllerListPreparationsResponse200["data"];
 type ProductCreatedDto = productsControllerCreatePreparationResponse201["data"];
 type ProductReferencesResponseDto = productsControllerGetReferencesResponse200["data"];
 type UpdatedPreparationDto = productsControllerUpdatePreparationResponse200["data"];
@@ -65,6 +65,12 @@ export function usePreparations(
     Boolean(company.value && venue.value && toValue(options.enabled ?? true)),
   );
   const normalizedSearch = computed(() => searchText.value.trim());
+  const { pageSize, pageSizeOptions, setPageSize } = usePageSizePreference();
+  const currentPage = computed(() => {
+    const page = Number.parseInt(String(route.query.page ?? "1"), 10);
+    return Math.max(Number.isFinite(page) ? page : 1, 1);
+  });
+  const first = computed(() => (currentPage.value - 1) * pageSize.value);
   const listKey = computed(() => [
     "preparation-list",
     company.value,
@@ -73,6 +79,8 @@ export function usePreparations(
     normalizedSearch.value,
     categoryCode.value,
     workflowStatus.value,
+    currentPage.value,
+    pageSize.value,
   ]);
   const referencesKey = computed(() => [
     "product-references",
@@ -92,12 +100,14 @@ export function usePreparations(
     );
     watch(
       [searchText, categoryCode, workflowStatus],
-      () => {
+      (values, previousValues) => {
         const next = { ...route.query } as Record<string, string | undefined>;
         assignQuery(next, "query", normalizedSearch.value);
         assignQuery(next, "category", categoryCode.value);
         assignQuery(next, "status", workflowStatus.value === "ALL" ? null : workflowStatus.value);
         delete next.sort;
+        if (previousValues && values.some((value, index) => value !== previousValues[index]))
+          delete next.page;
         if (!sameQuery(route.query, next)) void router.replace({ query: next });
       },
       { immediate: true },
@@ -108,7 +118,7 @@ export function usePreparations(
     queryKey: listKey,
     enabled: computed(() => hasWorkspace.value && options.list !== false),
     retry: false,
-    queryFn: async ({ signal }): Promise<PreparationListItemResponseDto[]> =>
+    queryFn: async ({ signal }): Promise<PreparationListPageResponseDto> =>
       requestApi(
         Promise.resolve(
           await productsControllerListPreparations(
@@ -118,6 +128,8 @@ export function usePreparations(
               query: normalizedSearch.value || undefined,
               categoryCode: categoryCode.value || undefined,
               workflowStatus: workflowStatus.value,
+              offset: first.value,
+              limit: pageSize.value,
             },
             { credentials: "include", signal },
             productApiFetch,
@@ -125,6 +137,29 @@ export function usePreparations(
         ),
       ),
   });
+  const totalRecords = computed(() => listQuery.data.value?.totalRecords ?? 0);
+  const totalPages = computed(() => Math.max(1, Math.ceil(totalRecords.value / pageSize.value)));
+  function handlePageChange(event: { page: number; rows: number }): void {
+    setPageSize(event.rows);
+    const query = { ...route.query };
+    if (event.page === 0) delete query.page;
+    else query.page = String(event.page + 1);
+    void router.replace({ query });
+  }
+  watch(
+    () => listQuery.data.value,
+    (page) => {
+      if (!page) return;
+      const total = page.totalRecords;
+      if (total > 0 && currentPage.value > totalPages.value) {
+        void router.replace({ query: { ...route.query, page: String(totalPages.value) } });
+      } else if (total === 0 && currentPage.value > 1) {
+        const query = { ...route.query };
+        delete query.page;
+        void router.replace({ query });
+      }
+    },
+  );
   const referencesQuery = useQuery({
     queryKey: referencesKey,
     enabled: hasWorkspace,
@@ -291,6 +326,11 @@ export function usePreparations(
     createLocalPreparationCategory,
     createPreparation,
     listQuery,
+    pageSize,
+    pageSizeOptions,
+    first,
+    totalRecords,
+    handlePageChange,
     preparationQuery,
     referencesQuery,
     rememberScroll,

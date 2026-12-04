@@ -44,7 +44,7 @@
     >
       Открыть управление компанией
     </NuxtLink>
-    <div class="mt-4">
+    <div v-if="showCreateButton" class="mt-4">
       <Button
         v-if="createWorkspace || canCreateEmptyVenue"
         type="button"
@@ -81,10 +81,14 @@ import CompanyExitDialog from "./CompanyExitDialog.vue";
 import OrganizationLifecyclePanel from "./OrganizationLifecyclePanel.vue";
 import OrganizationVenueCard from "./OrganizationVenueCard.vue";
 
-const props = defineProps<{
-  company: CompanySummary;
-  workplaces: Workspace[];
-}>();
+const props = withDefaults(
+  defineProps<{
+    company: CompanySummary;
+    workplaces: Workspace[];
+    showCreateButton?: boolean;
+  }>(),
+  { showCreateButton: true },
+);
 const createWorkspace = computed(
   () => props.workplaces.find((item) => item.permissions.includes("create_venues")) ?? null,
 );
@@ -96,4 +100,10 @@ const canManageCompany = computed(() => Boolean(chefWorkspace.value) || canCreat
 const openVenueDialog = ref<InstanceType<typeof OpenVenueDialog> | null>(null);
 const companyExitDialog = ref<InstanceType<typeof CompanyExitDialog> | null>(null);
 const lifecyclePanel = ref<InstanceType<typeof OrganizationLifecyclePanel> | null>(null);
+
+function openCreateWorkspace() {
+  openVenueDialog.value?.open();
+}
+
+defineExpose({ openCreateWorkspace });
 </script>

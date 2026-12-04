@@ -1,6 +1,6 @@
 <template>
   <DataTable
-    :value="members"
+    :value="sortedMembers"
     data-key="id"
     size="small"
     scrollable
@@ -31,10 +31,12 @@
 
 <script setup lang="ts">
 import type { TeamMember, VenueRole } from "../composables/useVenueTeam";
+import { sortByVenueRole } from "../utils/venue-role-order";
 
 type TeamMemberRow = TeamMember;
 const props = defineProps<{ members: TeamMemberRow[] }>();
 const emit = defineEmits<{ edit: [member: TeamMemberRow] }>();
+const sortedMembers = computed(() => sortByVenueRole(props.members));
 const teamMembersTablePt = {
   root: {
     style: {
@@ -66,7 +68,7 @@ const teamMembersTablePt = {
 };
 
 function onRowClick(event: { data: TeamMemberRow }): void {
-  const member = props.members.find(({ id }) => id === event.data.id);
+  const member = sortedMembers.value.find(({ id }) => id === event.data.id);
   if (member) emit("edit", member);
 }
 

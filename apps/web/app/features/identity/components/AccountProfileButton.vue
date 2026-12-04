@@ -3,7 +3,7 @@
     <Button
       type="button"
       icon="pi pi-user"
-      :label="fullName"
+      :label="compactName ?? fullName"
       :aria-label="`Профиль: ${fullName}`"
       class="account-profile-button max-w-full px-2"
       severity="secondary"
@@ -15,6 +15,6 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{ fullName: string }>();
+defineProps<{ fullName: string; compactName?: string }>();
 const emit = defineEmits<{ open: [] }>();
 </script>
