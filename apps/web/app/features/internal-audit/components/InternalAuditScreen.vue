@@ -20,8 +20,7 @@
     </Message>
     <LoadingIndicator v-else-if="audit.query.isLoading.value" screen />
     <Message v-else-if="audit.query.isError.value" severity="error" :closable="false">
-      Не удалось загрузить журнал. Перезагрузите страницу. Если ошибка повторится, обратитесь в
-      техподдержку.
+      Не удалось загрузить данные. Попробуйте позже.
     </Message>
     <Message v-else-if="!audit.items.value.length" severity="secondary" :closable="false">
       Служебных событий пока нет.

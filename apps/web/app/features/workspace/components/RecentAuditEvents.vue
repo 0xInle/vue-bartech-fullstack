@@ -26,8 +26,7 @@
           <LoadingIndicator v-if="historyQuery.isLoading.value" />
           <div v-else-if="historyQuery.isError.value" class="p-1">
             <Message severity="error" :closable="false" :pt="compactMessagePt">
-              Последние изменения не удалось загрузить. Перезагрузите страницу. Если ошибка
-              повторится, обратитесь в техподдержку.
+              Не удалось загрузить данные. Попробуйте позже.
             </Message>
           </div>
           <p v-else-if="!events.length" class="text-xs text-color-secondary" aria-live="polite">

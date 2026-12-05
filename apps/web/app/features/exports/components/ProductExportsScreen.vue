@@ -82,8 +82,7 @@
         :pt="compactMessagePt"
         class="mt-5"
       >
-        Не удалось загрузить продукцию. Перезагрузите страницу. Если ошибка повторится, обратитесь в
-        техподдержку.
+        Не удалось загрузить данные. Попробуйте позже.
       </Message>
       <div v-else-if="productsQuery.isLoading.value" class="mt-5">
         <LoadingIndicator screen />
