@@ -1,5 +1,5 @@
 import { Module } from "@nestjs/common";
-import { OrganizationsModule } from "@bartech/backend-organizations";
+import { OrganizationsModule } from "@indiebar/backend-organizations";
 import { SupportService } from "./support.service.js";
 import { SupportAttachmentRepository } from "./support-attachment.repository.js";
 import { SupportAccessModule } from "./access/support-access.module.js";

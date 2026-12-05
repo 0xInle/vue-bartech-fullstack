@@ -5,8 +5,8 @@ import {
   remindersControllerDelete,
   remindersControllerList,
   remindersControllerSetCompleted,
-} from "@bartech/api-client";
-import type { VenueReminderDto } from "@bartech/api-client";
+} from "@indiebar/api-client";
+import type { VenueReminderDto } from "@indiebar/api-client";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
 import { requestApi } from "~/utils/api-response";
 

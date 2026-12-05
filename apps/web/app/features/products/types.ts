@@ -1,7 +1,7 @@
 import type {
   productsControllerCreateIngredientResponse201,
   productsControllerSearchResponse200,
-} from "@bartech/api-client";
+} from "@indiebar/api-client";
 
 export type ProductSearchItemResponse = productsControllerSearchResponse200["data"][number];
 

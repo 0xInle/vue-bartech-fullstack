@@ -26,12 +26,12 @@ export class ExportWorker implements OnModuleInit, OnModuleDestroy {
     this.connection = new Redis(config.getOrThrow<string>("REDIS_URL"), {
       maxRetriesPerRequest: null,
     });
-    this.queue = new Queue("bartech-product-exports", { connection: this.connection });
+    this.queue = new Queue("indiebar-product-exports", { connection: this.connection });
   }
 
   onModuleInit() {
     this.worker = new Worker<ProductExportJob>(
-      "bartech-product-exports",
+      "indiebar-product-exports",
       (job: Job<ProductExportJob>) => this.processor.process(job.data.requestId),
       { connection: this.connection, concurrency: 2 },
     );

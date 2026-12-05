@@ -27,7 +27,7 @@ import {
   InternalSessionGuard,
   SessionGuard,
   type AuthenticatedUser,
-} from "@bartech/backend-identity";
+} from "@indiebar/backend-identity";
 import {
   CreateSupportRequestDto,
   CreateSupportMessageDto,
@@ -41,13 +41,13 @@ import {
   SupportRequestResponseDto,
   SupportInternalUserResponseDto,
   UpdateSupportRequestDto,
-} from "@bartech/backend-support";
+} from "@indiebar/backend-support";
 import {
   SUPPORT_FILE_MAX_BYTES,
   SUPPORT_FILE_MAX_COUNT,
   SupportService,
   type SupportUploadFile,
-} from "@bartech/backend-support";
+} from "@indiebar/backend-support";
 import { InternalSupportPermissionGuard } from "./internal-support-permission.guard.js";
 
 @ApiTags("support")

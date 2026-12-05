@@ -1,12 +1,12 @@
 import { randomBytes } from "node:crypto";
 import { Inject, Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { DATABASE_CLIENT, PrismaClient } from "@bartech/database";
+import { DATABASE_CLIENT, PrismaClient } from "@indiebar/database";
 import {
   OrganizationInvitationsService,
   type NewVenueInviteRole,
   type VenueInviteRole,
-} from "@bartech/backend-organizations";
+} from "@indiebar/backend-organizations";
 import { sessionTokenHash } from "./session.guard.js";
 import { EmailOutboxService } from "../outbox/email-outbox.service.js";
 import { normalizeEmail, roleLabel } from "./identity.helpers.js";

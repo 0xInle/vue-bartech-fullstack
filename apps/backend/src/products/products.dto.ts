@@ -17,7 +17,7 @@ import {
   ValidateNested,
 } from "class-validator";
 import { Type } from "class-transformer";
-import type { QuantityKind, ReferenceValueType } from "@bartech/database";
+import type { QuantityKind, ReferenceValueType } from "@indiebar/database";
 
 export const quantityKinds: QuantityKind[] = ["VOLUME", "MASS", "COUNT", "BAR_MEASURE"];
 export const referenceValueTypes: ReferenceValueType[] = [

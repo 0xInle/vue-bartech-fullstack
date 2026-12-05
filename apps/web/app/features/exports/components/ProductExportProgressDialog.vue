@@ -48,7 +48,7 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
-import type { ProductExportResponseDto } from "@bartech/api-client";
+import type { ProductExportResponseDto } from "@indiebar/api-client";
 
 const props = defineProps<{
   visible: boolean;

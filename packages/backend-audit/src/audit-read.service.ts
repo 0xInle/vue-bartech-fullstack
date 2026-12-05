@@ -4,8 +4,8 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
-import { OrganizationsService } from "@bartech/backend-organizations";
-import { Prisma } from "@bartech/database";
+import { OrganizationsService } from "@indiebar/backend-organizations";
+import { Prisma } from "@indiebar/database";
 import { AuditReadRepository } from "./audit-read.repository.js";
 
 const HIDDEN_EVENT_TYPES = ["export.requested", "export.completed", "export.failed"];

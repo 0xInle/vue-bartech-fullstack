@@ -5,8 +5,8 @@ import {
   exportsControllerCreateSingle,
   exportsControllerGetDownloadUrl,
   exportsControllerGetStatus,
-} from "@bartech/api-client";
-import type { CreateProductExportDto, ProductExportResponseDto } from "@bartech/api-client";
+} from "@indiebar/api-client";
+import type { CreateProductExportDto, ProductExportResponseDto } from "@indiebar/api-client";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
 import { requestApi } from "~/utils/api-response";
 

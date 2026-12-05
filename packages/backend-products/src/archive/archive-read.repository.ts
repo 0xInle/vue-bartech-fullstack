@@ -4,7 +4,7 @@ import {
   type Prisma,
   type PrismaClient,
   type ProductType,
-} from "@bartech/database";
+} from "@indiebar/database";
 import type { ArchiveCard } from "./archive.dto.js";
 
 export type ArchiveDatabase = PrismaClient | Prisma.TransactionClient;

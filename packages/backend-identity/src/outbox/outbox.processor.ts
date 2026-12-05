@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger, OnModuleDestroy, OnModuleInit } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { DATABASE_CLIENT, PrismaClient } from "@bartech/database";
+import { DATABASE_CLIENT, PrismaClient } from "@indiebar/database";
 import { Job, Queue, Worker } from "bullmq";
 import { Redis } from "ioredis";
 import { EmailOutboxService } from "./email-outbox.service.js";
@@ -28,12 +28,12 @@ export class OutboxProcessor implements OnModuleInit, OnModuleDestroy {
     this.connection = new Redis(config.getOrThrow<string>("REDIS_URL"), {
       maxRetriesPerRequest: null,
     });
-    this.queue = new Queue("bartech-outbox", { connection: this.connection });
+    this.queue = new Queue("indiebar-outbox", { connection: this.connection });
   }
 
   onModuleInit(): void {
     this.worker = new Worker<OutboxJob>(
-      "bartech-outbox",
+      "indiebar-outbox",
       async (job: Job<OutboxJob>) =>
         this.outbox.deliver(job.data.outboxId, (message, messageId) =>
           this.email.send(message, messageId),

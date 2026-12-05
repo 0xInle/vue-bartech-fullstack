@@ -25,7 +25,7 @@ VeeValidate, Zod, TanStack Query, pnpm.
 - Документация и пользовательские тексты — на русском языке.
 - Сохранить тонкие Nuxt-страницы и независимые обязанности файлов.
 - Не изменять generated API-клиент вручную; использовать `pnpm api:generate`
-  и публичные aliases операций из `@bartech/api-client`.
+  и публичные aliases операций из `@indiebar/api-client`.
 - Не менять историю, архив, удаление, гарниры, существующее редактирование
   коктейля, схему БД и общую навигацию.
 - Не создавать и не запускать автоматические тесты, не запускать браузер,
@@ -169,8 +169,8 @@ VeeValidate, Zod, TanStack Query, pnpm.
 ## Задача 5. Проверка и независимое ревью
 
 - [x] Отформатировать только изменённые файлы через Prettier.
-- [x] Выполнить `pnpm --filter @bartech/backend-products lint`,
-      `pnpm --filter @bartech/backend lint`, `pnpm --filter @bartech/web lint` и
+- [x] Выполнить `pnpm --filter @indiebar/backend-products lint`,
+      `pnpm --filter @indiebar/backend lint`, `pnpm --filter @indiebar/web lint` и
       `git diff --check`.
 - [x] Записать в конец этого плана фактически изменённые файлы, результаты
       проверок и непроведённые runtime-проверки. Проверить новые/изменённые
@@ -200,7 +200,7 @@ VeeValidate, Zod, TanStack Query, pnpm.
 модулей frontend и backend.
 
 Статические проверки: генерация API и сборка её backend-зависимостей прошли; `lint` пакетов
-`@bartech/backend-products`, `@bartech/backend` и `@bartech/web` прошёл; форматирование
+`@indiebar/backend-products`, `@indiebar/backend` и `@indiebar/web` прошёл; форматирование
 изменённых исходников подтверждено Prettier; `git diff --check` прошёл. Первый запуск генерации
 упёрся в запрет записи песочницы после переименования каталога; повторный штатный запуск с
 разрешённым доступом завершился успешно.

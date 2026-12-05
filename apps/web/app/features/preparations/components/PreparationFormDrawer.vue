@@ -220,7 +220,7 @@ import { z } from "zod";
 import type {
   ProductsControllerCreatePreparationMutationBody as CreatePreparationDto,
   ProductsControllerUpdatePreparationMutationBody as UpdatePreparationDto,
-} from "@bartech/api-client";
+} from "@indiebar/api-client";
 import type { ProductSearchItem } from "~/features/products/types";
 import {
   MAX_PRODUCT_AMOUNT,

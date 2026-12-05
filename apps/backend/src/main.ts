@@ -8,7 +8,7 @@ import { timingSafeEqual } from "node:crypto";
 import type { NextFunction, Request, Response } from "express";
 import { AppModule } from "./app.module.js";
 import { ProblemDetailsFilter } from "./http/problem-details.filter.js";
-import { readCookie } from "@bartech/backend-identity";
+import { readCookie } from "@indiebar/backend-identity";
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
@@ -43,7 +43,7 @@ async function bootstrap(): Promise<void> {
     }
 
     const origin = request.headers.origin;
-    const cookieToken = readCookie(request, "bartech_csrf");
+    const cookieToken = readCookie(request, "indiebar_csrf");
     const headerToken = request.headers["x-csrf-token"];
     if (
       origin !== expectedOrigin ||

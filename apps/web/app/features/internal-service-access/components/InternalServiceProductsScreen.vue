@@ -298,7 +298,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
-import { identityControllerCsrf } from "@bartech/api-client";
+import { identityControllerCsrf } from "@indiebar/api-client";
 import { useInternalAuth } from "~/features/internal-auth/composables/useInternalAuth";
 import { useCocktails } from "~/features/cocktails/composables/useCocktails";
 import CocktailFormDrawer from "~/features/cocktails/components/CocktailFormDrawer.vue";

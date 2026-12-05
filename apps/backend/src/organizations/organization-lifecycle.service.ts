@@ -1,11 +1,11 @@
 import { ConflictException, Inject, Injectable, NotFoundException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { DATABASE_CLIENT, type Prisma, type PrismaClient } from "@bartech/database";
-import { EmailOutboxService } from "@bartech/backend-identity";
-import { ExportRepository, ExportService } from "@bartech/backend-exports";
-import { OrganizationsService } from "@bartech/backend-organizations";
-import type { ClosureExportKind, ExportParameters } from "@bartech/backend-exports";
-import { SupportAccessService } from "@bartech/backend-support";
+import { DATABASE_CLIENT, type Prisma, type PrismaClient } from "@indiebar/database";
+import { EmailOutboxService } from "@indiebar/backend-identity";
+import { ExportRepository, ExportService } from "@indiebar/backend-exports";
+import { OrganizationsService } from "@indiebar/backend-organizations";
+import type { ClosureExportKind, ExportParameters } from "@indiebar/backend-exports";
+import { SupportAccessService } from "@indiebar/backend-support";
 
 const COMPANY_CLOSURE_MS = 168 * 60 * 60_000;
 

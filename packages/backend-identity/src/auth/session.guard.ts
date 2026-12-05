@@ -8,7 +8,7 @@ import {
   UnauthorizedException,
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { DATABASE_CLIENT, PrismaClient } from "@bartech/database";
+import { DATABASE_CLIENT, PrismaClient } from "@indiebar/database";
 import type { Request, Response } from "express";
 
 export type AuthenticatedUser = {
@@ -98,7 +98,7 @@ export function readCookie(request: Request, name: string): string | undefined {
 }
 
 export function sessionCookieName(production: boolean): string {
-  return production ? "__Host-bartech_session" : "bartech_session";
+  return production ? "__Host-indiebar_session" : "indiebar_session";
 }
 
 export function sessionTokenHash(token: string): string {

@@ -1,5 +1,5 @@
 {
-  "name": "@bartech/backend-products",
+  "name": "@indiebar/backend-products",
   "private": true,
   "type": "module",
   "main": "./dist/index.js",
@@ -10,9 +10,9 @@
     "lint": "eslint src --max-warnings 0"
   },
   "dependencies": {
-    "@bartech/backend-organizations": "workspace:*",
-    "@bartech/backend-support": "workspace:*",
-    "@bartech/database": "workspace:*",
+    "@indiebar/backend-organizations": "workspace:*",
+    "@indiebar/backend-support": "workspace:*",
+    "@indiebar/database": "workspace:*",
     "@nestjs/common": "11.2.12"
   },
   "devDependencies": {

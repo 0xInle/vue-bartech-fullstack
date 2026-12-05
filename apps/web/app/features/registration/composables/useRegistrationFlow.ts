@@ -2,7 +2,7 @@ import {
   identityControllerResendRegistrationCode,
   identityControllerStartRegistration,
   identityControllerVerifyRegistration,
-} from "@bartech/api-client";
+} from "@indiebar/api-client";
 import { requestApi } from "~/utils/api-response";
 import { normalizePersonName } from "~/utils/person-name";
 

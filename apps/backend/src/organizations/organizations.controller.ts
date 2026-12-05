@@ -28,23 +28,23 @@ import {
   IsUUID,
   MaxLength,
 } from "class-validator";
-import { CurrentUser, SessionGuard, type AuthenticatedUser } from "@bartech/backend-identity";
+import { CurrentUser, SessionGuard, type AuthenticatedUser } from "@indiebar/backend-identity";
 import {
   ProductExportDownloadResponseDto,
   ProductExportResponseDto,
-} from "@bartech/backend-exports";
-import { CompanySummaryDto, VenueSummaryDto } from "@bartech/backend-identity";
+} from "@indiebar/backend-exports";
+import { CompanySummaryDto, VenueSummaryDto } from "@indiebar/backend-identity";
 import {
   OrganizationsService,
   TeamService,
   WorkspaceSummaryDto,
-} from "@bartech/backend-organizations";
+} from "@indiebar/backend-organizations";
 import {
   CurrentWorkspace,
   RequirePermissions,
   WorkspacePermissionGuard,
 } from "./workspace-permission.guard.js";
-import type { WorkspaceSummary } from "@bartech/backend-organizations";
+import type { WorkspaceSummary } from "@indiebar/backend-organizations";
 import { OrganizationLifecycleService } from "./organization-lifecycle.service.js";
 
 class CreateCompanyDto {

@@ -1,7 +1,7 @@
 import { defineConfig } from "orval";
 
 export default defineConfig({
-  bartech: {
+  indiebar: {
     input: "./openapi.json",
     output: {
       target: "./src/generated/index.ts",

@@ -111,7 +111,7 @@
 
 <script setup lang="ts">
 import { computed, ref, toRef } from "vue";
-import type { VenueReminderDto } from "@bartech/api-client";
+import type { VenueReminderDto } from "@indiebar/api-client";
 import { useVenueReminders } from "~/features/workspace/composables/useVenueReminders";
 import { compactMessagePt } from "~/utils/primevue-message";
 

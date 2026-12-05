@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 import { ProductContextAccess } from "../product-context-access.js";
-import { OrganizationsService } from "@bartech/backend-organizations";
+import { OrganizationsService } from "@indiebar/backend-organizations";
 import type { CreateProductContext } from "../product.dto.js";
 import { createSearchVariants, normalizeSearchText } from "./product-search-rules.js";
 import { ProductSearchRepository, type ProductSearchScope } from "./product-search.repository.js";

@@ -372,7 +372,7 @@ const profileVisible = ref(false);
 const workspacesVisible = ref(false);
 const isNarrowViewport = ref(false);
 let narrowViewportQuery: MediaQueryList | undefined;
-const cookieConsentStorageKey = "bartech-cookie-consent";
+const cookieConsentStorageKey = "indiebar-cookie-consent";
 const showCookieNotice = ref(false);
 const createWorkspaceButtonLabel = (companyName: string) =>
   (organizationsPanelRef.value?.createTargets.length ?? 0) > 1

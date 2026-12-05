@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
-import { IdentityModule } from "@bartech/backend-identity";
-import { OrganizationsModule } from "@bartech/backend-organizations";
-import { AnnouncementsModule } from "@bartech/backend-announcements";
+import { IdentityModule } from "@indiebar/backend-identity";
+import { OrganizationsModule } from "@indiebar/backend-organizations";
+import { AnnouncementsModule } from "@indiebar/backend-announcements";
 import { AnnouncementsController } from "./announcements.controller.js";
 
 @Module({

@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { config as loadEnv } from "dotenv";
-import { PrismaClient } from "@bartech/database";
+import { PrismaClient } from "@indiebar/database";
 import { PrismaPg } from "@prisma/adapter-pg";
 
 const categorySeed = [

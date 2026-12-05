@@ -11,7 +11,7 @@ import {
   ApiQuery,
   ApiTags,
 } from "@nestjs/swagger";
-import { CurrentUser, SessionGuard, type AuthenticatedUser } from "@bartech/backend-identity";
+import { CurrentUser, SessionGuard, type AuthenticatedUser } from "@indiebar/backend-identity";
 import {
   CocktailReadService,
   GarnishReadService,
@@ -23,8 +23,8 @@ import {
   ArchiveReadService,
   ArchiveMutationService,
   ProductCostCalculatorService,
-} from "@bartech/backend-products";
-import type { CostCalculationInput, CreateProductContext } from "@bartech/backend-products";
+} from "@indiebar/backend-products";
+import type { CostCalculationInput, CreateProductContext } from "@indiebar/backend-products";
 import {
   RequirePermissions,
   WorkspacePermissionGuard,

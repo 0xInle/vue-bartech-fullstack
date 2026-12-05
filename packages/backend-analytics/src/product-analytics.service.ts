@@ -2,7 +2,7 @@ import { BadRequestException, Inject, Injectable, Logger, OnModuleDestroy } from
 import { ConfigService } from "@nestjs/config";
 import { Queue } from "bullmq";
 import { Redis } from "ioredis";
-import { DATABASE_CLIENT, type PrismaClient } from "@bartech/database";
+import { DATABASE_CLIENT, type PrismaClient } from "@indiebar/database";
 import { ANALYTICS_EVENT_TYPES, type ProductAnalyticsJob } from "./analytics.types.js";
 import { ProductAnalyticsEventDto } from "./product-analytics.dto.js";
 
@@ -27,7 +27,7 @@ export class ProductAnalyticsService implements OnModuleDestroy {
     this.connection = new Redis(config.getOrThrow<string>("REDIS_URL"), {
       maxRetriesPerRequest: null,
     });
-    this.queue = new Queue("bartech-product-analytics", { connection: this.connection });
+    this.queue = new Queue("indiebar-product-analytics", { connection: this.connection });
   }
 
   async onModuleDestroy() {

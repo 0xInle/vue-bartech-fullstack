@@ -1,7 +1,7 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { DATABASE_CLIENT, type PrismaClient } from "@bartech/database";
-import { FILE_STORAGE, type FileStorage } from "@bartech/backend-files";
+import { DATABASE_CLIENT, type PrismaClient } from "@indiebar/database";
+import { FILE_STORAGE, type FileStorage } from "@indiebar/backend-files";
 import { ExportRepository } from "./export.repository.js";
 
 @Injectable()

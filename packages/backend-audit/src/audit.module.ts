@@ -1,5 +1,5 @@
 import { Module } from "@nestjs/common";
-import { OrganizationsModule } from "@bartech/backend-organizations";
+import { OrganizationsModule } from "@indiebar/backend-organizations";
 import { AuditReadRepository } from "./audit-read.repository.js";
 import { AuditReadService } from "./audit-read.service.js";
 

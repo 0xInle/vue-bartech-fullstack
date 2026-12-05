@@ -5,8 +5,8 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
-import { Prisma, type ProductType } from "@bartech/database";
-import { OrganizationsService } from "@bartech/backend-organizations";
+import { Prisma, type ProductType } from "@indiebar/database";
+import { OrganizationsService } from "@indiebar/backend-organizations";
 import type { CreateProductContext } from "../product.dto.js";
 import type { ArchiveInput, ArchiveRestoreInput, PermanentDeleteInput } from "./archive.dto.js";
 import type { ArchivePlan, PermanentDeletePlan } from "./archive.dto.js";

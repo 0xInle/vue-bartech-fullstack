@@ -1,7 +1,7 @@
 import { computed, onScopeDispose, ref, toValue, watch, type MaybeRefOrGetter } from "vue";
 import { useQuery } from "@tanstack/vue-query";
-import { productsControllerSearchWorkspace } from "@bartech/api-client";
-import type { ProductSearchPageResponseDto } from "@bartech/api-client";
+import { productsControllerSearchWorkspace } from "@indiebar/api-client";
+import type { ProductSearchPageResponseDto } from "@indiebar/api-client";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
 import { useProductAnalytics } from "~/features/analytics/composables/useProductAnalytics";
 import type { Workspace } from "~/types/user-workspaces";

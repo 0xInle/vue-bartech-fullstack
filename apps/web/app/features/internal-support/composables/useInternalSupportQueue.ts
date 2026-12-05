@@ -6,13 +6,13 @@ import {
   internalSupportControllerList,
   internalSupportControllerListInternalUsers,
   internalSupportControllerUpdate,
-} from "@bartech/api-client";
+} from "@indiebar/api-client";
 import type {
   InternalSupportControllerListParams,
   SupportInternalUserResponseDto,
   SupportRequestQueuePageDto,
   UpdateSupportRequestDto,
-} from "@bartech/api-client";
+} from "@indiebar/api-client";
 import { requestApi } from "~/utils/api-response";
 import {
   readResponse,

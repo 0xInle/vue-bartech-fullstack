@@ -41,8 +41,8 @@ import {
   type AuthenticatedUser,
 } from "./session.guard.js";
 
-const CSRF_COOKIE = "bartech_csrf";
-const REGISTRATION_COOKIE = "bartech_registration";
+const CSRF_COOKIE = "indiebar_csrf";
+const REGISTRATION_COOKIE = "indiebar_registration";
 const SESSION_MAX_AGE = 30 * 24 * 60 * 60 * 1000;
 
 @ApiTags("identity")

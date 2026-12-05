@@ -362,7 +362,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from "vue";
-import type { GlobalIngredientCardDto } from "@bartech/api-client";
+import type { GlobalIngredientCardDto } from "@indiebar/api-client";
 import { useInternalAuth } from "~/features/internal-auth/composables/useInternalAuth";
 import { useInternalCatalogManagement } from "../composables/useInternalCatalogManagement";
 import { compareCategoryNames } from "~/utils/category-order";

@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
-import { WorkspaceSummaryDto } from "@bartech/backend-organizations";
+import { WorkspaceSummaryDto } from "@indiebar/backend-organizations";
 import { IsEmail, IsIn, IsNotEmpty, IsString, Length, MaxLength, MinLength } from "class-validator";
 
 export const INITIAL_REGISTRATION_ROLES = [

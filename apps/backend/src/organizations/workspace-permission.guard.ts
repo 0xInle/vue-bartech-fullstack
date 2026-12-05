@@ -12,8 +12,8 @@ import {
   OrganizationsService,
   type PermissionCode,
   type WorkspaceSummary,
-} from "@bartech/backend-organizations";
-import type { AuthenticatedUser } from "@bartech/backend-identity";
+} from "@indiebar/backend-organizations";
+import type { AuthenticatedUser } from "@indiebar/backend-identity";
 import type { Request } from "express";
 
 const REQUIRED_PERMISSIONS = Symbol("required-permissions");

@@ -1,7 +1,7 @@
 import { ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
-import { OrganizationsService, type WorkspaceRole } from "@bartech/backend-organizations";
-import { SupportAccessService } from "@bartech/backend-support";
-import type { Prisma } from "@bartech/database";
+import { OrganizationsService, type WorkspaceRole } from "@indiebar/backend-organizations";
+import { SupportAccessService } from "@indiebar/backend-support";
+import type { Prisma } from "@indiebar/database";
 import type { CreateProductContext } from "./product.dto.js";
 
 @Injectable()

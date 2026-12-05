@@ -1,5 +1,5 @@
 import { Inject, Injectable, NotFoundException } from "@nestjs/common";
-import { DATABASE_CLIENT, type Prisma, type PrismaClient } from "@bartech/database";
+import { DATABASE_CLIENT, type Prisma, type PrismaClient } from "@indiebar/database";
 
 const productExportInclude = {
   ingredient: { include: { category: true } },

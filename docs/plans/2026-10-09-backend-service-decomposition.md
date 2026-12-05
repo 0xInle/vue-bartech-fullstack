@@ -104,7 +104,7 @@
 - [x] Убедиться, что импорты между `packages/backend-*` образуют ацикличный граф и идут через опубликованный entrypoint пакета.
 - [x] Убедиться поиском по коду, что потребители больше не вызывают удалённые методы общих сервисов и не импортируют внутренние файлы соседнего пакета.
 - [x] Выполнить `pnpm exec prettier --write <список изменённых файлов>`.
-- [x] Выполнить `pnpm --filter @bartech/backend-identity lint`, `pnpm --filter @bartech/backend-organizations lint` и `pnpm --filter @bartech/backend lint`.
+- [x] Выполнить `pnpm --filter @indiebar/backend-identity lint`, `pnpm --filter @indiebar/backend-organizations lint` и `pnpm --filter @indiebar/backend lint`.
 - [x] Выполнить `pnpm typecheck` и `pnpm build`.
 - [x] Не запускать тесты и не добавлять новые. Если статическая проверка выявит необходимость теста для подтверждения корректности рефакторинга, сообщить об этом пользователю и остановить расширение объёма.
 - [x] В итоговом отчёте перечислить изменённые/созданные файлы, итоговые обязанности сервисов, граф межпакетных зависимостей и выполненные проверки.

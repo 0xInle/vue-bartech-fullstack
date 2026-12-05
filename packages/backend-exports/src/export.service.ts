@@ -1,7 +1,7 @@
 import { ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
-import { OrganizationsService } from "@bartech/backend-organizations";
-import { ProductExportReadService } from "@bartech/backend-products";
-import { FILE_STORAGE, type FileStorage } from "@bartech/backend-files";
+import { OrganizationsService } from "@indiebar/backend-organizations";
+import { ProductExportReadService } from "@indiebar/backend-products";
+import { FILE_STORAGE, type FileStorage } from "@indiebar/backend-files";
 import { Inject } from "@nestjs/common";
 import type { ClosureExportKind, ExportKind, ExportParameters, ExportState } from "./export.dto.js";
 import { ExportRepository } from "./export.repository.js";

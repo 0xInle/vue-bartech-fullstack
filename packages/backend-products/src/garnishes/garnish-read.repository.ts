@@ -1,5 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { DATABASE_CLIENT, type PrismaClient } from "@bartech/database";
+import { DATABASE_CLIENT, type PrismaClient } from "@indiebar/database";
 import {
   componentSummary,
   readComponentProducts,

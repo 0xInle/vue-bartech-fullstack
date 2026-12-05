@@ -5,7 +5,7 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
-import { DATABASE_CLIENT, Prisma, PrismaClient } from "@bartech/database";
+import { DATABASE_CLIENT, Prisma, PrismaClient } from "@indiebar/database";
 
 export type ScheduleValue =
   | {

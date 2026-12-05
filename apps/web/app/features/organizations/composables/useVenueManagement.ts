@@ -1,4 +1,4 @@
-import { organizationsControllerCreateVenue } from "@bartech/api-client";
+import { organizationsControllerCreateVenue } from "@indiebar/api-client";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
 import type { Workspace } from "~/types/user-workspaces";
 import { requestApi } from "~/utils/api-response";

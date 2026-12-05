@@ -12,7 +12,7 @@ import {
   identityControllerStartEmailChange,
   identityControllerUpdateProfileName,
   identityControllerVerifyEmailChange,
-} from "@bartech/api-client";
+} from "@indiebar/api-client";
 import type { CurrentUser } from "~/types/user-workspaces";
 import { requestApi } from "~/utils/api-response";
 

@@ -118,7 +118,7 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
-import type { SaveVenueAnnouncementDto, VenueAnnouncementDto } from "@bartech/api-client";
+import type { SaveVenueAnnouncementDto, VenueAnnouncementDto } from "@indiebar/api-client";
 import { compactMessagePt } from "~/utils/primevue-message";
 
 const props = defineProps<{

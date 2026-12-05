@@ -1,5 +1,5 @@
 {
-  "name": "@bartech/web",
+  "name": "@indiebar/web",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,7 +9,7 @@
     "lint": "eslint . --max-warnings 0"
   },
   "dependencies": {
-    "@bartech/api-client": "workspace:*",
+    "@indiebar/api-client": "workspace:*",
     "@primeuix/themes": "2.0.3",
     "@primevue/nuxt-module": "4.5.5",
     "@tabler/icons-vue": "^3.49.0",

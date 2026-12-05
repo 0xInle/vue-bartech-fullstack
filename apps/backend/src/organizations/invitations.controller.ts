@@ -20,17 +20,17 @@ import {
   SessionGuard,
   sessionCookieName,
   type AuthenticatedUser,
-} from "@bartech/backend-identity";
+} from "@indiebar/backend-identity";
 import {
   CurrentWorkspace,
   RequirePermissions,
   WorkspacePermissionGuard,
 } from "./workspace-permission.guard.js";
-import type { WorkspaceSummary } from "@bartech/backend-organizations";
+import type { WorkspaceSummary } from "@indiebar/backend-organizations";
 import {
   OrganizationInvitationsService,
   OrganizationsService,
-} from "@bartech/backend-organizations";
+} from "@indiebar/backend-organizations";
 import {
   CompleteInvitationRegistrationDto,
   CreateChefInvitationDto,
@@ -47,7 +47,7 @@ import {
   CreateNewVenueInvitationDto,
 } from "./invitations.dto.js";
 
-const INVITATION_COOKIE = "bartech_invitation";
+const INVITATION_COOKIE = "indiebar_invitation";
 
 @ApiTags("invitations")
 @Controller()

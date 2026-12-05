@@ -1,5 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { DATABASE_CLIENT, Prisma, type PrismaClient } from "@bartech/database";
+import { DATABASE_CLIENT, Prisma, type PrismaClient } from "@indiebar/database";
 import type { GarnishImpactItem } from "./garnish-impact.js";
 
 @Injectable()

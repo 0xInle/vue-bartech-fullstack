@@ -1,13 +1,13 @@
 import { computed, toValue, type MaybeRefOrGetter } from "vue";
 import { useQuery } from "@tanstack/vue-query";
-import { auditControllerList, auditControllerListAuthors } from "@bartech/api-client";
+import { auditControllerList, auditControllerListAuthors } from "@indiebar/api-client";
 import type {
   AuditHistoryAuthorHttpDto,
   AuditEventHttpDto,
   AuditHistoryPageHttpDto,
   AuditControllerListAuthorsParams,
   AuditControllerListParams,
-} from "@bartech/api-client";
+} from "@indiebar/api-client";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
 import { requestApi } from "~/utils/api-response";
 

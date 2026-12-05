@@ -5,8 +5,8 @@ import {
   checklistsControllerDelete,
   checklistsControllerList,
   checklistsControllerUpdate,
-} from "@bartech/api-client";
-import type { SaveVenueChecklistDto, VenueChecklistDto } from "@bartech/api-client";
+} from "@indiebar/api-client";
+import type { SaveVenueChecklistDto, VenueChecklistDto } from "@indiebar/api-client";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
 import { requestApi } from "~/utils/api-response";
 

@@ -9,7 +9,7 @@ import {
   productsControllerListCocktailGarnishes,
   productsControllerListCocktails,
   productsControllerUpdateCocktail,
-} from "@bartech/api-client";
+} from "@indiebar/api-client";
 import type {
   ProductsControllerCreateCocktailMutationBody as CreateCocktailDto,
   ProductsControllerUpdateCocktailMutationBody as UpdateCocktailDto,
@@ -22,7 +22,7 @@ import type {
   productsControllerListCocktailGarnishesResponse200,
   productsControllerListCocktailsResponse200,
   productsControllerUpdateCocktailResponse200,
-} from "@bartech/api-client";
+} from "@indiebar/api-client";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
 import { requestApi } from "~/utils/api-response";
 import { scopedProductApiFetch } from "~/features/products/composables/scopedProductApiFetch";

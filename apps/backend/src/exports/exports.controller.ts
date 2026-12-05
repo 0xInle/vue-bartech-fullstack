@@ -7,19 +7,19 @@ import {
   ApiParam,
   ApiTags,
 } from "@nestjs/swagger";
-import { CurrentUser, SessionGuard, type AuthenticatedUser } from "@bartech/backend-identity";
+import { CurrentUser, SessionGuard, type AuthenticatedUser } from "@indiebar/backend-identity";
 import {
   ExportService,
   CreateProductExportDto,
   ProductExportResponseDto,
   ProductExportDownloadResponseDto,
-} from "@bartech/backend-exports";
+} from "@indiebar/backend-exports";
 import {
   CurrentWorkspace,
   RequirePermissions,
   WorkspacePermissionGuard,
 } from "../organizations/workspace-permission.guard.js";
-import type { WorkspaceSummary } from "@bartech/backend-organizations";
+import type { WorkspaceSummary } from "@indiebar/backend-organizations";
 
 @ApiTags("exports")
 @Controller("organizations/companies/:companyId/venues/:venueId/exports")

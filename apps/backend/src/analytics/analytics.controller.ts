@@ -1,7 +1,7 @@
 import { Body, Controller, HttpCode, HttpStatus, Post, UseGuards } from "@nestjs/common";
 import { ApiAcceptedResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
-import { SessionGuard } from "@bartech/backend-identity";
-import { ProductAnalyticsEventDto, ProductAnalyticsService } from "@bartech/backend-analytics";
+import { SessionGuard } from "@indiebar/backend-identity";
+import { ProductAnalyticsEventDto, ProductAnalyticsService } from "@indiebar/backend-analytics";
 
 @ApiTags("analytics")
 @Controller("analytics/events")

@@ -1,6 +1,6 @@
 import type { Readable } from "node:stream";
 
-export const FILE_STORAGE = Symbol.for("@bartech/backend-files/storage");
+export const FILE_STORAGE = Symbol.for("@indiebar/backend-files/storage");
 
 export type StoredFileInput = {
   key: string;

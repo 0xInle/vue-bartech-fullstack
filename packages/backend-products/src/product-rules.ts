@@ -1,5 +1,5 @@
 import { BadRequestException, ConflictException } from "@nestjs/common";
-import type { ProductType } from "@bartech/database";
+import type { ProductType } from "@indiebar/database";
 
 export function normalizeProductName(value: string): string {
   return value.trim().replace(/\s+/gu, " ").toLocaleLowerCase("ru-RU").replaceAll("ё", "е");

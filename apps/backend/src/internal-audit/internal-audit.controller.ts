@@ -6,7 +6,7 @@ import {
   ApiOperation,
   ApiTags,
 } from "@nestjs/swagger";
-import { InternalSessionGuard } from "@bartech/backend-identity";
+import { InternalSessionGuard } from "@indiebar/backend-identity";
 import { InternalAuditPermissionGuard } from "./internal-audit-permission.guard.js";
 import {
   InternalAuditEventDto,

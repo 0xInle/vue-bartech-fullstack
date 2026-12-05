@@ -101,7 +101,7 @@
 **Шаги:**
 
 - [ ] Отформатировать только затронутые файлы командой `pnpm exec prettier --write <пути-к-файлам>`.
-- [ ] Запустить lint затронутых workspace: `pnpm --filter @bartech/backend lint`, `pnpm --filter @bartech/backend-products lint`, `pnpm --filter @bartech/backend-organizations lint`, `pnpm --filter @bartech/web lint`, `pnpm --filter @bartech/api-client lint` (если workspace имеет lint script).
+- [ ] Запустить lint затронутых workspace: `pnpm --filter @indiebar/backend lint`, `pnpm --filter @indiebar/backend-products lint`, `pnpm --filter @indiebar/backend-organizations lint`, `pnpm --filter @indiebar/web lint`, `pnpm --filter @indiebar/api-client lint` (если workspace имеет lint script).
 - [ ] Запустить build затронутых пакетов в порядке зависимостей: backend-organizations, backend-products, backend, api-client, web.
 - [ ] Не запускать тесты, typecheck, сервер или браузер.
 - [ ] Просмотреть итоговый diff, убедиться, что `packages/database/src/index.js` и прочие несвязанные изменения сохранены.
@@ -110,6 +110,6 @@
 
 **Шаги:**
 
-- [ ] Передать завершённую реализацию агенту `bartech_reviewer` только для чтения.
+- [ ] Передать завершённую реализацию агенту `indiebar_reviewer` только для чтения.
 - [ ] Попросить проверить соответствие спецификации, границы company/venue tenant-access, авторизацию company-scope endpoints, отмену/кеш запросов, отсутствие управляющих действий в read-only Drawer и отсутствие несвязанных изменений.
 - [ ] Исправления по подтверждённым замечаниям выполнять после отчёта ревьюера; затем передать исправления на повторное ревью.

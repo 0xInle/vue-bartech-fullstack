@@ -107,7 +107,7 @@ import { computed, nextTick, ref } from "vue";
 import type {
   ProductsControllerCreateReferenceValueMutationBody as CreateLocalReferenceValueDto,
   ReferenceValueResponseDto,
-} from "@bartech/api-client";
+} from "@indiebar/api-client";
 import { compactMessagePt } from "~/utils/primevue-message";
 import {
   keepPrimeVueOverlayOpenOnScroll,

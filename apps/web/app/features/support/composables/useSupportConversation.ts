@@ -1,6 +1,6 @@
 import { computed, type Ref } from "vue";
 import { useQuery, useQueryClient } from "@tanstack/vue-query";
-import { identityControllerCsrf } from "@bartech/api-client";
+import { identityControllerCsrf } from "@indiebar/api-client";
 import { requestApi } from "~/utils/api-response";
 
 export type SupportConversationMessage = {

@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/vue-query";
 import {
   organizationsControllerGetWorkspace,
   organizationsControllerResolveWorkspace,
-} from "@bartech/api-client";
+} from "@indiebar/api-client";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
 import type { CurrentUser, Workspace } from "~/types/user-workspaces";
 import { requestApi } from "~/utils/api-response";

@@ -244,11 +244,11 @@ import {
   productsControllerCreateIngredient,
   productsControllerGetReferences,
   productsControllerUpdateLocalIngredientName,
-} from "@bartech/api-client";
+} from "@indiebar/api-client";
 import type {
   ProductsControllerCreateIngredientMutationBody,
   productsControllerGetReferencesResponse200,
-} from "@bartech/api-client";
+} from "@indiebar/api-client";
 import WorkspaceShell from "~/features/workspace/components/WorkspaceShell.vue";
 import { useVenueWorkspace } from "~/features/workspace/composables/useVenueWorkspace";
 import {

@@ -224,10 +224,10 @@ apps/web/app/
 - `pnpm api:generate` — успешно; перед генерацией штатно собраны backend-пакеты и экспортирована
   актуальная OpenAPI-схема.
 - `pnpm exec prettier --write <только затронутые файлы>` — успешно.
-- `pnpm --filter @bartech/backend-products lint` — успешно.
-- `pnpm --filter @bartech/backend lint` — успешно.
-- `pnpm --filter @bartech/web lint` — успешно.
-- `pnpm --filter @bartech/web build` — успешно.
+- `pnpm --filter @indiebar/backend-products lint` — успешно.
+- `pnpm --filter @indiebar/backend lint` — успешно.
+- `pnpm --filter @indiebar/web lint` — успешно.
+- `pnpm --filter @indiebar/web build` — успешно.
 - `git diff --check` — успешно.
 
 ### Невыполненные проверки

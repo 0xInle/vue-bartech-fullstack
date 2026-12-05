@@ -5,8 +5,8 @@ import {
   announcementsControllerDelete,
   announcementsControllerList,
   announcementsControllerUpdate,
-} from "@bartech/api-client";
-import type { SaveVenueAnnouncementDto, VenueAnnouncementDto } from "@bartech/api-client";
+} from "@indiebar/api-client";
+import type { SaveVenueAnnouncementDto, VenueAnnouncementDto } from "@indiebar/api-client";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
 import { requestApi } from "~/utils/api-response";
 

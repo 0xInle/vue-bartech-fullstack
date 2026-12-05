@@ -1,6 +1,6 @@
 import { BadRequestException, Inject, Injectable, UnauthorizedException } from "@nestjs/common";
-import { DATABASE_CLIENT, PrismaClient } from "@bartech/database";
-import { normalizeName, OrganizationsService } from "@bartech/backend-organizations";
+import { DATABASE_CLIENT, PrismaClient } from "@indiebar/database";
+import { normalizeName, OrganizationsService } from "@indiebar/backend-organizations";
 import { sessionTokenHash } from "./session.guard.js";
 import { EmailOutboxService } from "../outbox/email-outbox.service.js";
 import { IdentityChallengeService } from "./identity-challenge.service.js";

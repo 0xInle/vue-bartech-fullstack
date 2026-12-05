@@ -19,13 +19,13 @@ import {
   ApiParam,
   ApiTags,
 } from "@nestjs/swagger";
-import { CurrentInternalIdentity, InternalSessionGuard } from "@bartech/backend-identity";
+import { CurrentInternalIdentity, InternalSessionGuard } from "@indiebar/backend-identity";
 import {
   CatalogCategoriesService,
   CatalogManagementService,
   CatalogReviewService,
-} from "@bartech/backend-products";
-import type { GlobalIngredientInput } from "@bartech/backend-products";
+} from "@indiebar/backend-products";
+import type { GlobalIngredientInput } from "@indiebar/backend-products";
 import { InternalCatalogPermissionGuard } from "./internal-catalog-permission.guard.js";
 import {
   CatalogCandidateQueryDto,

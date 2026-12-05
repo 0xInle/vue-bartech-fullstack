@@ -20,12 +20,12 @@ export class CompanyLifecycleWorker implements OnModuleInit, OnModuleDestroy {
     this.connection = new Redis(config.getOrThrow<string>("REDIS_URL"), {
       maxRetriesPerRequest: null,
     });
-    this.queue = new Queue("bartech-company-lifecycle", { connection: this.connection });
+    this.queue = new Queue("indiebar-company-lifecycle", { connection: this.connection });
   }
 
   async onModuleInit() {
     this.worker = new Worker<CompanyLifecycleJob>(
-      "bartech-company-lifecycle",
+      "indiebar-company-lifecycle",
       async (job: Job<CompanyLifecycleJob>) => {
         if (job.data.kind === "delete-expired-companies") {
           await this.lifecycle.deleteExpiredCompanies();

@@ -9,7 +9,7 @@ import {
   invitationsControllerStartRegistration,
   invitationsControllerResendRegistrationCode,
   invitationsControllerVerifyRegistration,
-} from "@bartech/api-client";
+} from "@indiebar/api-client";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
 import { requestApi } from "~/utils/api-response";
 import { isValidPersonName, normalizePersonName } from "~/utils/person-name";

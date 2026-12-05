@@ -9,7 +9,11 @@ import {
   IsOptional,
   IsUUID,
 } from "class-validator";
-import { permissionCatalog, venueRoles, type PermissionCode } from "@bartech/backend-organizations";
+import {
+  permissionCatalog,
+  venueRoles,
+  type PermissionCode,
+} from "@indiebar/backend-organizations";
 
 const permissionCodes = Object.keys(permissionCatalog);
 

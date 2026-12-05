@@ -8,8 +8,8 @@ import {
   internalCatalogControllerList,
   internalCatalogControllerSearch,
   internalCatalogControllerCategories,
-} from "@bartech/api-client";
-import type { CreateGlobalIngredientFromCandidateDto } from "@bartech/api-client";
+} from "@indiebar/api-client";
+import type { CreateGlobalIngredientFromCandidateDto } from "@indiebar/api-client";
 
 const PAGE_SIZE = 25;
 

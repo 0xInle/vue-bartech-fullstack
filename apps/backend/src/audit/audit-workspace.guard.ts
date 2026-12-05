@@ -1,6 +1,6 @@
 import { CanActivate, ExecutionContext, Injectable, NotFoundException } from "@nestjs/common";
-import { OrganizationsService } from "@bartech/backend-organizations";
-import type { AuthenticatedUser } from "@bartech/backend-identity";
+import { OrganizationsService } from "@indiebar/backend-organizations";
+import type { AuthenticatedUser } from "@indiebar/backend-identity";
 import type { Request } from "express";
 
 type WorkspaceRequest = Request & { user: AuthenticatedUser };

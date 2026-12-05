@@ -3,9 +3,9 @@ import process from "node:process";
 
 const packageManager = process.platform === "win32" ? "pnpm.cmd" : "pnpm";
 const tasks = [
-  ["web", ["--filter", "@bartech/web", "dev"]],
-  ["api", ["--filter", "@bartech/backend", "dev"]],
-  ["worker", ["--filter", "@bartech/backend", "dev:worker"]],
+  ["web", ["--filter", "@indiebar/web", "dev"]],
+  ["api", ["--filter", "@indiebar/backend", "dev"]],
+  ["worker", ["--filter", "@indiebar/backend", "dev:worker"]],
 ];
 const children = [];
 let shuttingDown = false;

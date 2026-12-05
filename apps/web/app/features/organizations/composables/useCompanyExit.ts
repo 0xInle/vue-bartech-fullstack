@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/vue-query";
-import { organizationsControllerLeaveCompany } from "@bartech/api-client";
+import { organizationsControllerLeaveCompany } from "@indiebar/api-client";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
 import { requestApi } from "~/utils/api-response";
 

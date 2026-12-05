@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
-import { IdentityModule } from "@bartech/backend-identity";
-import { SupportModule } from "@bartech/backend-support";
+import { IdentityModule } from "@indiebar/backend-identity";
+import { SupportModule } from "@indiebar/backend-support";
 import { InternalSupportPermissionGuard } from "./internal-support-permission.guard.js";
 import { InternalSupportController, SupportController } from "./support.controller.js";
 import {

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { BadRequestException } from "@nestjs/common";
-import type { VenueInviteRole } from "@bartech/backend-organizations";
+import type { VenueInviteRole } from "@indiebar/backend-organizations";
 
 export type TokenSession = { token: string; expiresAt: Date };
 
@@ -74,7 +74,7 @@ export function publicInvitation(invitation: {
 
 export function redisKey(prefix: string, email: string): string {
   const digest = createHash("sha256").update(email).digest("hex");
-  return `bartech:identity:${prefix}:${digest}`;
+  return `indiebar:identity:${prefix}:${digest}`;
 }
 
 export function normalizePassword(password: string, email?: string, name?: string): string {

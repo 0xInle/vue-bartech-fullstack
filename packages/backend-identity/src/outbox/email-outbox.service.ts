@@ -1,7 +1,7 @@
 import { createCipheriv, createDecipheriv, randomBytes, randomUUID } from "node:crypto";
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { Prisma, DATABASE_CLIENT, PrismaClient } from "@bartech/database";
+import { Prisma, DATABASE_CLIENT, PrismaClient } from "@indiebar/database";
 
 export type EmailMessage = { to: string; subject: string; text: string };
 
@@ -71,7 +71,7 @@ export class EmailOutboxService {
       ]).toString("utf8");
       const message = JSON.parse(plaintext) as EmailMessage;
 
-      await send(message, `<${outbox.id}@bartech>`);
+      await send(message, `<${outbox.id}@indiebar>`);
     } catch (error) {
       const attemptCount = outbox.attemptCount + 1;
       const delays = [30_000, 120_000, 600_000, 1_800_000];

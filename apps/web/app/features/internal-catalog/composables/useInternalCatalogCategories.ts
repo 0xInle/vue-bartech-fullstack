@@ -7,12 +7,12 @@ import {
   internalCatalogControllerDeactivateCategory,
   internalCatalogControllerManagedCategories,
   internalCatalogControllerUpdateCategory,
-} from "@bartech/api-client";
+} from "@indiebar/api-client";
 import type {
   CreateIngredientCategoryDto,
   IngredientCategoryManagementDto,
   UpdateIngredientCategoryDto,
-} from "@bartech/api-client";
+} from "@indiebar/api-client";
 
 export function useInternalCatalogCategories(enabled: Ref<boolean>) {
   const apiFetch = useApiFetch();

@@ -1,6 +1,6 @@
 # Файловое хранилище backend
 
-Пакет `@bartech/backend-files` предоставляет backend-модулям интерфейс `FileStorage` и адаптер
+Пакет `@indiebar/backend-files` предоставляет backend-модулям интерфейс `FileStorage` и адаптер
 закрытого S3-совместимого хранилища. Локально используется SeaweedFS в Docker Compose, а в production — Yandex Object Storage;
 адаптер загружает и удаляет объекты и выдаёт подписанную ссылку скачивания с именем вложения.
 

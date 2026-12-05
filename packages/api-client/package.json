@@ -1,5 +1,5 @@
 {
-  "name": "@bartech/api-client",
+  "name": "@indiebar/api-client",
   "private": true,
   "type": "module",
   "exports": {

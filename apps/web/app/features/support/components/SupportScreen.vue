@@ -382,7 +382,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from "vue";
-import type { SupportControllerCreateBody, SupportRequestResponseDto } from "@bartech/api-client";
+import type { SupportControllerCreateBody, SupportRequestResponseDto } from "@indiebar/api-client";
 import type { DataTablePassThroughMethodOptions } from "primevue/datatable";
 import type { Workspace } from "~/types/user-workspaces";
 import { compactMessagePt } from "~/utils/primevue-message";

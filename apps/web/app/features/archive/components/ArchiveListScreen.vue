@@ -131,7 +131,7 @@
 <script setup lang="ts">
 import { computed, watch } from "vue";
 import type { DataTableRowClickEvent } from "primevue/datatable";
-import type { ProductsControllerListArchiveType } from "@bartech/api-client";
+import type { ProductsControllerListArchiveType } from "@indiebar/api-client";
 import type { LocationQueryRaw } from "vue-router";
 import WorkspaceShell from "~/features/workspace/components/WorkspaceShell.vue";
 import { useVenueWorkspace } from "~/features/workspace/composables/useVenueWorkspace";

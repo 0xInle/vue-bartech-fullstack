@@ -1,5 +1,5 @@
 import type { CurrentUser, Workspace } from "~/types/user-workspaces";
-import { organizationsControllerCreate } from "@bartech/api-client";
+import { organizationsControllerCreate } from "@indiebar/api-client";
 import { requestApi } from "~/utils/api-response";
 
 type InitialRole = "CHEF_BARTENDER" | "BAR_MANAGER" | "SENIOR_BARTENDER" | "BARTENDER";

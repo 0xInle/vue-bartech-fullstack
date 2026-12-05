@@ -1,6 +1,6 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { IngredientMatchingService } from "@bartech/backend-products";
+import { IngredientMatchingService } from "@indiebar/backend-products";
 import { Job, Queue, Worker } from "bullmq";
 import { Redis } from "ioredis";
 

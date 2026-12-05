@@ -21,7 +21,7 @@
 </template>
 
 <script setup lang="ts">
-import type { VenueChecklistDto } from "@bartech/api-client";
+import type { VenueChecklistDto } from "@indiebar/api-client";
 
 defineProps<{ visible: boolean; checklist: VenueChecklistDto | null }>();
 const emit = defineEmits<{ "update:visible": [visible: boolean] }>();

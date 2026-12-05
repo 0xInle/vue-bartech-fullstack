@@ -7,7 +7,7 @@ import { finished } from "node:stream/promises";
 import PDFDocument from "pdfkit";
 import { ZipArchive } from "archiver";
 import { Injectable } from "@nestjs/common";
-import { ProductExportReadService, type ProductExportSnapshot } from "@bartech/backend-products";
+import { ProductExportReadService, type ProductExportSnapshot } from "@indiebar/backend-products";
 import type { ExportKind, ExportParameters } from "./export.dto.js";
 
 export type RenderedExport = {

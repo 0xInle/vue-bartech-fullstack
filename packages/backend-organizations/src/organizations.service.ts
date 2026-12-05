@@ -6,7 +6,7 @@ import {
   InternalServerErrorException,
 } from "@nestjs/common";
 import { randomUUID } from "node:crypto";
-import { DATABASE_CLIENT, Prisma, PrismaClient } from "@bartech/database";
+import { DATABASE_CLIENT, Prisma, PrismaClient } from "@indiebar/database";
 import {
   DELEGATABLE_PERMISSION_CODES,
   VENUE_PERMISSION_CODES,

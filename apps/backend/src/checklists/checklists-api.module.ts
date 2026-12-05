@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
-import { IdentityModule } from "@bartech/backend-identity";
-import { OrganizationsModule } from "@bartech/backend-organizations";
-import { ChecklistsModule } from "@bartech/backend-checklists";
+import { IdentityModule } from "@indiebar/backend-identity";
+import { OrganizationsModule } from "@indiebar/backend-organizations";
+import { ChecklistsModule } from "@indiebar/backend-checklists";
 import { ChecklistsController } from "./checklists.controller.js";
 
 @Module({

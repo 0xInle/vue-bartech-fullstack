@@ -1,6 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { DATABASE_CLIENT, PrismaClient } from "@bartech/database";
-import { OrganizationInvitationsService } from "@bartech/backend-organizations";
+import { DATABASE_CLIENT, PrismaClient } from "@indiebar/database";
+import { OrganizationInvitationsService } from "@indiebar/backend-organizations";
 
 @Injectable()
 export class ExpiredDataCleanupService {

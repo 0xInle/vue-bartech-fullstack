@@ -1,6 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { randomUUID } from "node:crypto";
-import { DATABASE_CLIENT, Prisma, type PrismaClient } from "@bartech/database";
+import { DATABASE_CLIENT, Prisma, type PrismaClient } from "@indiebar/database";
 import type { GlobalIngredientInput } from "./catalog-review.dto.js";
 
 type Database = PrismaClient | Prisma.TransactionClient;

@@ -1,5 +1,5 @@
 {
-  "name": "bartech",
+  "name": "indiebar",
   "private": true,
   "packageManager": "pnpm@11.19.0",
   "engines": {
@@ -7,23 +7,23 @@
     "pnpm": "11.19.0"
   },
   "scripts": {
-    "dev": "pnpm --filter @bartech/backend... build && node scripts/dev.mjs",
-    "dev:web": "pnpm --filter @bartech/web dev",
-    "dev:worker": "pnpm --filter @bartech/backend^... build && pnpm --filter @bartech/backend dev:worker",
+    "dev": "pnpm --filter @indiebar/backend... build && node scripts/dev.mjs",
+    "dev:web": "pnpm --filter @indiebar/web dev",
+    "dev:worker": "pnpm --filter @indiebar/backend^... build && pnpm --filter @indiebar/backend dev:worker",
     "lint": "eslint . --max-warnings 0",
-    "typecheck": "pnpm --filter @bartech/backend^... build && pnpm --recursive --workspace-concurrency=1 --if-present typecheck",
+    "typecheck": "pnpm --filter @indiebar/backend^... build && pnpm --recursive --workspace-concurrency=1 --if-present typecheck",
     "format": "prettier --write \"apps/**/*.{ts,tsx,vue,json,md,yaml,yml}\" \"packages/**/*.{ts,tsx,vue,json,md,yaml,yml}\" \"infrastructure/**/*.{json,md,yaml,yml}\"",
-    "build": "pnpm --recursive --if-present build && pnpm --filter @bartech/backend build:worker",
-    "prisma:validate": "pnpm --filter @bartech/database prisma:validate",
-    "prisma:generate": "pnpm --filter @bartech/database prisma:generate",
-    "catalog:seed": "pnpm --filter @bartech/database seed:global-ingredients",
-    "catalog:backfill-ids": "pnpm --filter @bartech/database backfill:global-ingredient-ids",
-    "api:generate": "pnpm --filter @bartech/backend^... build && pnpm --filter @bartech/backend openapi:export && pnpm --filter @bartech/api-client generate",
+    "build": "pnpm --recursive --if-present build && pnpm --filter @indiebar/backend build:worker",
+    "prisma:validate": "pnpm --filter @indiebar/database prisma:validate",
+    "prisma:generate": "pnpm --filter @indiebar/database prisma:generate",
+    "catalog:seed": "pnpm --filter @indiebar/database seed:global-ingredients",
+    "catalog:backfill-ids": "pnpm --filter @indiebar/database backfill:global-ingredient-ids",
+    "api:generate": "pnpm --filter @indiebar/backend^... build && pnpm --filter @indiebar/backend openapi:export && pnpm --filter @indiebar/api-client generate",
     "api:check": "pnpm api:generate && git diff --exit-code -- packages/api-client/openapi.json packages/api-client/src/generated",
     "infra:up": "docker compose --env-file .env.local -f infrastructure/compose.yaml up -d postgres redis mailpit clamav object-storage object-storage-init",
     "infra:down": "docker compose --env-file .env.local -f infrastructure/compose.yaml down",
     "verify": "pnpm lint && pnpm typecheck && pnpm prisma:validate && pnpm api:check && pnpm build",
-    "postinstall": "pnpm --filter @bartech/database prisma:generate"
+    "postinstall": "pnpm --filter @indiebar/database prisma:generate"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

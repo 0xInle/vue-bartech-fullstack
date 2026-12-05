@@ -23,8 +23,8 @@ import {
   InternalSessionGuard,
   SessionGuard,
   type AuthenticatedUser,
-} from "@bartech/backend-identity";
-import { SupportAccessService } from "@bartech/backend-support";
+} from "@indiebar/backend-identity";
+import { SupportAccessService } from "@indiebar/backend-support";
 import type { Request } from "express";
 
 type InternalRequest = Request & {

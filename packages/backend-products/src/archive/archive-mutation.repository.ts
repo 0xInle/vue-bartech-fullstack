@@ -1,5 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { DATABASE_CLIENT, type Prisma, type PrismaClient } from "@bartech/database";
+import { DATABASE_CLIENT, type Prisma, type PrismaClient } from "@indiebar/database";
 import type { CreateProductContext } from "../product.dto.js";
 import { normalizeProductName } from "../product-rules.js";
 import { normalizeSearchText } from "../search/product-search-rules.js";

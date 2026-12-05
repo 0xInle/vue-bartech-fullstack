@@ -173,13 +173,13 @@ import {
   productsControllerListCocktails,
   productsControllerListGarnishes,
   productsControllerListPreparations,
-} from "@bartech/api-client";
+} from "@indiebar/api-client";
 import type {
   ArchiveListItemDto,
   CocktailListItemResponseDto,
   GarnishListItemResponseDto,
   PreparationListItemResponseDto,
-} from "@bartech/api-client";
+} from "@indiebar/api-client";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
 import { useProductExports } from "../composables/useProductExports";
 import { requestApi } from "~/utils/api-response";

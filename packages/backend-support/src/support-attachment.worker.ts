@@ -25,12 +25,12 @@ export class SupportAttachmentWorker implements OnModuleInit, OnModuleDestroy {
     this.connection = new Redis(config.getOrThrow<string>("REDIS_URL"), {
       maxRetriesPerRequest: null,
     });
-    this.queue = new Queue("bartech-support-attachments", { connection: this.connection });
+    this.queue = new Queue("indiebar-support-attachments", { connection: this.connection });
   }
 
   onModuleInit() {
     this.worker = new Worker<SupportAttachmentJob>(
-      "bartech-support-attachments",
+      "indiebar-support-attachments",
       (job: Job<SupportAttachmentJob>) => this.processor.process(job.data.attachmentId),
       { connection: this.connection, concurrency: 2, autorun: true },
     );

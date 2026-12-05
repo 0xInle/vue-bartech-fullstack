@@ -349,11 +349,11 @@ import type {
   CostCalculatorRecipeResponseDto,
   CostCalculatorIngredientInputDto,
   CostCalculatorQuickGarnishDto,
-} from "@bartech/api-client";
+} from "@indiebar/api-client";
 import {
   productsControllerCalculateCost,
   productsControllerGetCostCalculatorRecipe,
-} from "@bartech/api-client";
+} from "@indiebar/api-client";
 import Menu from "primevue/menu";
 import type { Workspace } from "~/types/user-workspaces";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";

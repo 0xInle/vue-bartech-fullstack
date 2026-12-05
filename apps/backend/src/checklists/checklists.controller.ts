@@ -18,9 +18,9 @@ import {
   ApiParam,
   ApiTags,
 } from "@nestjs/swagger";
-import { CurrentUser, SessionGuard, type AuthenticatedUser } from "@bartech/backend-identity";
-import { OrganizationsService, type WorkspaceSummary } from "@bartech/backend-organizations";
-import { ChecklistsService } from "@bartech/backend-checklists";
+import { CurrentUser, SessionGuard, type AuthenticatedUser } from "@indiebar/backend-identity";
+import { OrganizationsService, type WorkspaceSummary } from "@indiebar/backend-organizations";
+import { ChecklistsService } from "@indiebar/backend-checklists";
 import { SaveVenueChecklistDto, VenueChecklistDto } from "./checklists.dto.js";
 
 @ApiTags("checklists")

@@ -43,8 +43,8 @@ import {
   organizationsControllerCreateClosureExport,
   organizationsControllerGetClosureOperation,
   organizationsControllerGetClosureOperationDownload,
-} from "@bartech/api-client";
-import type { ClosureOperationResponseDto, ProductExportResponseDto } from "@bartech/api-client";
+} from "@indiebar/api-client";
+import type { ClosureOperationResponseDto, ProductExportResponseDto } from "@indiebar/api-client";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
 import { compactMessagePt } from "~/utils/primevue-message";
 import { requestApi } from "~/utils/api-response";

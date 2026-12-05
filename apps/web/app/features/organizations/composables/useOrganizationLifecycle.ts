@@ -10,8 +10,8 @@ import {
   organizationsControllerLeaveAndCloseVenue,
   organizationsControllerPrepareCompanyClosure,
   organizationsControllerPrepareVenueClosure,
-} from "@bartech/api-client";
-import type { CompanyClosureResponseDto } from "@bartech/api-client";
+} from "@indiebar/api-client";
+import type { CompanyClosureResponseDto } from "@indiebar/api-client";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
 import { requestApi } from "~/utils/api-response";
 

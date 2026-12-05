@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
-import { OrganizationsModule } from "@bartech/backend-organizations";
-import { SupportAccessModule } from "@bartech/backend-support";
+import { OrganizationsModule } from "@indiebar/backend-organizations";
+import { SupportAccessModule } from "@indiebar/backend-support";
 import { ProductContextAccess } from "./product-context-access.js";
 
 @Module({

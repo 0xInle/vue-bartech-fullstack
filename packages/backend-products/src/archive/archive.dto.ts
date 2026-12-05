@@ -1,4 +1,4 @@
-import type { ProductStatus, ProductType } from "@bartech/database";
+import type { ProductStatus, ProductType } from "@indiebar/database";
 
 export type ArchiveProductSummary = { id: string; type: ProductType; name: string };
 export type ArchiveLink = {

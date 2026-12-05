@@ -4,7 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
-import { Prisma } from "@bartech/database";
+import { Prisma } from "@indiebar/database";
 import { ProductContextAccess } from "../product-context-access.js";
 import type { CreateProductContext, PreparationInput } from "../product.dto.js";
 import {

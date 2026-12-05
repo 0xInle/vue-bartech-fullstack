@@ -9,7 +9,7 @@ import { ConfigService } from "@nestjs/config";
 import type { Request } from "express";
 import { InternalAuthService } from "./internal-auth.service.js";
 
-export const INTERNAL_SESSION_COOKIE = "bartech_internal_session";
+export const INTERNAL_SESSION_COOKIE = "indiebar_internal_session";
 
 type InternalRequest = Request & {
   internalIdentity?: Awaited<ReturnType<InternalAuthService["currentSession"]>>;

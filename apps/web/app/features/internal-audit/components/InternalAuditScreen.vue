@@ -62,7 +62,7 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
-import type { InternalAuditEventDto } from "@bartech/api-client";
+import type { InternalAuditEventDto } from "@indiebar/api-client";
 import { useInternalAuth } from "~/features/internal-auth/composables/useInternalAuth";
 import { useInternalAudit } from "../composables/useInternalAudit";
 

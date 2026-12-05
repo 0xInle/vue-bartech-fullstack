@@ -1,5 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { DATABASE_CLIENT, Prisma, PrismaClient } from "@bartech/database";
+import { DATABASE_CLIENT, Prisma, PrismaClient } from "@indiebar/database";
 
 type ChecklistRecord = Prisma.VenueChecklistGetPayload<Prisma.VenueChecklistDefaultArgs>;
 type ChecklistContent = { title: string; steps: string[] };

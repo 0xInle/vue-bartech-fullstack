@@ -6,9 +6,9 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
-import { DATABASE_CLIENT, type Prisma, type PrismaClient } from "@bartech/database";
-import { OrganizationsService } from "@bartech/backend-organizations";
-import { FILE_STORAGE, type FileStorage } from "@bartech/backend-files";
+import { DATABASE_CLIENT, type Prisma, type PrismaClient } from "@indiebar/database";
+import { OrganizationsService } from "@indiebar/backend-organizations";
+import { FILE_STORAGE, type FileStorage } from "@indiebar/backend-files";
 import {
   CreateInternalSupportMessageDto,
   CreateSupportMessageDto,

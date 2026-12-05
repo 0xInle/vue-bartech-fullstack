@@ -21,12 +21,12 @@ export class ProductAnalyticsWorker implements OnModuleInit, OnModuleDestroy {
     this.connection = new Redis(config.getOrThrow<string>("REDIS_URL"), {
       maxRetriesPerRequest: null,
     });
-    this.queue = new Queue("bartech-product-analytics", { connection: this.connection });
+    this.queue = new Queue("indiebar-product-analytics", { connection: this.connection });
   }
 
   async onModuleInit() {
     this.worker = new Worker(
-      "bartech-product-analytics",
+      "indiebar-product-analytics",
       async (job: Job<ProductAnalyticsJob | AnalyticsMaintenanceJob>) => {
         if ("kind" in job.data && job.data.kind === "delete-expired") {
           await this.analytics.deleteExpired();

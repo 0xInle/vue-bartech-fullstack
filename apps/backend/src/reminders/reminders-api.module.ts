@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
-import { IdentityModule } from "@bartech/backend-identity";
-import { OrganizationsModule } from "@bartech/backend-organizations";
-import { RemindersModule } from "@bartech/backend-reminders";
+import { IdentityModule } from "@indiebar/backend-identity";
+import { OrganizationsModule } from "@indiebar/backend-organizations";
+import { RemindersModule } from "@indiebar/backend-reminders";
 import { RemindersController } from "./reminders.controller.js";
 
 @Module({

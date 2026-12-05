@@ -13,6 +13,6 @@ export default defineConfig({
   datasource: {
     url:
       process.env.DATABASE_URL ??
-      "postgresql://bartech:bartech_local@localhost:5432/indiebar?schema=public",
+      "postgresql://indiebar:indiebar_local@localhost:5432/indiebar?schema=public",
   },
 });

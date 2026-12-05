@@ -9,7 +9,7 @@ import { redactInvitationTokenFromPath } from "./http/redact-invitation-token.js
 import { DatabaseModule } from "./database/database.module.js";
 import { HealthModule } from "./health/health.module.js";
 import { MetaModule } from "./meta/meta.module.js";
-import { IdentityModule, OutboxModule } from "@bartech/backend-identity";
+import { IdentityModule, OutboxModule } from "@indiebar/backend-identity";
 import { OrganizationsApiModule } from "./organizations/organizations-api.module.js";
 import { ProductsApiModule } from "./products/products-api.module.js";
 import { AuditApiModule } from "./audit/audit-api.module.js";

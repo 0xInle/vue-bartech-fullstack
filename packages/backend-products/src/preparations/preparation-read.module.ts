@@ -1,5 +1,5 @@
 import { Module } from "@nestjs/common";
-import { OrganizationsModule } from "@bartech/backend-organizations";
+import { OrganizationsModule } from "@indiebar/backend-organizations";
 import { ProductContextAccessModule } from "../product-context-access.module.js";
 import { ProductSearchModule } from "../search/product-search.module.js";
 import { PreparationReadRepository } from "./preparation-read.repository.js";

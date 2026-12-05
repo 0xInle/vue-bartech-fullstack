@@ -51,7 +51,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import type { AuditControllerListParams } from "@bartech/api-client";
+import type { AuditControllerListParams } from "@indiebar/api-client";
 import { useAuditHistory } from "~/features/history/composables/useAuditHistory";
 import { compactMessagePt } from "~/utils/primevue-message";
 

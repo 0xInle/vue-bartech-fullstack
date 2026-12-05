@@ -1,6 +1,6 @@
 # Пакет базы данных
 
-Пакет `@bartech/database` хранит Prisma-схему и миграции IndieBar, сгенерированный клиент и
+Пакет `@indiebar/database` хранит Prisma-схему и миграции IndieBar, сгенерированный клиент и
 контролируемые сценарии начального наполнения системных данных. Бизнес-правила остаются в
 предметных backend-пакетах; frontend не обращается к Prisma.
 
@@ -103,8 +103,8 @@ seed не владеет, пропускаются. Локальные карт�
 Схема разделена по предметным файлам в `prisma/`. Изменения схемы сопровождаются версионируемой
 миграцией в той же задаче: изменение схемы без миграции не считается завершённым. После создания
 миграции проверь схему командой `pnpm prisma:validate`, сгенерируй клиент через `pnpm prisma:generate`,
-примени миграции к локальной базе командой `pnpm --filter @bartech/database exec prisma migrate deploy --config prisma7.config.ts`
-и проверь результат командой `pnpm --filter @bartech/database exec prisma migrate status --config prisma7.config.ts`.
+примени миграции к локальной базе командой `pnpm --filter @indiebar/database exec prisma migrate deploy --config prisma7.config.ts`
+и проверь результат командой `pnpm --filter @indiebar/database exec prisma migrate status --config prisma7.config.ts`.
 Перед передачей задачи локальная база должна сообщать `Database schema is up to date!`. Если миграция
 не применяется или требует неожиданного сброса/изменения данных, остановись и разберись с причиной;
 не обходи ошибку ручным изменением схемы. Production-миграции запускаются только отдельным
@@ -113,12 +113,12 @@ seed не владеет, пропускаются. Локальные карт�
 Перед запуском приложения проверь, что локальные миграции применены. Команда `pnpm dev` сама не
 применяет миграции.
 
-Команда `pnpm --filter @bartech/database internal-user -- create <email> [permissions]` создаёт
+Команда `pnpm --filter @indiebar/database internal-user -- create <email> [permissions]` создаёт
 внутренний аккаунт `PENDING_ENROLLMENT`, пишет событие аудита и выводит одноразовый setup-token.
-`pnpm --filter @bartech/database internal-user -- reset <email>` отзывает сессии, очищает MFA,
+`pnpm --filter @indiebar/database internal-user -- reset <email>` отзывает сессии, очищает MFA,
 фиксирует операторский сброс и выдаёт новый токен. Доступные разрешения перечислены в
 `DATA_MODEL.md`; токен передаётся сотруднику вне приложения.
 Сброс отклоняется для отключённого (`DISABLED`) аккаунта и не включает его.
 Для разрешённого MFA-сброса счётчик ошибок TOTP и отметка отключённого фактора очищаются.
-Команда `pnpm --filter @bartech/database internal-user -- disable <email>` отключает аккаунт,
+Команда `pnpm --filter @indiebar/database internal-user -- disable <email>` отключает аккаунт,
 отзывает сессии и challenge и записывает событие аудита.

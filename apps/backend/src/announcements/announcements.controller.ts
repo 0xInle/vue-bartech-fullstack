@@ -18,9 +18,9 @@ import {
   ApiParam,
   ApiTags,
 } from "@nestjs/swagger";
-import { CurrentUser, SessionGuard, type AuthenticatedUser } from "@bartech/backend-identity";
-import { OrganizationsService, type WorkspaceSummary } from "@bartech/backend-organizations";
-import { AnnouncementsService } from "@bartech/backend-announcements";
+import { CurrentUser, SessionGuard, type AuthenticatedUser } from "@indiebar/backend-identity";
+import { OrganizationsService, type WorkspaceSummary } from "@indiebar/backend-organizations";
+import { AnnouncementsService } from "@indiebar/backend-announcements";
 import { SaveVenueAnnouncementDto, VenueAnnouncementDto } from "./announcements.dto.js";
 
 @ApiTags("announcements")

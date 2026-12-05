@@ -4,8 +4,8 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
-import type { Prisma } from "@bartech/database";
-import { Prisma as PrismaNamespace } from "@bartech/database";
+import type { Prisma } from "@indiebar/database";
+import { Prisma as PrismaNamespace } from "@indiebar/database";
 import type { GlobalIngredientInput } from "./catalog-review.dto.js";
 import {
   CatalogReviewRepository,

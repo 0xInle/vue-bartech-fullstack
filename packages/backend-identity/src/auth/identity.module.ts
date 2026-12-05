@@ -1,5 +1,5 @@
 import { Module } from "@nestjs/common";
-import { OrganizationsModule } from "@bartech/backend-organizations";
+import { OrganizationsModule } from "@indiebar/backend-organizations";
 import { IdentityController } from "./identity.controller.js";
 import { AuthenticationService } from "./authentication.service.js";
 import { RegistrationService } from "./registration.service.js";

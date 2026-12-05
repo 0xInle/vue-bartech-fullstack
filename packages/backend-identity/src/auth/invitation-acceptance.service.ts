@@ -7,13 +7,13 @@ import {
   Injectable,
   UnauthorizedException,
 } from "@nestjs/common";
-import { DATABASE_CLIENT, Prisma, PrismaClient } from "@bartech/database";
+import { DATABASE_CLIENT, Prisma, PrismaClient } from "@indiebar/database";
 import argon2 from "argon2";
 import {
   normalizeName,
   OrganizationInvitationsService,
   type NewVenueInviteRole,
-} from "@bartech/backend-organizations";
+} from "@indiebar/backend-organizations";
 import { sessionTokenHash, type AuthenticatedUser } from "./session.guard.js";
 import { EmailOutboxService } from "../outbox/email-outbox.service.js";
 import { IdentityChallengeService } from "./identity-challenge.service.js";

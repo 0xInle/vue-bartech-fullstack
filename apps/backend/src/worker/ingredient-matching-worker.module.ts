@@ -1,5 +1,5 @@
 import { Module } from "@nestjs/common";
-import { IngredientMatchingModule } from "@bartech/backend-products";
+import { IngredientMatchingModule } from "@indiebar/backend-products";
 import { IngredientMatchingProcessor } from "./ingredient-matching.processor.js";
 
 @Module({

@@ -8,7 +8,7 @@ import {
   productsControllerGetReferences,
   productsControllerListPreparations,
   productsControllerUpdatePreparation,
-} from "@bartech/api-client";
+} from "@indiebar/api-client";
 import type {
   ProductsControllerCreateIngredientMutationBody as CreateLocalIngredientDto,
   ProductsControllerCreatePreparationMutationBody as CreatePreparationDto,
@@ -20,7 +20,7 @@ import type {
   productsControllerListPreparationsResponse200,
   productsControllerUpdatePreparationResponse200,
   productsControllerUpdatePreparationResponse409,
-} from "@bartech/api-client";
+} from "@indiebar/api-client";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
 import { requestApi } from "~/utils/api-response";
 import { scopedProductApiFetch } from "~/features/products/composables/scopedProductApiFetch";

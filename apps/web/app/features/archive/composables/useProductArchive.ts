@@ -10,8 +10,8 @@ import {
   productsControllerListArchive,
   productsControllerListLocalIngredients,
   productsControllerRestoreProduct,
-} from "@bartech/api-client";
-import type { ProductAnalyticsEventDto } from "@bartech/api-client";
+} from "@indiebar/api-client";
+import type { ProductAnalyticsEventDto } from "@indiebar/api-client";
 import type {
   ProductsControllerListArchiveType,
   productsControllerGetArchiveCardResponse200,
@@ -25,7 +25,7 @@ import type {
   productsControllerPermanentDeleteProductResponse409,
   ProductsControllerPermanentDeleteProductMutationBody,
   ProductsControllerRestoreProductMutationBody,
-} from "@bartech/api-client";
+} from "@indiebar/api-client";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
 import { requestApi } from "~/utils/api-response";
 import { useProductAnalytics } from "~/features/analytics/composables/useProductAnalytics";

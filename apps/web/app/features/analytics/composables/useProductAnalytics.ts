@@ -1,5 +1,5 @@
-import { analyticsControllerCreate } from "@bartech/api-client";
-import type { ProductAnalyticsEventDto } from "@bartech/api-client";
+import { analyticsControllerCreate } from "@indiebar/api-client";
+import type { ProductAnalyticsEventDto } from "@indiebar/api-client";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
 import { analyticsDeviceType } from "../utils/device-type";
 

@@ -161,7 +161,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import type { SaveVenueAnnouncementDto, VenueAnnouncementDto } from "@bartech/api-client";
+import type { SaveVenueAnnouncementDto, VenueAnnouncementDto } from "@indiebar/api-client";
 import { useVenueAnnouncements } from "~/features/workspace/composables/useVenueAnnouncements";
 import { compactMessagePt } from "~/utils/primevue-message";
 import TeamAnnouncementDialog from "./TeamAnnouncementDialog.vue";

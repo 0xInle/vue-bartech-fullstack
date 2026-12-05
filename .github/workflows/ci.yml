@@ -11,7 +11,7 @@ jobs:
   static-checks:
     runs-on: ubuntu-latest
     env:
-      DATABASE_URL: postgresql://bartech:bartech_local@localhost:5432/bartech?schema=public
+      DATABASE_URL: postgresql://indiebar:indiebar_local@localhost:5432/indiebar?schema=public
       REDIS_URL: redis://localhost:6379
     steps:
       - uses: actions/checkout@v7

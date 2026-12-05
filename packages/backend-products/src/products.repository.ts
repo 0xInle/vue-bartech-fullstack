@@ -5,7 +5,7 @@ import {
   type PrismaClient,
   type QuantityKind,
   type ReferenceValueType,
-} from "@bartech/database";
+} from "@indiebar/database";
 
 type ProductDatabase = PrismaClient | Prisma.TransactionClient;
 

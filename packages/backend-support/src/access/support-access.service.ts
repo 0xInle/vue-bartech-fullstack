@@ -7,8 +7,8 @@ import {
   NotFoundException,
   UnauthorizedException,
 } from "@nestjs/common";
-import { DATABASE_CLIENT, type Prisma, type PrismaClient } from "@bartech/database";
-import { INTERNAL_SESSION_ABSOLUTE_MS, INTERNAL_SESSION_IDLE_MS } from "@bartech/backend-identity";
+import { DATABASE_CLIENT, type Prisma, type PrismaClient } from "@indiebar/database";
+import { INTERNAL_SESSION_ABSOLUTE_MS, INTERNAL_SESSION_IDLE_MS } from "@indiebar/backend-identity";
 
 const GRANT_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
 

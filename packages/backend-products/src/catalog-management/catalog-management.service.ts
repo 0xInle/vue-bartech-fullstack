@@ -4,7 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
-import { Prisma as PrismaNamespace, type Prisma, type PrismaClient } from "@bartech/database";
+import { Prisma as PrismaNamespace, type Prisma, type PrismaClient } from "@indiebar/database";
 import {
   catalogIdentityKey,
   normalize,

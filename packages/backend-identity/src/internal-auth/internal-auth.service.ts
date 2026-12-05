@@ -14,7 +14,7 @@ import {
   UnauthorizedException,
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { DATABASE_CLIENT, REDIS_CLIENT, Prisma, PrismaClient } from "@bartech/database";
+import { DATABASE_CLIENT, REDIS_CLIENT, Prisma, PrismaClient } from "@indiebar/database";
 import argon2 from "argon2";
 import type { Redis } from "ioredis";
 import QRCode from "qrcode";
@@ -157,7 +157,7 @@ export class InternalAuthService {
   }
 
   async limitSource(ip: string, action: string): Promise<void> {
-    const key = `bartech:internal-auth:${action}:${hash(ip)}`;
+    const key = `indiebar:internal-auth:${action}:${hash(ip)}`;
     const count = (await this.redis.eval(
       "local n=redis.call('INCR',KEYS[1]); if n==1 then redis.call('EXPIRE',KEYS[1],ARGV[1]) end; return n",
       1,
@@ -296,7 +296,7 @@ export class InternalAuthService {
         },
       });
     });
-    await this.redis.del(`bartech:internal-auth:account-failures:${hash(user.emailNormalized)}`);
+    await this.redis.del(`indiebar:internal-auth:account-failures:${hash(user.emailNormalized)}`);
     return { recoveryCodes: codes };
   }
 
@@ -363,7 +363,7 @@ export class InternalAuthService {
       if (replayDetected) return this.rejectTotpAttempt(challenge.id, user.id);
       throw error;
     }
-    await this.redis.del(`bartech:internal-auth:account-failures:${hash(user.emailNormalized)}`);
+    await this.redis.del(`indiebar:internal-auth:account-failures:${hash(user.emailNormalized)}`);
     return { token: rawToken, expiresAt };
   }
 
@@ -533,7 +533,7 @@ export class InternalAuthService {
         },
       });
     });
-    await this.redis.del(`bartech:internal-auth:account-failures:${hash(user.emailNormalized)}`);
+    await this.redis.del(`indiebar:internal-auth:account-failures:${hash(user.emailNormalized)}`);
     return { recoveryCodes };
   }
 
@@ -835,7 +835,7 @@ export class InternalAuthService {
   }
 
   private async recordFailure(emailNormalized: string): Promise<void> {
-    const key = `bartech:internal-auth:account-failures:${hash(emailNormalized)}`;
+    const key = `indiebar:internal-auth:account-failures:${hash(emailNormalized)}`;
     await this.redis.eval(
       "local n=redis.call('INCR',KEYS[1]); if n==1 then redis.call('EXPIRE',KEYS[1],3600) end; return n",
       1,
@@ -845,7 +845,7 @@ export class InternalAuthService {
 
   private async waitForAccountThrottle(emailNormalized: string): Promise<void> {
     const failures = await this.redis.get(
-      `bartech:internal-auth:account-failures:${hash(emailNormalized)}`,
+      `indiebar:internal-auth:account-failures:${hash(emailNormalized)}`,
     );
     const delay = Math.min(Number(failures ?? 0) * 200, 2_000);
     if (delay > 0) await new Promise((resolve) => setTimeout(resolve, delay));

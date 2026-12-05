@@ -25,7 +25,7 @@ VeeValidate, Zod, TanStack Query, pnpm.
 
 - Документация и пользовательские тексты — на русском языке.
 - Не менять generated API-клиент вручную; обновлять его только штатной
-  `pnpm api:generate` и использовать публичные aliases из `@bartech/api-client`.
+  `pnpm api:generate` и использовать публичные aliases из `@indiebar/api-client`.
 - Backend повторно проверяет право `manage_products` и область компании,
   заведения, гарнира и компонентов; скрытая кнопка не заменяет серверную проверку.
 - Использовать текущий сценарий создания гарнира для валидации допустимых
@@ -232,10 +232,10 @@ Body соответствует полям создания гарнира пл�
 
 - `pnpm api:generate` — успешно; в том числе сборка backend-зависимостей, OpenAPI export и
   генерация Orval-клиента.
-- `pnpm --filter @bartech/backend-products lint` — успешно.
-- `pnpm --filter @bartech/backend lint` — успешно.
-- `pnpm --filter @bartech/web lint` — успешно.
-- `pnpm --filter @bartech/backend build` и `pnpm --filter @bartech/web build` — успешно.
+- `pnpm --filter @indiebar/backend-products lint` — успешно.
+- `pnpm --filter @indiebar/backend lint` — успешно.
+- `pnpm --filter @indiebar/web lint` — успешно.
+- `pnpm --filter @indiebar/backend build` и `pnpm --filter @indiebar/web build` — успешно.
 - `git diff --check` — успешно.
 - Независимый read-only ревьюер проверил изоляцию, прямые зависимости активных коктейлей,
   транзакцию и подтверждение, API/Problem Details и клиентский сценарий; подтверждённых

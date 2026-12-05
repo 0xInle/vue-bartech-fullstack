@@ -10,7 +10,7 @@ import {
   PermissionCode as DatabasePermissionCode,
   Prisma,
   PrismaClient,
-} from "@bartech/database";
+} from "@indiebar/database";
 import {
   BAR_MANAGER_PERMISSIONS,
   DELEGATABLE_PERMISSION_CODES,

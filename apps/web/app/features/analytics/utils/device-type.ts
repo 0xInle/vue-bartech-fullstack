@@ -1,4 +1,4 @@
-import type { ProductAnalyticsEventDto } from "@bartech/api-client";
+import type { ProductAnalyticsEventDto } from "@indiebar/api-client";
 
 export function analyticsDeviceType(): ProductAnalyticsEventDto["deviceType"] {
   const userAgent = navigator.userAgent;

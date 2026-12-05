@@ -10,14 +10,14 @@ import {
   internalCatalogControllerMerge,
   internalCatalogControllerPreviewMerge,
   internalCatalogControllerUpdateManaged,
-} from "@bartech/api-client";
+} from "@indiebar/api-client";
 import type {
   CatalogMergePreviewDto,
   ConfirmCatalogMergeDto,
   CreateGlobalAliasDto,
   InternalCatalogControllerListManagedParams,
   UpdateGlobalIngredientDto,
-} from "@bartech/api-client";
+} from "@indiebar/api-client";
 
 const PAGE_SIZE = 20;
 

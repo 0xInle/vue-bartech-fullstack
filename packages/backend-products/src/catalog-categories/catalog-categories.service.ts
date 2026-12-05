@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
 import { randomUUID } from "node:crypto";
-import { Prisma } from "@bartech/database";
+import { Prisma } from "@indiebar/database";
 import { CatalogCategoriesRepository } from "./catalog-categories.repository.js";
 
 export type IngredientCategoryInput = {

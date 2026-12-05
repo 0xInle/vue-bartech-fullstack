@@ -1,6 +1,6 @@
 import { ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
-import { OrganizationsService } from "@bartech/backend-organizations";
-import type { ProductType } from "@bartech/database";
+import { OrganizationsService } from "@indiebar/backend-organizations";
+import type { ProductType } from "@indiebar/database";
 import type { CreateProductContext } from "../product.dto.js";
 import { ArchiveReadRepository } from "./archive-read.repository.js";
 

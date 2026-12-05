@@ -2,7 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { config as loadEnv } from "dotenv";
-import { Prisma, PrismaClient } from "@bartech/database";
+import { Prisma, PrismaClient } from "@indiebar/database";
 import { PrismaPg } from "@prisma/adapter-pg";
 
 loadEnv({ path: resolve(fileURLToPath(new URL("../../../.env.local", import.meta.url))) });

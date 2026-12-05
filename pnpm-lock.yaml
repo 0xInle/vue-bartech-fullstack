@@ -46,43 +46,43 @@ importers:
 
   apps/backend:
     dependencies:
-      '@bartech/backend-analytics':
+      '@indiebar/backend-analytics':
         specifier: workspace:*
         version: link:../../packages/backend-analytics
-      '@bartech/backend-announcements':
+      '@indiebar/backend-announcements':
         specifier: workspace:*
         version: link:../../packages/backend-announcements
-      '@bartech/backend-audit':
+      '@indiebar/backend-audit':
         specifier: workspace:*
         version: link:../../packages/backend-audit
-      '@bartech/backend-checklists':
+      '@indiebar/backend-checklists':
         specifier: workspace:*
         version: link:../../packages/backend-checklists
-      '@bartech/backend-exports':
+      '@indiebar/backend-exports':
         specifier: workspace:*
         version: link:../../packages/backend-exports
-      '@bartech/backend-files':
+      '@indiebar/backend-files':
         specifier: workspace:*
         version: link:../../packages/backend-files
-      '@bartech/backend-identity':
+      '@indiebar/backend-identity':
         specifier: workspace:*
         version: link:../../packages/backend-identity
-      '@bartech/backend-organizations':
+      '@indiebar/backend-organizations':
         specifier: workspace:*
         version: link:../../packages/backend-organizations
-      '@bartech/backend-products':
+      '@indiebar/backend-products':
         specifier: workspace:*
         version: link:../../packages/backend-products
-      '@bartech/backend-reminders':
+      '@indiebar/backend-reminders':
         specifier: workspace:*
         version: link:../../packages/backend-reminders
-      '@bartech/backend-schedules':
+      '@indiebar/backend-schedules':
         specifier: workspace:*
         version: link:../../packages/backend-schedules
-      '@bartech/backend-support':
+      '@indiebar/backend-support':
         specifier: workspace:*
         version: link:../../packages/backend-support
-      '@bartech/database':
+      '@indiebar/database':
         specifier: workspace:*
         version: link:../../packages/database
       '@nestjs/common':
@@ -152,7 +152,7 @@ importers:
 
   apps/web:
     dependencies:
-      '@bartech/api-client':
+      '@indiebar/api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
       '@primeuix/themes':
@@ -217,7 +217,7 @@ importers:
 
   packages/backend-analytics:
     dependencies:
-      '@bartech/database':
+      '@indiebar/database':
         specifier: workspace:*
         version: link:../database
       '@nestjs/common':
@@ -245,7 +245,7 @@ importers:
 
   packages/backend-announcements:
     dependencies:
-      '@bartech/database':
+      '@indiebar/database':
         specifier: workspace:*
         version: link:../database
       '@nestjs/common':
@@ -258,10 +258,10 @@ importers:
 
   packages/backend-audit:
     dependencies:
-      '@bartech/backend-organizations':
+      '@indiebar/backend-organizations':
         specifier: workspace:*
         version: link:../backend-organizations
-      '@bartech/database':
+      '@indiebar/database':
         specifier: workspace:*
         version: link:../database
       '@nestjs/common':
@@ -283,7 +283,7 @@ importers:
 
   packages/backend-checklists:
     dependencies:
-      '@bartech/database':
+      '@indiebar/database':
         specifier: workspace:*
         version: link:../database
       '@nestjs/common':
@@ -296,16 +296,16 @@ importers:
 
   packages/backend-exports:
     dependencies:
-      '@bartech/backend-files':
+      '@indiebar/backend-files':
         specifier: workspace:*
         version: link:../backend-files
-      '@bartech/backend-organizations':
+      '@indiebar/backend-organizations':
         specifier: workspace:*
         version: link:../backend-organizations
-      '@bartech/backend-products':
+      '@indiebar/backend-products':
         specifier: workspace:*
         version: link:../backend-products
-      '@bartech/database':
+      '@indiebar/database':
         specifier: workspace:*
         version: link:../database
       '@fontsource/noto-sans':
@@ -373,10 +373,10 @@ importers:
 
   packages/backend-identity:
     dependencies:
-      '@bartech/backend-organizations':
+      '@indiebar/backend-organizations':
         specifier: workspace:*
         version: link:../backend-organizations
-      '@bartech/database':
+      '@indiebar/database':
         specifier: workspace:*
         version: link:../database
       '@nestjs/common':
@@ -425,7 +425,7 @@ importers:
 
   packages/backend-organizations:
     dependencies:
-      '@bartech/database':
+      '@indiebar/database':
         specifier: workspace:*
         version: link:../database
       '@nestjs/common':
@@ -450,13 +450,13 @@ importers:
 
   packages/backend-products:
     dependencies:
-      '@bartech/backend-organizations':
+      '@indiebar/backend-organizations':
         specifier: workspace:*
         version: link:../backend-organizations
-      '@bartech/backend-support':
+      '@indiebar/backend-support':
         specifier: workspace:*
         version: link:../backend-support
-      '@bartech/database':
+      '@indiebar/database':
         specifier: workspace:*
         version: link:../database
       '@nestjs/common':
@@ -472,7 +472,7 @@ importers:
 
   packages/backend-reminders:
     dependencies:
-      '@bartech/database':
+      '@indiebar/database':
         specifier: workspace:*
         version: link:../database
       '@nestjs/common':
@@ -485,7 +485,7 @@ importers:
 
   packages/backend-schedules:
     dependencies:
-      '@bartech/database':
+      '@indiebar/database':
         specifier: workspace:*
         version: link:../database
       '@fontsource/noto-sans':
@@ -522,16 +522,16 @@ importers:
 
   packages/backend-support:
     dependencies:
-      '@bartech/backend-files':
+      '@indiebar/backend-files':
         specifier: workspace:*
         version: link:../backend-files
-      '@bartech/backend-identity':
+      '@indiebar/backend-identity':
         specifier: workspace:*
         version: link:../backend-identity
-      '@bartech/backend-organizations':
+      '@indiebar/backend-organizations':
         specifier: workspace:*
         version: link:../backend-organizations
-      '@bartech/database':
+      '@indiebar/database':
         specifier: workspace:*
         version: link:../database
       '@nestjs/common':

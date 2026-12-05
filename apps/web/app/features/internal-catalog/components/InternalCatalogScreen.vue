@@ -299,7 +299,7 @@ import { computed, onMounted, reactive, ref } from "vue";
 import type {
   CatalogCandidateResponseDto,
   GlobalIngredientSearchItemDto,
-} from "@bartech/api-client";
+} from "@indiebar/api-client";
 import { useInternalAuth } from "~/features/internal-auth/composables/useInternalAuth";
 import { compareCategoryNames } from "~/utils/category-order";
 import { useInternalCatalog } from "../composables/useInternalCatalog";

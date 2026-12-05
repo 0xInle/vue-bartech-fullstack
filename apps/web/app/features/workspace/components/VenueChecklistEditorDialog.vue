@@ -146,7 +146,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from "vue";
 import { VueDraggable } from "vue-draggable-plus";
-import type { SaveVenueChecklistDto, VenueChecklistDto } from "@bartech/api-client";
+import type { SaveVenueChecklistDto, VenueChecklistDto } from "@indiebar/api-client";
 import { compactMessagePt } from "~/utils/primevue-message";
 
 type ChecklistStepDraft = { id: number; text: string };

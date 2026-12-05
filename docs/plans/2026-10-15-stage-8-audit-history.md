@@ -4,7 +4,7 @@
 
 **Цель:** обеспечить аудит значимых действий, защищённое серверное чтение истории и пользовательский экран с фильтрами и переходом из карточки.
 
-**Архитектура:** запись события остаётся частью предметной операции в её backend-пакете. Чтение истории и единая модель ответа принадлежат новому предметному пакету `@bartech/backend-audit`, уже предусмотренному `ARCHITECTURE.md`; пакет повторно проверяет доступ через публичный API организаций. HTTP-контроллер остаётся в `apps/backend`, интерфейс — в отдельной Nuxt feature.
+**Архитектура:** запись события остаётся частью предметной операции в её backend-пакете. Чтение истории и единая модель ответа принадлежат новому предметному пакету `@indiebar/backend-audit`, уже предусмотренному `ARCHITECTURE.md`; пакет повторно проверяет доступ через публичный API организаций. HTTP-контроллер остаётся в `apps/backend`, интерфейс — в отдельной Nuxt feature.
 
 **Стек:** pnpm workspace, NestJS, Prisma, OpenAPI/Orval API-клиент, Nuxt 4, Vue 3, PrimeVue.
 
@@ -29,7 +29,7 @@
 - `packages/backend-products/src/products.service.ts`, `packages/backend-products/src/products.repository.ts` и предметные update-сервисы — события успешного создания/изменения; перед правками сверить все пути записи продуктов.
 - `packages/backend-organizations/src/organization-invitations.service.ts` и другие обнаруженные producer-ы — менять только при подтверждённом пробеле, не дублировать события.
 - `apps/backend/src/audit/` — HTTP DTO и контроллер истории; подключить в модуле композиции API согласно текущей структуре приложения.
-- `apps/backend/package.json` — зависимость от `@bartech/backend-audit`, если backend импортирует его NestJS-модуль напрямую.
+- `apps/backend/package.json` — зависимость от `@indiebar/backend-audit`, если backend импортирует его NestJS-модуль напрямую.
 - `packages/api-client/openapi.json`, `packages/api-client/src/generated/` — результат генерации API, не редактировать вручную.
 - `apps/web/app/features/history/` — feature списка истории и composable API.
 - `apps/web/app/pages/app/companies/[companyId]/venues/[venueId]/history/index.vue` — тонкий маршрут истории.
@@ -71,7 +71,7 @@
 - Создать: `packages/backend-audit/package.json`, `tsconfig.json`, `src/index.ts`, `src/audit.module.ts`.
 - Создать: `packages/backend-audit/src/audit.dto.ts`, `audit-read.service.ts`, `audit-read.repository.ts`.
 - Изменить `pnpm-workspace.yaml`, только если шаблон workspace не подхватывает новый пакет.
-- Использовать публичный API `@bartech/backend-organizations` для повторной проверки workspace, роли и разрешений.
+- Использовать публичный API `@indiebar/backend-organizations` для повторной проверки workspace, роли и разрешений.
 
 **Результат:** экспортируемые `AuditModule` и `AuditReadService.list(context, query)`; ответ `{ items, nextCursor }`. Запись списка содержит ID, тип и время события, безопасные метаданные, доступного автора и безопасную подпись сущности.
 
@@ -136,7 +136,7 @@
 ## Разрешённые статические проверки
 
 - `pnpm lint` или целевые `pnpm --filter <package> lint` для изменённых пакетов;
-- `pnpm --filter <package> build` для изменённых backend-пакетов и `pnpm --filter @bartech/web build`;
+- `pnpm --filter <package> build` для изменённых backend-пакетов и `pnpm --filter @indiebar/web build`;
 - `pnpm api:generate` при изменении публичного API;
 - `pnpm exec prettier --write <изменённые файлы>` и `git diff --check`.
 

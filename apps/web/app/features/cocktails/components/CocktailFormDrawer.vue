@@ -268,7 +268,7 @@ import { z } from "zod";
 import type {
   ProductsControllerCreateCocktailMutationBody as CreateCocktailDto,
   ProductsControllerUpdateCocktailMutationBody as UpdateCocktailDto,
-} from "@bartech/api-client";
+} from "@indiebar/api-client";
 import CocktailComponentRows, {
   type CocktailComponentError,
   type CocktailComponentRow,

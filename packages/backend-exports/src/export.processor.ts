@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { createReadStream } from "node:fs";
-import { FILE_STORAGE, type FileStorage } from "@bartech/backend-files";
+import { FILE_STORAGE, type FileStorage } from "@indiebar/backend-files";
 import { ExportRepository } from "./export.repository.js";
 import { ExportRendererService } from "./export-renderer.service.js";
 

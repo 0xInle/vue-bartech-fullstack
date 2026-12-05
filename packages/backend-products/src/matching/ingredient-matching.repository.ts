@@ -1,5 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { DATABASE_CLIENT, Prisma, type PrismaClient } from "@bartech/database";
+import { DATABASE_CLIENT, Prisma, type PrismaClient } from "@indiebar/database";
 import type { IngredientMatchReason } from "./ingredient-match-rules.js";
 
 @Injectable()

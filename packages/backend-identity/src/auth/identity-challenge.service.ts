@@ -1,5 +1,5 @@
 import { HttpException, HttpStatus, Inject, Injectable } from "@nestjs/common";
-import { DATABASE_CLIENT, Prisma, PrismaClient, REDIS_CLIENT } from "@bartech/database";
+import { DATABASE_CLIENT, Prisma, PrismaClient, REDIS_CLIENT } from "@indiebar/database";
 import { randomInt } from "node:crypto";
 import argon2 from "argon2";
 import type { Redis } from "ioredis";

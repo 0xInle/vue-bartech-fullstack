@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
-import { IdentityModule } from "@bartech/backend-identity";
-import { OrganizationsModule } from "@bartech/backend-organizations";
+import { IdentityModule } from "@indiebar/backend-identity";
+import { OrganizationsModule } from "@indiebar/backend-organizations";
 import { OrganizationLifecycleModule } from "./organization-lifecycle.module.js";
 import { OrganizationsController } from "./organizations.controller.js";
 import { WorkspacePermissionGuard } from "./workspace-permission.guard.js";

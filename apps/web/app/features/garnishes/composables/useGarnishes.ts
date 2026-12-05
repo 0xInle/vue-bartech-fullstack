@@ -7,7 +7,7 @@ import {
   productsControllerGetReferences,
   productsControllerListGarnishes,
   productsControllerUpdateGarnish,
-} from "@bartech/api-client";
+} from "@indiebar/api-client";
 import type {
   ProductsControllerCreateGarnishMutationBody as CreateGarnishDto,
   ProductsControllerCreateIngredientMutationBody as CreateLocalIngredientDto,
@@ -18,7 +18,7 @@ import type {
   productsControllerGetReferencesResponse200,
   productsControllerUpdateGarnishResponse200,
   productsControllerUpdateGarnishResponse409,
-} from "@bartech/api-client";
+} from "@indiebar/api-client";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
 import { requestApi } from "~/utils/api-response";
 import { scopedProductApiFetch } from "~/features/products/composables/scopedProductApiFetch";

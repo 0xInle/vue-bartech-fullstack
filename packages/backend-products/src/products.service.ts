@@ -5,8 +5,8 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { randomUUID } from "node:crypto";
-import { Prisma } from "@bartech/database";
-import type { ReferenceValueType } from "@bartech/database";
+import { Prisma } from "@indiebar/database";
+import type { ReferenceValueType } from "@indiebar/database";
 import { ProductContextAccess } from "./product-context-access.js";
 import type {
   CocktailInput,

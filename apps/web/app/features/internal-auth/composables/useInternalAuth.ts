@@ -10,7 +10,7 @@ import {
   internalAuthControllerSession,
   internalAuthControllerSetup,
   internalAuthControllerVerifyLogin,
-} from "@bartech/api-client";
+} from "@indiebar/api-client";
 
 type InternalSession = { user: { id: string; email: string; permissions: string[] } };
 

@@ -1,5 +1,5 @@
 {
-  "name": "@bartech/backend-files",
+  "name": "@indiebar/backend-files",
   "private": true,
   "type": "module",
   "main": "./dist/index.js",

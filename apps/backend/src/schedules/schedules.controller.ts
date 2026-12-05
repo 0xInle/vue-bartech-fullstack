@@ -19,14 +19,14 @@ import {
   ApiProduces,
   ApiTags,
 } from "@nestjs/swagger";
-import { CurrentUser, SessionGuard, type AuthenticatedUser } from "@bartech/backend-identity";
+import { CurrentUser, SessionGuard, type AuthenticatedUser } from "@indiebar/backend-identity";
 import {
   SchedulesService,
   ScheduleExportService,
   type ScheduleValue,
-} from "@bartech/backend-schedules";
+} from "@indiebar/backend-schedules";
 import type { Response } from "express";
-import type { WorkspaceSummary } from "@bartech/backend-organizations";
+import type { WorkspaceSummary } from "@indiebar/backend-organizations";
 import {
   CurrentWorkspace,
   RequirePermissions,

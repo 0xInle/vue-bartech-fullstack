@@ -1,7 +1,7 @@
 import { Controller, Get, Query, UseGuards } from "@nestjs/common";
 import { ApiForbiddenResponse, ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
-import { InternalSessionGuard } from "@bartech/backend-identity";
-import { ProductAnalyticsService } from "@bartech/backend-analytics";
+import { InternalSessionGuard } from "@indiebar/backend-identity";
+import { ProductAnalyticsService } from "@indiebar/backend-analytics";
 import { InternalAnalyticsPermissionGuard } from "./internal-analytics-permission.guard.js";
 import { InternalAnalyticsQueryDto } from "./internal-analytics.dto.js";
 

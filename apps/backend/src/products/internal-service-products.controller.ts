@@ -17,7 +17,7 @@ import {
   ApiTags,
 } from "@nestjs/swagger";
 import { IsUUID } from "class-validator";
-import { CurrentInternalIdentity, InternalSessionGuard } from "@bartech/backend-identity";
+import { CurrentInternalIdentity, InternalSessionGuard } from "@indiebar/backend-identity";
 import {
   CocktailReadService,
   GarnishReadService,
@@ -26,9 +26,9 @@ import {
   PreparationUpdateService,
   ProductSearchService,
   ProductsService,
-} from "@bartech/backend-products";
-import type { CreateProductContext } from "@bartech/backend-products";
-import { SupportAccessService } from "@bartech/backend-support";
+} from "@indiebar/backend-products";
+import type { CreateProductContext } from "@indiebar/backend-products";
+import { SupportAccessService } from "@indiebar/backend-support";
 import { ServiceAccessPermissionGuard } from "../support/service-access.controller.js";
 import {
   CreateCocktailDto,

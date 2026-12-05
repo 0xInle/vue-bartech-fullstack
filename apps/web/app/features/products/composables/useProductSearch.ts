@@ -1,6 +1,6 @@
 import { computed, ref, toValue, type MaybeRefOrGetter } from "vue";
 import { useQuery } from "@tanstack/vue-query";
-import { productsControllerSearch } from "@bartech/api-client";
+import { productsControllerSearch } from "@indiebar/api-client";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
 import { requestApi } from "~/utils/api-response";
 import { scopedProductApiFetch } from "./scopedProductApiFetch";

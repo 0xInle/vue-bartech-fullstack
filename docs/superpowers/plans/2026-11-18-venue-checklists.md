@@ -92,10 +92,10 @@ CRUD-действия в аудит. Главная показывает спи�
 - [x] Добавить индекс выборки по компании, заведению и времени создания; сортировка списка — новые
       записи первыми, затем по ID.
 - [x] Сгенерировать SQL-миграцию и проверить её на соответствие Prisma-схеме.
-- [x] Выполнить `pnpm --filter @bartech/database prisma:validate` и
-      `pnpm --filter @bartech/database prisma:generate`.
+- [x] Выполнить `pnpm --filter @indiebar/database prisma:validate` и
+      `pnpm --filter @indiebar/database prisma:generate`.
 - [x] Применить ожидающие миграции к локальной базе, предварительно проверив их перечень, затем
-      выполнить `pnpm --filter @bartech/database exec prisma migrate status --config prisma7.config.ts`;
+      выполнить `pnpm --filter @indiebar/database exec prisma migrate status --config prisma7.config.ts`;
       ожидаемый результат — схема актуальна.
 
 ### Задача 3: реализовать backend и аудит
@@ -176,7 +176,7 @@ CRUD-действия в аудит. Главная показывает спи�
 ### Задача 6: итоговые разрешённые проверки
 
 - [x] Выполнить `git diff --check` по изменённым файлам.
-- [x] Выполнить целевые lint-проверки и `pnpm --filter @bartech/web build` вместе с backend build через
+- [x] Выполнить целевые lint-проверки и `pnpm --filter @indiebar/web build` вместе с backend build через
       разрешённую проектом `pnpm build`.
 - [x] Повторно подтвердить `prisma migrate status` и сверить API diff.
 - [x] Не запускать тесты, `typecheck`, сервер или браузер; визуальный осмотр пользователь выполнит сам.

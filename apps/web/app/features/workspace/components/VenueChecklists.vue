@@ -151,7 +151,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import type { SaveVenueChecklistDto, VenueChecklistDto } from "@bartech/api-client";
+import type { SaveVenueChecklistDto, VenueChecklistDto } from "@indiebar/api-client";
 import { useVenueChecklists } from "~/features/workspace/composables/useVenueChecklists";
 import { compactMessagePt } from "~/utils/primevue-message";
 import VenueChecklistEditorDialog from "./VenueChecklistEditorDialog.vue";

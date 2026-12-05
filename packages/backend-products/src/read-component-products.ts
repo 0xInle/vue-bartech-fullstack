@@ -1,5 +1,5 @@
 import { NotFoundException } from "@nestjs/common";
-import type { PrismaClient } from "@bartech/database";
+import type { PrismaClient } from "@indiebar/database";
 
 type ComponentProduct = {
   id: string;

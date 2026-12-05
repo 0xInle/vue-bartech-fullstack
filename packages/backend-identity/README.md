@@ -29,7 +29,7 @@ PostgreSQL; номер попытки TOTP атомарно резервируе
 по паролю и recovery-коду. Временные ограничения по IP хранятся в Redis, а секрет TOTP шифруется
 отдельным ключом `INTERNAL_TOTP_ENCRYPTION_KEY`.
 
-Операторское создание и сброс MFA доступны командой `pnpm --filter @bartech/database internal-user
+Операторское создание и сброс MFA доступны командой `pnpm --filter @indiebar/database internal-user
 -- create <email> [permissions через запятую]` или `... -- reset <email>`. Команда показывает
 одноразовый setup-token только оператору; его передают сотруднику отдельно. Оператор может
 отключить аккаунт той же командой с действием `disable`; сброс MFA для `DISABLED` аккаунта

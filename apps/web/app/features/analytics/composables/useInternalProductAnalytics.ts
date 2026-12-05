@@ -1,6 +1,6 @@
 import { computed, type Ref } from "vue";
-import { internalAnalyticsControllerList } from "@bartech/api-client";
-import type { InternalAnalyticsControllerList200 } from "@bartech/api-client";
+import { internalAnalyticsControllerList } from "@indiebar/api-client";
+import type { InternalAnalyticsControllerList200 } from "@indiebar/api-client";
 import { useQuery } from "@tanstack/vue-query";
 import { requestApi } from "~/utils/api-response";
 

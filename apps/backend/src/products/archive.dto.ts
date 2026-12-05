@@ -12,7 +12,7 @@ import {
   ValidateNested,
 } from "class-validator";
 import { Type } from "class-transformer";
-import type { ProductType } from "@bartech/database";
+import type { ProductType } from "@indiebar/database";
 
 const productTypes: ProductType[] = ["INGREDIENT", "PREPARATION", "GARNISH", "COCKTAIL"];
 const archivableProductTypes: ProductType[] = ["PREPARATION", "GARNISH", "COCKTAIL"];

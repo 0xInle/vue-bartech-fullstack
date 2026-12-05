@@ -3,7 +3,7 @@ import { definePreset } from "@primeuix/themes";
 import Aura from "@primeuix/themes/aura";
 import { primeVueRussianLocale } from "./primevue-locale";
 
-const BarTechTheme = definePreset(Aura, {
+const IndieBarTheme = definePreset(Aura, {
   semantic: {
     primary: {
       50: "{emerald.50}",
@@ -123,7 +123,7 @@ export default defineNuxtConfig({
     composables: { include: [] },
     options: {
       theme: {
-        preset: BarTechTheme,
+        preset: IndieBarTheme,
         options: { darkModeSelector: ".app-dark" },
       },
       locale: primeVueRussianLocale,
@@ -193,7 +193,7 @@ export default defineNuxtConfig({
     },
   },
   build: {
-    transpile: ["@bartech/api-client"],
+    transpile: ["@indiebar/api-client"],
   },
   nitro: {
     devProxy: {

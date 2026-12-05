@@ -1,5 +1,5 @@
 import { Global, Module } from "@nestjs/common";
-import { DATABASE_CLIENT, REDIS_CLIENT } from "@bartech/database";
+import { DATABASE_CLIENT, REDIS_CLIENT } from "@indiebar/database";
 import { PrismaService } from "./prisma.service.js";
 import { RedisService } from "./redis.service.js";
 

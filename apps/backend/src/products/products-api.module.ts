@@ -1,10 +1,10 @@
 import { Module } from "@nestjs/common";
-import { IdentityModule } from "@bartech/backend-identity";
-import { OrganizationsModule } from "@bartech/backend-organizations";
-import { ProductsModule } from "@bartech/backend-products";
+import { IdentityModule } from "@indiebar/backend-identity";
+import { OrganizationsModule } from "@indiebar/backend-organizations";
+import { ProductsModule } from "@indiebar/backend-products";
 import { ProductsController } from "./products.controller.js";
 import { InternalServiceProductsController } from "./internal-service-products.controller.js";
-import { SupportAccessModule } from "@bartech/backend-support";
+import { SupportAccessModule } from "@indiebar/backend-support";
 import { ServiceAccessPermissionGuard } from "../support/service-access.controller.js";
 import { WorkspacePermissionGuard } from "../organizations/workspace-permission.guard.js";
 import { InternalCatalogController } from "./internal-catalog.controller.js";

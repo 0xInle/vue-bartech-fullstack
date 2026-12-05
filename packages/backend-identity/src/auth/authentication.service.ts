@@ -7,9 +7,9 @@ import {
   UnauthorizedException,
 } from "@nestjs/common";
 import argon2 from "argon2";
-import { DATABASE_CLIENT, Prisma, PrismaClient, REDIS_CLIENT } from "@bartech/database";
+import { DATABASE_CLIENT, Prisma, PrismaClient, REDIS_CLIENT } from "@indiebar/database";
 import type { Redis } from "ioredis";
-import { OrganizationsService } from "@bartech/backend-organizations";
+import { OrganizationsService } from "@indiebar/backend-organizations";
 import { sessionTokenHash, type AuthenticatedUser } from "./session.guard.js";
 import { EmailOutboxService } from "../outbox/email-outbox.service.js";
 import { IdentityChallengeService } from "./identity-challenge.service.js";

@@ -7,8 +7,8 @@ import {
   ApiParam,
   ApiTags,
 } from "@nestjs/swagger";
-import { CurrentUser, SessionGuard, type AuthenticatedUser } from "@bartech/backend-identity";
-import { AuditReadService } from "@bartech/backend-audit";
+import { CurrentUser, SessionGuard, type AuthenticatedUser } from "@indiebar/backend-identity";
+import { AuditReadService } from "@indiebar/backend-audit";
 import {
   AuditHistoryAuthorHttpDto,
   AuditHistoryAuthorsQueryDto,

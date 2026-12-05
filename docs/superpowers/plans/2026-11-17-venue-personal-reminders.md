@@ -75,8 +75,8 @@
 - [x] Создать SQL-миграцию через штатный workflow Prisma; не редактировать миграцию вручную, если генератор
       может создать её из схемы.
 - [x] Выполнить `pnpm prisma:validate` и `pnpm prisma:generate`; применить миграцию к локальной базе
-      командой `pnpm --filter @bartech/database exec prisma migrate deploy --config prisma7.config.ts` и
-      проверить `pnpm --filter @bartech/database exec prisma migrate status --config prisma7.config.ts`.
+      командой `pnpm --filter @indiebar/database exec prisma migrate deploy --config prisma7.config.ts` и
+      проверить `pnpm --filter @indiebar/database exec prisma migrate status --config prisma7.config.ts`.
 
 ## Задача 3. Реализовать серверную область напоминаний и API
 

@@ -202,6 +202,6 @@ feature-модуль frontend, два тонких Nuxt-маршрута, пун
 вложенной формы в модулях коктейлей и заготовок.
 
 Выполнены: `pnpm api:generate`, форматирование затронутых файлов, lint workspace-пакетов
-`@bartech/backend-products`, `@bartech/backend` и `@bartech/web`, `git diff --check`.
+`@indiebar/backend-products`, `@indiebar/backend` и `@indiebar/web`, `git diff --check`.
 Не выполнялись по ограничениям этапа: тесты, `typecheck`, dev-сервер, браузерная проверка, Docker
 и миграции. Коммит и отправка изменений не выполнялись.

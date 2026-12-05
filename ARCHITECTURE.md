@@ -263,7 +263,7 @@ API возвращает единый формат Problem Details с расши
 
 ```json
 {
-  "type": "https://bartech.ru/problems/duplicate-name",
+  "type": "https://indiebar.ru/problems/duplicate-name",
   "title": "Название уже используется",
   "status": 409,
   "code": "PRODUCT_NAME_CONFLICT",

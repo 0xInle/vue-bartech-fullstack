@@ -1,5 +1,5 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
-import { FILE_STORAGE, type FileStorage } from "@bartech/backend-files";
+import { FILE_STORAGE, type FileStorage } from "@indiebar/backend-files";
 import { ClamAvScanner } from "./clamav-scanner.js";
 import { SupportAttachmentRepository } from "./support-attachment.repository.js";
 import { SupportService } from "./support.service.js";

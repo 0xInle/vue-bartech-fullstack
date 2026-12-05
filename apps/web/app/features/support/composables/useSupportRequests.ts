@@ -5,8 +5,8 @@ import {
   supportControllerCreate,
   supportControllerDownload,
   supportControllerList,
-} from "@bartech/api-client";
-import type { SupportControllerCreateBody, SupportRequestResponseDto } from "@bartech/api-client";
+} from "@indiebar/api-client";
+import type { SupportControllerCreateBody, SupportRequestResponseDto } from "@indiebar/api-client";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
 import { requestApi } from "~/utils/api-response";
 

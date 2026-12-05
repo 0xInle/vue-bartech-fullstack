@@ -24,7 +24,7 @@ VeeValidate, Zod, TanStack Query, pnpm.
 
 - Не изменять generated API-клиент вручную: после изменения OpenAPI выполнять
   только `pnpm api:generate`.
-- Фронтенд импортирует типы только через публичный корень `@bartech/api-client`
+- Фронтенд импортирует типы только через публичный корень `@indiebar/api-client`
   и публичные aliases операций; не импортировать внутренний `generated/models`.
 - Проверки права и области данных выполняются на сервере повторно; скрытие
   кнопки во frontend не является проверкой доступа.
@@ -111,7 +111,7 @@ VeeValidate, Zod, TanStack Query, pnpm.
 - Изменить: `apps/web/app/features/cocktails/composables/useCocktails.ts`
 
 **Использует:** публичную PATCH-операцию из задачи 1 и её export из
-`@bartech/api-client`.
+`@indiebar/api-client`.
 
 **Даёт следующей задаче:**
 `updateCocktail(cocktailId, input)` с типом тела из публичного operation alias;
@@ -167,8 +167,8 @@ Drawer и после сохранения остаётся на обновлён
 
 - [x] Отформатировать изменённые исходные и документационные файлы штатным
       Prettier.
-- [x] Выполнить `pnpm --filter @bartech/web lint`.
-- [x] Выполнить `pnpm --filter @bartech/web typecheck`.
+- [x] Выполнить `pnpm --filter @indiebar/web lint`.
+- [x] Выполнить `pnpm --filter @indiebar/web typecheck`.
 - [x] Выполнить `git diff --check`.
 - [x] Зафиксировать в конце этого плана фактически изменённые файлы, точные
       результаты проверок и отдельно отмечать непроведённые runtime-проверки.
@@ -218,8 +218,8 @@ Drawer и после сохранения остаётся на обновлён
 
 - `pnpm api:generate` — успешно; команда пересобрала backend, экспортировала OpenAPI и
   сгенерировала API-клиент.
-- `pnpm --filter @bartech/web lint` — успешно, без предупреждений.
-- `pnpm --filter @bartech/web typecheck` — успешно.
+- `pnpm --filter @indiebar/web lint` — успешно, без предупреждений.
+- `pnpm --filter @indiebar/web typecheck` — успешно.
 - `git diff --check` — успешно, ошибок пробелов нет.
 
 ### Непроведённые проверки

@@ -5,7 +5,7 @@ import {
   type Prisma,
   type PrismaClient,
   type ProductExportStatus,
-} from "@bartech/database";
+} from "@indiebar/database";
 import type { ExportKind, ExportParameters } from "./export.dto.js";
 
 @Injectable()

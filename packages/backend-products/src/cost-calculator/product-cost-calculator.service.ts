@@ -1,5 +1,5 @@
 import { BadRequestException, Inject, Injectable, NotFoundException } from "@nestjs/common";
-import { DATABASE_CLIENT, Prisma, type PrismaClient } from "@bartech/database";
+import { DATABASE_CLIENT, Prisma, type PrismaClient } from "@indiebar/database";
 import { ProductContextAccess } from "../product-context-access.js";
 import type { CreateProductContext } from "../product.dto.js";
 import type {

@@ -98,7 +98,7 @@
 **Шаги:**
 
 - [ ] Форматировать затронутые исходники и документацию через `pnpm exec prettier --write <пути-к-файлам>`.
-- [ ] Запустить `pnpm --filter @bartech/backend lint`, `pnpm --filter @bartech/backend-products lint`, `pnpm --filter @bartech/backend-organizations lint` и `pnpm --filter @bartech/web lint`.
+- [ ] Запустить `pnpm --filter @indiebar/backend lint`, `pnpm --filter @indiebar/backend-products lint`, `pnpm --filter @indiebar/backend-organizations lint` и `pnpm --filter @indiebar/web lint`.
 - [ ] Запустить build зависимых workspace в порядке: backend-organizations, backend-products, backend, api-client (только если у workspace будет build script), web.
 - [ ] Не запускать тесты, typecheck, сервер или браузер.
 - [ ] Просмотреть diff и сохранить все несвязанные изменения; не менять `packages/database/src/index.js`.
@@ -107,6 +107,6 @@
 
 **Шаги:**
 
-- [ ] Передать изменения агенту `bartech_reviewer` только для чтения.
+- [ ] Передать изменения агенту `indiebar_reviewer` только для чтения.
 - [ ] Проверить соответствие спецификации, корректность total/facets/offset, устойчивую сортировку, границы tenant scope, visibility кнопок фильтров, отображение table category и доступность paginator.
 - [ ] Исправить подтверждённые замечания и передать исправления на повторное ревью.

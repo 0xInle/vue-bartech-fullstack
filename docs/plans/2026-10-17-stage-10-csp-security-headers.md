@@ -4,8 +4,8 @@
 Web lint, web build и `git diff --check` прошли; сборка завершилась с предупреждениями Rollup.
 Тесты, typecheck, браузерные, серверные и контейнерные проверки не запускались.
 
-> **Для исполнителей:** реализовать утверждённый объём ролью `bartech_programmer`, затем передать
-> изменения отдельному read-only `bartech_reviewer`. Не создавать тестовые файлы и не запускать
+> **Для исполнителей:** реализовать утверждённый объём ролью `indiebar_programmer`, затем передать
+> изменения отдельному read-only `indiebar_reviewer`. Не создавать тестовые файлы и не запускать
 > тесты, typecheck, браузер, сервер или контейнеры без отдельной команды пользователя. Не выполнять
 > commit или push. Сохранять все текущие изменения, включая незакоммиченные изменения `nuxt.config.ts`.
 
@@ -64,8 +64,8 @@ Web lint, web build и `git diff --check` прошли; сборка завер�
       `security.headers.referrerPolicy: "no-referrer"`.
 - [x] Сохранить `cache-control: no-store` и `X-Robots-Tag: noindex, nofollow` как обычные
       заголовки; не менять глобальную CSP и значения strict defaults.
-- [x] Проверить конфигурацию чтением diff и выполнить `pnpm --filter @bartech/web lint` и
-      `pnpm --filter @bartech/web build`; зафиксировать результат и предупреждения без запуска
+- [x] Проверить конфигурацию чтением diff и выполнить `pnpm --filter @indiebar/web lint` и
+      `pnpm --filter @indiebar/web build`; зафиксировать результат и предупреждения без запуска
       браузера или runtime.
 
 ### Задача 2: зафиксировать статус пункта этапа

@@ -3,7 +3,7 @@ import {
   invitationsControllerCompanyVenueInvitations,
   invitationsControllerCreateNewVenueInvitation,
   invitationsControllerRevokeNewVenueInvitation,
-} from "@bartech/api-client";
+} from "@indiebar/api-client";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
 import { requestApi } from "~/utils/api-response";
 

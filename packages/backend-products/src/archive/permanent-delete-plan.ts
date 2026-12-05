@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { ConflictException, NotFoundException } from "@nestjs/common";
-import type { ProductType } from "@bartech/database";
+import type { ProductType } from "@indiebar/database";
 import { assertAllowedComponent } from "../product-rules.js";
 import type { ArchiveGraph } from "./archive-read.repository.js";
 import type {

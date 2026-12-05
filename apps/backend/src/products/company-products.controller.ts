@@ -17,15 +17,15 @@ import {
   ApiQuery,
   ApiTags,
 } from "@nestjs/swagger";
-import { CurrentUser, SessionGuard, type AuthenticatedUser } from "@bartech/backend-identity";
-import { OrganizationsService } from "@bartech/backend-organizations";
+import { CurrentUser, SessionGuard, type AuthenticatedUser } from "@indiebar/backend-identity";
+import { OrganizationsService } from "@indiebar/backend-organizations";
 import {
   CocktailReadService,
   GarnishReadService,
   PreparationReadService,
   ProductSearchService,
-} from "@bartech/backend-products";
-import type { CreateProductContext } from "@bartech/backend-products";
+} from "@indiebar/backend-products";
+import type { CreateProductContext } from "@indiebar/backend-products";
 import {
   CompanyProductCardQueryDto,
   CompanyProductSearchQueryDto,

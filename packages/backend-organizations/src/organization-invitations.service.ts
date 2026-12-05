@@ -6,7 +6,7 @@ import {
   Injectable,
 } from "@nestjs/common";
 import { randomUUID } from "node:crypto";
-import { DATABASE_CLIENT, Prisma, PrismaClient } from "@bartech/database";
+import { DATABASE_CLIENT, Prisma, PrismaClient } from "@indiebar/database";
 import { PermissionService, type WorkspaceRole } from "./permissions/permission.service.js";
 import { canOpenAdditionalVenue } from "./venue-opening-authority.js";
 import {

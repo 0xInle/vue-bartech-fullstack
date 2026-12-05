@@ -116,8 +116,8 @@
 **Файлы:** только затронутые файлы из предыдущих задач и созданные API-артефакты.
 
 - [x] Отформатировать затронутые файлы командой `pnpm exec prettier --write <пути-к-файлам>`.
-- [x] Выполнить `pnpm --filter @bartech/backend-organizations lint` и `pnpm --filter @bartech/backend lint`.
-- [x] Выполнить `pnpm --filter @bartech/web lint` и `pnpm --filter @bartech/web build`.
+- [x] Выполнить `pnpm --filter @indiebar/backend-organizations lint` и `pnpm --filter @indiebar/backend lint`.
+- [x] Выполнить `pnpm --filter @indiebar/web lint` и `pnpm --filter @indiebar/web build`.
 - [x] Выполнить backend build и проверить генерацию API-клиента штатными командами проекта.
 - [x] Выполнить `git diff --check` и просмотреть итоговый diff на отсутствие лишних изменений и случайных англоязычных пользовательских текстов.
 - [x] Не отмечать браузерное поведение, тесты или типизацию проверенными: эти проверки запрещены текущими инструкциями без отдельной команды пользователя.

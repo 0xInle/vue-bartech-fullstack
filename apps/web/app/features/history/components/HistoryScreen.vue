@@ -136,7 +136,7 @@
 
 <script setup lang="ts">
 import { computed, onActivated, ref, watch } from "vue";
-import type { AuditControllerListParams } from "@bartech/api-client";
+import type { AuditControllerListParams } from "@indiebar/api-client";
 import { compactMessagePt } from "~/utils/primevue-message";
 import { useAuditHistory, type AuditEvent } from "../composables/useAuditHistory";
 import { paginatorCurrentPageReportTemplate, responsivePaginatorTemplate } from "~/utils/paginator";

@@ -17,9 +17,9 @@ import {
   ApiParam,
   ApiTags,
 } from "@nestjs/swagger";
-import { CurrentUser, SessionGuard, type AuthenticatedUser } from "@bartech/backend-identity";
-import { OrganizationsService, type WorkspaceSummary } from "@bartech/backend-organizations";
-import { RemindersService } from "@bartech/backend-reminders";
+import { CurrentUser, SessionGuard, type AuthenticatedUser } from "@indiebar/backend-identity";
+import { OrganizationsService, type WorkspaceSummary } from "@indiebar/backend-organizations";
+import { RemindersService } from "@indiebar/backend-reminders";
 import { CreateReminderDto, SetReminderCompletedDto, VenueReminderDto } from "./reminders.dto.js";
 
 @ApiTags("reminders")
