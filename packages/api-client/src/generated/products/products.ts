@@ -4229,3 +4229,9 @@ export function useCompanyProductsControllerGetCompanyProduct<TData = Awaited<Re
 
   return query;
 }
+
+
+
+
+
+

@@ -5,6 +5,7 @@ import {
   Injectable,
   InternalServerErrorException,
 } from "@nestjs/common";
+import { randomUUID } from "node:crypto";
 import { DATABASE_CLIENT, Prisma, PrismaClient } from "@bartech/database";
 import {
   DELEGATABLE_PERMISSION_CODES,
@@ -22,7 +23,7 @@ export type WorkspaceInput = {
   initialRole?: "CHEF_BARTENDER" | "BAR_MANAGER" | "SENIOR_BARTENDER" | "BARTENDER";
 };
 
-export type CompanySummary = { id: string; name: string };
+export type CompanySummary = { id: string; name: string; slug: string; slugAliases: string[] };
 
 export type VenueInviteRole =
   "BARTENDER" | "SENIOR_BARTENDER" | "BARBACK" | "TRAINEE" | "BAR_MANAGER";
@@ -61,9 +62,11 @@ export class OrganizationsService {
         include: {
           company: {
             include: {
+              slugAliases: { select: { slug: true } },
               venues: {
                 where: { status: "ACTIVE" },
                 include: {
+                  slugAliases: { select: { slug: true } },
                   memberships: {
                     where: { OR: [{ endedOn: null }, { endedOn: { gt: currentDate() } }] },
                     select: { role: true },
@@ -91,6 +94,8 @@ export class OrganizationsService {
                 select: {
                   id: true,
                   name: true,
+                  slug: true,
+                  slugAliases: { select: { slug: true } },
                   status: true,
                   closureDeadline: true,
                   memberships: {
@@ -103,6 +108,7 @@ export class OrganizationsService {
           },
           venue: {
             include: {
+              slugAliases: { select: { slug: true } },
               memberships: {
                 where: { OR: [{ endedOn: null }, { endedOn: { gt: currentDate() } }] },
                 select: { role: true },
@@ -194,11 +200,18 @@ export class OrganizationsService {
           venues: { none: {} },
         },
       },
-      select: { company: { select: { id: true, name: true } } },
+      select: {
+        company: {
+          select: { id: true, name: true, slug: true, slugAliases: { select: { slug: true } } },
+        },
+      },
     });
 
     return memberships
-      .map(({ company }) => company)
+      .map(({ company }) => ({
+        ...company,
+        slugAliases: company.slugAliases.map(({ slug }) => slug),
+      }))
       .sort((first, second) => first.name.localeCompare(second.name, "ru-RU"));
   }
 
@@ -211,6 +224,21 @@ export class OrganizationsService {
     return (
       workspaces.find(({ company, venue }) => company.id === companyId && venue.id === venueId) ??
       null
+    );
+  }
+
+  async findWorkspaceForUserBySlug(
+    userId: string,
+    companySlug: string,
+    venueSlug: string,
+  ): Promise<WorkspaceSummary | null> {
+    const workspaces = await this.listWorkspacesForUser(userId);
+    return (
+      workspaces.find(
+        ({ company, venue }) =>
+          [company.slug, ...company.slugAliases].includes(companySlug) &&
+          [venue.slug, ...venue.slugAliases].includes(venueSlug),
+      ) ?? null
     );
   }
 
@@ -300,11 +328,14 @@ export class OrganizationsService {
           throw new NotFoundException("Компания недоступна");
         }
 
+        const venueId = randomUUID();
         const venue = await transaction.venue.create({
           data: {
+            id: venueId,
             companyId,
             name: venueName,
             nameNormalized: normalizeVenueName(venueName),
+            slug: await createVenueSlug(transaction, companyId, venueName, venueId),
           },
         });
 
@@ -364,10 +395,14 @@ export class OrganizationsService {
       throw new ConflictException("Укажите название компании и заведения");
     }
 
+    const companyId = randomUUID();
+    const companySlug = await createCompanySlug(transaction, companyName, companyId);
     const company = await transaction.company.create({
       data: {
+        id: companyId,
         name: companyName,
         nameNormalized: companyName.toLocaleLowerCase("ru-RU"),
+        slug: companySlug,
         initialCreatorUserId: userId,
         authorityHistoryKnown: true,
         managementRoleEverPresent:
@@ -377,11 +412,15 @@ export class OrganizationsService {
       },
     });
 
+    const venueId = randomUUID();
+    const venueSlug = await createVenueSlug(transaction, company.id, venueName, venueId);
     const venue = await transaction.venue.create({
       data: {
+        id: venueId,
         companyId: company.id,
         name: venueName,
         nameNormalized: normalizeVenueName(venueName),
+        slug: venueSlug,
       },
     });
 
@@ -601,8 +640,8 @@ export class OrganizationsService {
 }
 
 export type WorkspaceSummary = {
-  company: { id: string; name: string };
-  venue: { id: string; name: string };
+  company: { id: string; name: string; slug: string; slugAliases: string[] };
+  venue: { id: string; name: string; slug: string; slugAliases: string[] };
   role: WorkspaceRole;
   roleLabel: string;
   scope: "company" | "venue";
@@ -649,8 +688,8 @@ function toWorkspaceRole(role: VenueInviteRole): WorkspaceRole {
 }
 
 function toWorkspaceSummary(
-  company: { id: string; name: string },
-  venue: { id: string; name: string },
+  company: { id: string; name: string; slug: string; slugAliases: { slug: string }[] },
+  venue: { id: string; name: string; slug: string; slugAliases: { slug: string }[] },
   role: WorkspaceRole,
   scope: "company" | "venue",
   permissions: PermissionCode[],
@@ -663,11 +702,107 @@ function toWorkspaceSummary(
   };
 
   return {
-    company: { id: company.id, name: company.name },
-    venue: { id: venue.id, name: venue.name },
+    company: {
+      id: company.id,
+      name: company.name,
+      slug: company.slug,
+      slugAliases: company.slugAliases.map(({ slug }) => slug),
+    },
+    venue: {
+      id: venue.id,
+      name: venue.name,
+      slug: venue.slug,
+      slugAliases: venue.slugAliases.map(({ slug }) => slug),
+    },
     role,
     roleLabel: roleLabels[role],
     scope,
     permissions,
   };
+}
+
+export function slugBase(name: string, fallback: string): string {
+  const transliteration: Record<string, string> = {
+    а: "a",
+    б: "b",
+    в: "v",
+    г: "g",
+    д: "d",
+    е: "e",
+    ё: "yo",
+    ж: "j",
+    з: "z",
+    и: "i",
+    й: "y",
+    к: "k",
+    л: "l",
+    м: "m",
+    н: "n",
+    о: "o",
+    п: "p",
+    р: "r",
+    с: "s",
+    т: "t",
+    у: "u",
+    ф: "f",
+    х: "h",
+    ц: "c",
+    ч: "c",
+    ш: "s",
+    щ: "s",
+    ъ: "-",
+    ы: "y",
+    ь: "-",
+    э: "e",
+    ю: "u",
+    я: "a",
+  };
+  const slug = [...normalizeName(name).toLocaleLowerCase("ru-RU")]
+    .map((character) => transliteration[character] ?? character.normalize("NFKD"))
+    .join("")
+    .replace(/[\u0300-\u036f]/gu, "")
+    .replace(/[^a-z0-9]+/gu, "-")
+    .replace(/^-+|-+$/gu, "");
+  return slug || fallback;
+}
+
+async function createCompanySlug(transaction: Prisma.TransactionClient, name: string, id: string) {
+  const base = slugBase(name, "company");
+  await transaction.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${`company-slug:${base}`}))`;
+  for (const suffixLength of [0, 8, 12, 32]) {
+    const suffix = id.replaceAll("-", "");
+    const slug = suffixLength ? `${base}-${suffix.slice(0, suffixLength)}` : base;
+    const [company, alias] = await Promise.all([
+      transaction.company.findUnique({ where: { slug }, select: { id: true } }),
+      transaction.companySlugAlias.findUnique({ where: { slug }, select: { id: true } }),
+    ]);
+    if (!company && !alias) return slug;
+  }
+  throw new InternalServerErrorException("Не удалось сформировать адрес компании");
+}
+
+export async function createVenueSlug(
+  transaction: Prisma.TransactionClient,
+  companyId: string,
+  name: string,
+  id: string,
+) {
+  const base = slugBase(name, "venue");
+  await transaction.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${`venue-slug:${companyId}:${base}`}))`;
+  for (const suffixLength of [0, 8, 12, 32]) {
+    const suffix = id.replaceAll("-", "");
+    const slug = suffixLength ? `${base}-${suffix.slice(0, suffixLength)}` : base;
+    const [venue, alias] = await Promise.all([
+      transaction.venue.findUnique({
+        where: { companyId_slug: { companyId, slug } },
+        select: { id: true },
+      }),
+      transaction.venueSlugAlias.findUnique({
+        where: { companyId_slug: { companyId, slug } },
+        select: { id: true },
+      }),
+    ]);
+    if (!venue && !alias) return slug;
+  }
+  throw new InternalServerErrorException("Не удалось сформировать адрес заведения");
 }

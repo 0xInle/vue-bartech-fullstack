@@ -233,7 +233,7 @@ async function revoke(invitation: {
   }
 }
 
-function openMemberEditor(member: TeamMemberRow): void {
+function openMemberEditor(member: TeamMember): void {
   editorError.value = "";
   editingMember.value = member;
 }

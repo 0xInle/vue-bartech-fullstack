@@ -1291,6 +1291,115 @@ export function useOrganizationsControllerGetWorkspace<TData = Awaited<ReturnTyp
 
 
 
+export type organizationsControllerResolveWorkspaceResponse200 = {
+  data: WorkspaceSummaryDto
+  status: 200
+}
+
+export type organizationsControllerResolveWorkspaceResponse404 = {
+  data: void
+  status: 404
+}
+
+export type organizationsControllerResolveWorkspaceResponseSuccess = (organizationsControllerResolveWorkspaceResponse200) & {
+  headers: Headers;
+};
+export type organizationsControllerResolveWorkspaceResponseError = (organizationsControllerResolveWorkspaceResponse404) & {
+  headers: Headers;
+};
+
+export type organizationsControllerResolveWorkspaceResponse = (organizationsControllerResolveWorkspaceResponseSuccess | organizationsControllerResolveWorkspaceResponseError)
+
+export const getOrganizationsControllerResolveWorkspaceUrl = (companySlug: string,
+    venueSlug: string,) => {
+
+
+
+
+  return `/api/v1/organizations/workspaces/${companySlug}/venues/${venueSlug}`
+}
+
+/**
+ * @summary Разрешить читаемый адрес доступного рабочего пространства
+ */
+export const organizationsControllerResolveWorkspace = async (companySlug: string,
+    venueSlug: string, options?: RequestInit, fetchFn?: typeof globalThis.fetch): Promise<organizationsControllerResolveWorkspaceResponse> => {
+
+  const res = await (fetchFn ?? fetch)(getOrganizationsControllerResolveWorkspaceUrl(companySlug,venueSlug),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: organizationsControllerResolveWorkspaceResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as organizationsControllerResolveWorkspaceResponse
+}
+
+
+
+
+
+export const getOrganizationsControllerResolveWorkspaceQueryKey = (companySlug: MaybeRefOrGetter<string>,
+    venueSlug: MaybeRefOrGetter<string>,) => {
+    return [
+    'api','v1','organizations','workspaces',companySlug,'venues',venueSlug
+    ] as const;
+    }
+
+
+export const getOrganizationsControllerResolveWorkspaceQueryOptions = <TData = Awaited<ReturnType<typeof organizationsControllerResolveWorkspace>>, TError = void>(companySlug: MaybeRefOrGetter<string>,
+    venueSlug: MaybeRefOrGetter<string>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof organizationsControllerResolveWorkspace>>, TError, TData>>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions, fetcher: fetcherFn} = options ?? {};
+
+  const queryKey =  getOrganizationsControllerResolveWorkspaceQueryKey(companySlug,venueSlug);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof organizationsControllerResolveWorkspace>>> = ({ signal }) => organizationsControllerResolveWorkspace(toValue(companySlug),toValue(venueSlug), { signal, ...fetchOptions }, fetcherFn);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: computed(() => toValue(companySlug) !== null && toValue(companySlug) !== undefined && toValue(venueSlug) !== null && toValue(venueSlug) !== undefined), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof organizationsControllerResolveWorkspace>>, TError, TData>
+}
+
+export type OrganizationsControllerResolveWorkspaceQueryResult = NonNullable<Awaited<ReturnType<typeof organizationsControllerResolveWorkspace>>>
+export type OrganizationsControllerResolveWorkspaceQueryError = void
+
+
+/**
+ * @summary Разрешить читаемый адрес доступного рабочего пространства
+ */
+
+export function useOrganizationsControllerResolveWorkspace<TData = Awaited<ReturnType<typeof organizationsControllerResolveWorkspace>>, TError = void>(
+ companySlug: MaybeRefOrGetter<string>,
+    venueSlug: MaybeRefOrGetter<string>, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof organizationsControllerResolveWorkspace>>, TError, TData>>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+ , queryClient?: QueryClient
+ ): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getOrganizationsControllerResolveWorkspaceQueryOptions(companySlug,venueSlug,options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, TData, TError>;
+
+  return query;
+}
+
+
+
+
+
+
 export type organizationsControllerCreateResponse201 = {
   data: CreateCompanyResponseDto
   status: 201

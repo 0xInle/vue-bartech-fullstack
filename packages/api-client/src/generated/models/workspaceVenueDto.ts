@@ -9,4 +9,6 @@
 export interface WorkspaceVenueDto {
   id: string;
   name: string;
+  slug: string;
+  slugAliases: string[];
 }

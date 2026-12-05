@@ -181,6 +181,7 @@
 <script setup lang="ts">
 import type { MenuItem } from "primevue/menuitem";
 import type { Workspace } from "~/types/user-workspaces";
+import { venueRoute } from "~/utils/workspace-route";
 import CompanyClosureBanner from "~/features/organizations/components/CompanyClosureBanner.vue";
 import WorkspaceIdentity from "./WorkspaceIdentity.vue";
 import WorkspaceProductSearch from "~/features/products/components/WorkspaceProductSearch.vue";
@@ -206,9 +207,7 @@ const expandedKeys = useState<Record<string, boolean>>(
   () => ({ catalog: true, team: true, management: true }),
 );
 
-const homePath = computed(
-  () => `/app/companies/${props.workspace.company.id}/venues/${props.workspace.venue.id}`,
-);
+const homePath = computed(() => venueRoute(props.workspace));
 const supportPath = computed(() => `${homePath.value}/support`);
 const paths = computed(() => ({
   archive: `${homePath.value}/archive`,

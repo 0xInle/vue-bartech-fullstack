@@ -445,7 +445,7 @@ function markDirty(): void {
   dirty.value = true;
 }
 
-function updateOutputAmount(value: string | number | null): void {
+function updateOutputAmount(value: string | undefined): void {
   outputAmount.value = sanitizeProductAmountInput(value ?? "");
   markDirty();
 }
@@ -511,6 +511,7 @@ function productFromCocktailComponent(
     venueId: component.productType === "PREPARATION" ? props.venueId : null,
     scope: component.productType === "PREPARATION" ? "VENUE" : "GLOBAL",
     matchReason: "EXACT_NAME",
+    workflowStatus: null,
     brand: null,
     categoryCode: null,
     strength: null,

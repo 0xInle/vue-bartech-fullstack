@@ -6,6 +6,12 @@ export class WorkspaceCompanyDto {
 
   @ApiProperty()
   name!: string;
+
+  @ApiProperty()
+  slug!: string;
+
+  @ApiProperty({ type: [String] })
+  slugAliases!: string[];
 }
 
 export class WorkspaceVenueDto {
@@ -14,6 +20,12 @@ export class WorkspaceVenueDto {
 
   @ApiProperty()
   name!: string;
+
+  @ApiProperty()
+  slug!: string;
+
+  @ApiProperty({ type: [String] })
+  slugAliases!: string[];
 }
 
 export class WorkspaceSummaryDto {

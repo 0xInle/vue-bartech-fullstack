@@ -46,17 +46,18 @@
 
 ## Маршруты и состояние
 
-- Список: `/app/companies/:companyId/venues/:venueId/garnishes`.
+- Список: `/app/companies/:companySlug/venues/:venueSlug/garnishes`.
 - Карточка в списке выбирается параметром `garnish` в query URL
-  `/app/companies/:companyId/venues/:venueId/garnishes`; старый маршрут
-  `/app/companies/:companyId/venues/:venueId/garnishes/:garnishId` остаётся совместимым и
+  `/app/companies/:companySlug/venues/:venueSlug/garnishes`; старый маршрут
+  `/app/companies/:companySlug/venues/:venueSlug/garnishes/:garnishId` остаётся совместимым и
   открывает список с Drawer.
 
 У создания нет отдельного URL: форма открывается только в Drawer справа. Поиск хранится в
 `query`, выбор карточки — в `garnish`; закрытие карточки удаляет только параметр выбора.
 Фильтров и сортировки в списке нет, записи всегда идут по названию. Устаревший параметр
 `sort` удаляется при открытии списка. Ссылка на карточку переносит поисковый запрос, ссылка
-«Гарниры» возвращает его обратно.
+«Гарниры» возвращает его обратно. Старые UUID-адреса и прежние slug-и перенаправляются на текущий
+читаемый адрес.
 Прокрутка хранится в `sessionStorage` под ключом `garnish-list-scroll:<companyId>:<venueId>` и
 восстанавливается однократно после успешного запроса и отрисовки списка (`nextTick`).
 

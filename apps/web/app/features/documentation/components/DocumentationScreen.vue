@@ -222,7 +222,7 @@ watch(activeArticleId, trackArticleSections);
   }
 }
 
-:global(.app-dark) .documentation-page {
+:global(.app-dark .documentation-page) {
   background: var(--p-surface-950);
 }
 </style>

@@ -174,7 +174,11 @@ function toDateKey(value: Date): string {
 }
 
 function formatDate(value: string): string {
-  const [year, month, day] = value.split("-").map(Number);
+  const [yearText, monthText, dayText] = value.split("-");
+  if (!yearText || !monthText || !dayText) return value;
+  const year = Number(yearText);
+  const month = Number(monthText);
+  const day = Number(dayText);
   return new Intl.DateTimeFormat("ru-RU", { dateStyle: "long" }).format(
     new Date(year, month - 1, day),
   );

@@ -34,9 +34,12 @@
         список и подтвердите действие ещё раз.
       </Message>
     </div>
-    <Message v-if="errorMessage && !planChanged" severity="error" :closable="false" class="mb-4">{{
-      errorMessage
-    }}</Message>
+    <Message v-if="errorMessage && !planChanged" severity="error" :closable="false" class="mb-4">
+      {{ errorMessage }}
+      <p v-if="!plan" class="mt-1">
+        План удаления не загружен, удаление не выполнено. Закройте окно и откройте проверку снова.
+      </p>
+    </Message>
     <p v-if="!plan && !errorMessage" class="text-sm">
       <span>
         {{ permanentDeleteMessages[productType] }}
@@ -44,7 +47,7 @@
         {{ permanentDeleteMessageEndings[productType] }}
       </span>
     </p>
-    <template v-else>
+    <template v-else-if="plan">
       <template v-if="!hasUsages">
         <p class="text-sm">
           <span>
@@ -88,7 +91,7 @@
               <template #body="{ data }">
                 <div class="flex items-center gap-1">
                   <Tag
-                    :value="productTypeLabels[data.parentType]"
+                    :value="productTypeLabels[data.parentType as keyof typeof productTypeLabels]"
                     severity="secondary"
                     :pt="compactTagPt"
                   />
@@ -279,14 +282,7 @@
         @click="visible = false"
       />
       <Button
-        v-if="errorMessage && !plan"
-        label="Повторить проверку"
-        size="small"
-        :disabled="busy"
-        @click="retryPlan"
-      />
-      <Button
-        v-else-if="!hasUsages"
+        v-if="plan && !hasUsages"
         label="Удалить"
         size="small"
         severity="danger"
@@ -305,6 +301,7 @@ import type { PermanentDeletePlan } from "../composables/useProductArchive";
 import { activeProductPath, productTypeLabels } from "../product-links";
 import { compactMessagePt } from "~/utils/primevue-message";
 import { useWorkspaceProductDrawer } from "~/composables/useWorkspaceProductDrawer";
+import { venueRouteFromParams } from "~/utils/workspace-route";
 
 const props = withDefaults(
   defineProps<{
@@ -320,6 +317,7 @@ const props = withDefaults(
   }>(),
   { iconOnly: true, buttonVariant: undefined, buttonClass: undefined },
 );
+const route = useRoute();
 const emit = defineEmits<{ trigger: []; deleted: [productId: string] }>();
 const { permanentDeletePlan, deletePermanently } = useProductArchive(
   () => props.companyId,
@@ -396,9 +394,10 @@ const allUsages = computed(() => [
 ]);
 const commonReplacementOptions = computed(() => {
   const activeUsages = plan.value?.activeUsages ?? [];
-  if (!activeUsages.length) return [];
+  const firstUsage = activeUsages[0];
+  if (!firstUsage) return [];
 
-  const allowedIds = new Set(activeUsages[0].replacements.map((replacement) => replacement.id));
+  const allowedIds = new Set(firstUsage.replacements.map((replacement) => replacement.id));
   for (const usage of activeUsages.slice(1)) {
     const usageIds = new Set(usage.replacements.map((replacement) => replacement.id));
     for (const id of allowedIds) {
@@ -406,7 +405,7 @@ const commonReplacementOptions = computed(() => {
     }
   }
 
-  return activeUsages[0].replacements.filter((replacement) => allowedIds.has(replacement.id));
+  return firstUsage.replacements.filter((replacement) => allowedIds.has(replacement.id));
 });
 const usageTypePrepositions = {
   INGREDIENT: "ингредиентах",
@@ -447,7 +446,9 @@ const canConfirm = computed(() => {
   if (mode.value === "DELETE_CHAIN") return confirmationName.value === plan.value.root.name;
   return false;
 });
-const basePath = computed(() => `/app/companies/${props.companyId}/venues/${props.venueId}`);
+const basePath = computed(() =>
+  venueRouteFromParams(String(route.params.companyId ?? ""), String(route.params.venueId ?? "")),
+);
 
 function handleCommonReplacementChange(nextId: string | null): void {
   commonReplacementId.value = nextId;
@@ -655,14 +656,6 @@ async function loadPlan(): Promise<void> {
   } finally {
     loadingPlan.value = false;
   }
-}
-
-async function retryPlan(): Promise<void> {
-  if (busy.value || loadingPlan.value) return;
-  visible.value = false;
-  plan.value = null;
-  await loadPlan();
-  visible.value = true;
 }
 </script>
 

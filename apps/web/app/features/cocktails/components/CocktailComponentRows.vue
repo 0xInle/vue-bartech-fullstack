@@ -134,7 +134,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref } from "vue";
+import { computed, nextTick, ref, type ComponentPublicInstance } from "vue";
 import IngredientSelector from "~/features/products/components/IngredientSelector.vue";
 import LocalIngredientCreateForm from "~/features/products/components/LocalIngredientCreateForm.vue";
 import {
@@ -190,8 +190,9 @@ const availableUnits = computed(() =>
   props.units.filter((unit) => unit.code !== "spray" && unit.code !== "bar-spoon"),
 );
 
-function setUnitSelectRef(index: number, instance: PrimeVueOverlayRef | null): void {
-  if (instance) unitSelectRefs.set(index, instance);
+function setUnitSelectRef(index: number, instance: Element | ComponentPublicInstance | null): void {
+  if (instance && "$el" in instance)
+    unitSelectRefs.set(index, instance as unknown as PrimeVueOverlayRef);
   else unitSelectRefs.delete(index);
 }
 
@@ -269,6 +270,7 @@ function assignCreatedIngredient(index: number, product: ProductCreated): void {
       venueId: product.venueId,
       scope: "VENUE",
       matchReason: "EXACT_NAME",
+      workflowStatus: null,
       brand: null,
       categoryCode: null,
       strength: null,

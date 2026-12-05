@@ -151,7 +151,7 @@ function handleShow(): void {
 }
 
 function hideSuggestions(): void {
-  autoComplete.value?.hide();
+  autoComplete.value?.hide?.();
 }
 
 defineExpose({ hideSuggestions });

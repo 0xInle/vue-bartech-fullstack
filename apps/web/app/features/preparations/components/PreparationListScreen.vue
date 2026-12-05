@@ -234,7 +234,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from "vue";
-import { useRoute } from "vue-router";
+import { useRoute, type LocationQueryRaw } from "vue-router";
 import WorkspaceShell from "~/features/workspace/components/WorkspaceShell.vue";
 import { useVenueWorkspace } from "~/features/workspace/composables/useVenueWorkspace";
 import PreparationFormDrawer from "./PreparationFormDrawer.vue";
@@ -247,6 +247,7 @@ import InputIcon from "primevue/inputicon";
 import ArchiveActionButton from "~/features/archive/components/ArchiveActionButton.vue";
 import PermanentDeleteActionButton from "~/features/archive/components/PermanentDeleteActionButton.vue";
 import { paginatorCurrentPageReportTemplate, responsivePaginatorTemplate } from "~/utils/paginator";
+import { venueRouteFromParams } from "~/utils/workspace-route";
 
 const props = defineProps<{ preparationId?: string }>();
 const route = useRoute();
@@ -254,6 +255,9 @@ const { currentUser, errorMessage, loading, switchWorkspace, workspace, workplac
   useVenueWorkspace();
 const companyId = computed(() => workspace.value?.company.id ?? "");
 const venueId = computed(() => workspace.value?.venue.id ?? "");
+const basePath = computed(() =>
+  venueRouteFromParams(String(route.params.companyId ?? ""), String(route.params.venueId ?? "")),
+);
 const {
   categoryCode,
   first,
@@ -380,9 +384,7 @@ const tablePt = {
 const columnPt = computed(() => ({
   bodyCell: { style: { paddingBlock: "0.375rem" } },
 }));
-const listPath = computed(
-  () => `/app/companies/${companyId.value}/venues/${venueId.value}/preparations`,
-);
+const listPath = computed(() => `${basePath.value}/preparations`);
 function preparationLocation(id: string) {
   return { path: listPath.value, query: { ...route.query, preparation: id } };
 }
@@ -416,7 +418,7 @@ function handlePreparationCreated(): void {
 }
 async function openPreparationForEdit(id: string): Promise<void> {
   if (!canManage.value) return;
-  const query = { ...route.query, editPreparation: id };
+  const query: LocationQueryRaw = { ...route.query, editPreparation: id };
   if (props.preparationId) query.preparation = id;
   await navigateTo({ path: listPath.value, query });
 }

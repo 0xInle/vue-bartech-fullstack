@@ -48,8 +48,8 @@
             :closable="false"
             :pt="compactMessagePt"
           >
-            Не удалось загрузить объявления.
-            <Button label="Повторить" size="small" text @click="announcementsQuery.refetch()" />
+            Не удалось загрузить объявления. Перезагрузите страницу. Если ошибка повторится,
+            обратитесь в техподдержку.
           </Message>
           <LoadingIndicator v-else-if="announcementsQuery.isLoading.value" />
           <p

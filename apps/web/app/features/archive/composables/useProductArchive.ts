@@ -13,9 +13,13 @@ import {
 } from "@bartech/api-client";
 import type { ProductAnalyticsEventDto } from "@bartech/api-client";
 import type {
+  ProductsControllerListArchiveType,
   productsControllerGetArchiveCardResponse200,
   productsControllerGetArchiveRestorePlanResponse200,
   productsControllerListArchiveResponse200,
+  productsControllerGetArchivePlanResponse200,
+  productsControllerPermanentDeletePlanResponse200,
+  productsControllerListLocalIngredientsResponse200,
   productsControllerArchiveProductResponse409,
   ProductsControllerArchiveProductMutationBody,
   productsControllerPermanentDeleteProductResponse409,
@@ -28,9 +32,7 @@ import { useProductAnalytics } from "~/features/analytics/composables/useProduct
 
 export type ArchiveCard = productsControllerGetArchiveCardResponse200["data"];
 export type ArchivePlan = productsControllerGetArchiveRestorePlanResponse200["data"];
-export type ProductArchivePlan = Awaited<
-  ReturnType<typeof productsControllerGetArchivePlan>
->["data"];
+export type ProductArchivePlan = productsControllerGetArchivePlanResponse200["data"];
 export type ArchiveItem = productsControllerListArchiveResponse200["data"][number];
 export type RestoreInput = ProductsControllerRestoreProductMutationBody;
 export type ProductAnalyticsType = NonNullable<ProductAnalyticsEventDto["productType"]>;
@@ -41,12 +43,9 @@ type ArchiveProblem = productsControllerArchiveProductResponse409["data"] & {
 type PermanentDeleteProblem = productsControllerPermanentDeleteProductResponse409["data"] & {
   detail?: string;
 };
-export type PermanentDeletePlan = Awaited<
-  ReturnType<typeof productsControllerPermanentDeletePlan>
->["data"];
-export type LocalIngredient = Awaited<
-  ReturnType<typeof productsControllerListLocalIngredients>
->["data"]["items"][number];
+export type PermanentDeletePlan = productsControllerPermanentDeletePlanResponse200["data"];
+export type LocalIngredient =
+  productsControllerListLocalIngredientsResponse200["data"]["items"][number];
 
 export class ArchiveRequestError extends Error {
   constructor(readonly problem: ArchiveProblem) {
@@ -79,7 +78,7 @@ export function useProductArchive(
 
   function list(
     query: MaybeRefOrGetter<string>,
-    type: MaybeRefOrGetter<ArchiveItem["type"] | undefined>,
+    type: MaybeRefOrGetter<ProductsControllerListArchiveType | undefined>,
   ) {
     return useQuery({
       queryKey: computed(() => [

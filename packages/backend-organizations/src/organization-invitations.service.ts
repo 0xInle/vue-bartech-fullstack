@@ -5,10 +5,12 @@ import {
   Inject,
   Injectable,
 } from "@nestjs/common";
+import { randomUUID } from "node:crypto";
 import { DATABASE_CLIENT, Prisma, PrismaClient } from "@bartech/database";
 import { PermissionService, type WorkspaceRole } from "./permissions/permission.service.js";
 import { canOpenAdditionalVenue } from "./venue-opening-authority.js";
 import {
+  createVenueSlug,
   normalizeName,
   normalizeVenueName,
   type VenueInviteRole,
@@ -365,8 +367,15 @@ export class OrganizationInvitationsService {
     if (existingVenue) {
       throw new ConflictException("В компании уже есть заведение с таким названием");
     }
+    const venueId = randomUUID();
     const venue = await transaction.venue.create({
-      data: { companyId: input.companyId, name, nameNormalized },
+      data: {
+        id: venueId,
+        companyId: input.companyId,
+        name,
+        nameNormalized,
+        slug: await createVenueSlug(transaction, input.companyId, name, venueId),
+      },
     });
     await transaction.venueMembership.create({
       data: {

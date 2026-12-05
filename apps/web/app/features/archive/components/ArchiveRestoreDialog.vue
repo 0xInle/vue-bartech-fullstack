@@ -19,8 +19,13 @@
       :closable="false"
       :pt="compactMessagePt"
       class="mb-3"
-      >{{ errorMessage }}</Message
     >
+      {{ errorMessage }}
+      <p v-if="!plan" class="mt-1">
+        Восстановление не выполнено. Закройте окно и откройте восстановление снова, чтобы получить
+        актуальный план.
+      </p>
+    </Message>
     <Message
       v-if="planChanged || warningMessage"
       severity="warn"
@@ -74,7 +79,11 @@
             body-class="px-2"
           >
             <template #body="{ data }">
-              <Tag :value="productTypeLabels[data.type]" severity="secondary" :pt="compactTagPt" />
+              <Tag
+                :value="productTypeLabels[data.type as keyof typeof productTypeLabels]"
+                severity="secondary"
+                :pt="compactTagPt"
+              />
             </template>
           </Column>
           <Column v-if="conflictingProducts.length" header="Новое название">
@@ -90,7 +99,10 @@
                     :disabled="busy"
                   />
                   <label :for="`restore-name-${data.id}`" class="text-xs">
-                    Новое название · {{ productTypeLabels[data.type].toLowerCase() }}
+                    Новое название ·
+                    {{
+                      productTypeLabels[data.type as keyof typeof productTypeLabels].toLowerCase()
+                    }}
                   </label>
                 </FloatLabel>
               </div>
@@ -109,14 +121,7 @@
         @click="visible = false"
       />
       <Button
-        v-if="!plan && !loadingPlan"
-        label="Повторить проверку"
-        size="small"
-        :disabled="busy || loadingPlan"
-        @click="retryPlan"
-      />
-      <Button
-        v-else
+        v-if="plan"
         label="Восстановить"
         size="small"
         :loading="busy"
@@ -139,6 +144,7 @@ import {
 import { activeProductPath, productTypeLabels } from "../product-links";
 import { compactMessagePt } from "~/utils/primevue-message";
 import { useToast } from "primevue/usetoast";
+import { venueRouteFromParams } from "~/utils/workspace-route";
 
 const props = defineProps<{
   companyId: string;
@@ -147,6 +153,7 @@ const props = defineProps<{
   productType: ProductAnalyticsType;
   stayOnPage?: boolean;
 }>();
+const route = useRoute();
 const emit = defineEmits<{ restored: [productId: string] }>();
 const toast = useToast();
 const visible = ref(false);
@@ -247,14 +254,6 @@ async function open() {
   visible.value = true;
 }
 
-async function retryPlan() {
-  if (busy.value || loadingPlan.value) return;
-  visible.value = false;
-  resetForm();
-  await load();
-  visible.value = true;
-}
-
 watch(
   [newNames, lateConflictIds],
   () => {
@@ -283,7 +282,10 @@ async function submit() {
       } satisfies RestoreInput,
       props.productType,
     );
-    const base = `/app/companies/${props.companyId}/venues/${props.venueId}`;
+    const base = venueRouteFromParams(
+      String(route.params.companyId ?? ""),
+      String(route.params.venueId ?? ""),
+    );
     const path = activeProductPath(base, currentPlan.root);
     toast.add({ severity: "success", summary: "Продукт восстановлен.", life: 3000 });
     visible.value = false;
@@ -303,7 +305,8 @@ async function submit() {
       } else {
         planChanged.value = false;
         plan.value = null;
-        errorMessage.value = "Не удалось обновить план восстановления. Повторите проверку.";
+        errorMessage.value =
+          "Не удалось обновить план восстановления. Закройте окно и откройте восстановление снова.";
       }
     } else if (
       error instanceof ArchiveRequestError &&

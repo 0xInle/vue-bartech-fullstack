@@ -347,7 +347,7 @@ const referencesQuery = useQuery({
   retry: false,
   queryFn: async ({ signal }) =>
     requestApi<productsControllerGetReferencesResponse200["data"]>(
-      await productsControllerGetReferences(
+      productsControllerGetReferences(
         companyId.value,
         venueId.value,
         { credentials: "include", signal },
@@ -373,7 +373,7 @@ async function createLocalIngredient(input: ProductsControllerCreateIngredientMu
   try {
     await identity.refreshCsrf();
     const created = await requestApi(
-      await productsControllerCreateIngredient(
+      productsControllerCreateIngredient(
         companyId.value,
         venueId.value,
         input,
@@ -420,7 +420,7 @@ async function saveRename(): Promise<void> {
   try {
     await identity.refreshCsrf();
     await requestApi(
-      await productsControllerUpdateLocalIngredientName(
+      productsControllerUpdateLocalIngredientName(
         companyId.value,
         venueId.value,
         editingIngredient.value.id,

@@ -270,6 +270,7 @@ import IconField from "primevue/iconfield";
 import ArchiveActionButton from "~/features/archive/components/ArchiveActionButton.vue";
 import PermanentDeleteActionButton from "~/features/archive/components/PermanentDeleteActionButton.vue";
 import { paginatorCurrentPageReportTemplate, responsivePaginatorTemplate } from "~/utils/paginator";
+import { venueRouteFromParams } from "~/utils/workspace-route";
 
 const props = defineProps<{ cocktailId?: string }>();
 const route = useRoute();
@@ -376,7 +377,11 @@ const paginatorPt = {
 
 function cocktailPath(cocktailId: string) {
   return {
-    path: `/app/companies/${companyId.value}/venues/${venueId.value}/cocktails`,
+    path: venueRouteFromParams(
+      String(route.params.companyId ?? ""),
+      String(route.params.venueId ?? ""),
+      "cocktails",
+    ),
     query: { ...route.query, cocktail: cocktailId },
   };
 }
@@ -386,7 +391,11 @@ async function handleCardVisibilityChange(visible: boolean): Promise<void> {
   const query = { ...route.query };
   delete query.cocktail;
   await navigateTo({
-    path: `/app/companies/${companyId.value}/venues/${venueId.value}/cocktails`,
+    path: venueRouteFromParams(
+      String(route.params.companyId ?? ""),
+      String(route.params.venueId ?? ""),
+      "cocktails",
+    ),
     query,
   });
 }

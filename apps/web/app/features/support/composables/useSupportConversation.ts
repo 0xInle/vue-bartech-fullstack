@@ -93,5 +93,5 @@ export function useSupportConversation(requestId: Ref<string>, enabled: Ref<bool
 
 export async function readResponse<T>(response: Response): Promise<T> {
   const data = await response.json();
-  return requestApi<T>({ status: response.status, data });
+  return requestApi<T>(Promise.resolve({ status: response.status, data }));
 }

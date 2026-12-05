@@ -67,7 +67,7 @@ export function useSupportRequests() {
       credentials: "include",
       headers: { "x-csrf-token": csrf.token },
     });
-    await requestApi({ status: response.status, data: await response.json() });
+    await requestApi(Promise.resolve({ status: response.status, data: await response.json() }));
     await queryClient.invalidateQueries({ queryKey: ["support-messages"] });
   }
 

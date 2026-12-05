@@ -245,6 +245,7 @@ import { useProductArchive } from "../composables/useProductArchive";
 import { activeProductPath, productTypeLabels } from "../product-links";
 import ArchiveRestoreDialog from "./ArchiveRestoreDialog.vue";
 import PermanentDeleteActionButton from "./PermanentDeleteActionButton.vue";
+import { venueRoute } from "~/utils/workspace-route";
 
 const props = defineProps<{
   visible: boolean;
@@ -268,7 +269,7 @@ const canManageArchive = computed(() =>
 const canDeletePermanently = computed(() =>
   props.workspace.permissions.includes("delete_products_permanently"),
 );
-const basePath = computed(() => `/app/companies/${companyId.value}/venues/${venueId.value}`);
+const basePath = computed(() => venueRoute(props.workspace));
 const compactTagPt = {
   root: { style: { fontSize: "0.75rem", padding: "0.125rem 0.375rem" } },
   label: { style: { fontWeight: "400" } },

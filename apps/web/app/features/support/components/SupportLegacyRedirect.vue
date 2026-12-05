@@ -11,6 +11,7 @@
 <script setup lang="ts">
 import { compactMessagePt } from "~/utils/primevue-message";
 import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow";
+import { findWorkspaceByRoute, venueRoute } from "~/utils/workspace-route";
 
 const route = useRoute();
 const identity = useIdentityFlow();
@@ -23,14 +24,12 @@ onMounted(async () => {
   }
   const queryCompanyId = singleQuery(route.query.companyId);
   const queryVenueId = singleQuery(route.query.venueId);
-  const requested = identity.currentUser.value?.workplaces.find(
-    ({ company, venue }) => company.id === queryCompanyId && venue.id === queryVenueId,
-  );
   const workplaces = identity.currentUser.value?.workplaces ?? [];
+  const requested = findWorkspaceByRoute(queryCompanyId, queryVenueId, workplaces);
   const destination = requested ?? (workplaces.length === 1 ? workplaces[0] : null);
   if (destination) {
     await navigateTo({
-      path: `/app/companies/${destination.company.id}/venues/${destination.venue.id}/support`,
+      path: venueRoute(destination, "support"),
       replace: true,
     });
     return;

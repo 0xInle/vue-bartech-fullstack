@@ -148,7 +148,7 @@ async function save(): Promise<void> {
     selectedValue.value = created.id;
     resetCreateForm();
     await nextTick();
-    select.value?.hide();
+    select.value?.hide?.();
   } catch (error) {
     errorMessage.value = error instanceof Error ? error.message : "Не удалось добавить вариант.";
   } finally {

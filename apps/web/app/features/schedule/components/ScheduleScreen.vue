@@ -361,7 +361,7 @@
         </span>
       </div>
       <Divider layout="vertical" class="!mx-0 !my-0 self-stretch" />
-      <span>Cmd/Ctrl + клик — выбрать ячейки для массового редактирования</span>
+      <span>Cmd | Ctrl + клик — выбрать ячейки для массового редактирования</span>
     </div>
 
     <Drawer
@@ -396,7 +396,7 @@
             <Select
               v-model="draftShiftCode"
               input-id="schedule-shift-type"
-              :options="allShiftTypes"
+              :options="[...allShiftTypes]"
               option-label="label"
               option-value="value"
               size="small"
@@ -533,11 +533,8 @@
       }"
       :draggable="false"
     >
-      <template #header="{ class: titleClass }">
-        <div
-          id="schedule-cell-dialog-title"
-          :class="[titleClass, 'flex min-w-0 flex-1 items-center gap-2']"
-        >
+      <template #header>
+        <div id="schedule-cell-dialog-title" class="flex min-w-0 flex-1 items-center gap-2">
           <span v-if="bulkEditMode" class="min-w-0 truncate text-base font-semibold">
             Изменить выбранные ячейки
           </span>
@@ -912,12 +909,14 @@
                   class="flex flex-nowrap justify-end gap-1.5"
                 >
                   <Tag
-                    :value="generationAssignments[data.membershipId].templateName"
+                    :value="generationAssignments[data.membershipId]?.templateName"
                     severity="secondary"
                     :pt="compactTagPt"
                   />
                   <Tag
-                    :value="formatShortDate(generationAssignments[data.membershipId].startDate)"
+                    :value="
+                      formatShortDate(generationAssignments[data.membershipId]?.startDate ?? '')
+                    "
                     severity="secondary"
                     :pt="compactTagPt"
                   />
@@ -1948,7 +1947,7 @@ function createPreviewMonth(selectedYear: number, selectedMonth: number): Schedu
           "MORNING",
           null,
         ];
-        const code = sequence[(dayIndex + employee.start) % sequence.length];
+        const code = sequence[(dayIndex + employee.start) % sequence.length] ?? null;
         const statusRoll = (dayIndex * 7 + index * 11) % 23;
         const value: ScheduleValue | null =
           code !== null
@@ -2459,8 +2458,8 @@ function openCell(row: ScheduleRow, index: number): void {
   bulkEditMode.value = false;
   activeRow.value = row;
   activeCellIndex.value = index;
-  const value = row.cells[index].value;
-  initializeCellEditor(value);
+  const value = row.cells[index]?.value;
+  initializeCellEditor(value ?? null);
   savedValueSignature.value = value ? editValueSignature.value : null;
   commentText.value = "";
   error.value = "";
@@ -2712,8 +2711,9 @@ function saveBulkEdit(): void {
   const status =
     choice === "VACATION" || choice === "SICK_LEAVE" || choice === "NO_SHOW" ? choice : null;
   const isShift = allShiftTypes.some((shift) => shift.value === choice);
-  const cells = bulkEditTargets.value.map((key) => {
+  const cells = bulkEditTargets.value.flatMap((key) => {
     const [membershipId, date] = key.split(":");
+    if (!membershipId || !date) return [];
     return {
       membershipId,
       date,
@@ -2857,6 +2857,7 @@ function generateSchedule(): void {
     return;
   }
   void run(async () => {
+    const membershipIds = assignments.map(({ membershipId }) => membershipId);
     const body = {
       year: generationYear.value,
       month: generationMonth.value,
@@ -2889,17 +2890,7 @@ function generateSchedule(): void {
         target = createPreviewMonth(generationYear.value, generationMonth.value);
         previewMonths.set(key, target);
       }
-      previewApplySchedule(
-        target,
-        assignments.map((item) => ({
-          membershipId: item.membershipId,
-          templateId: item.templateId,
-          versionId: item.templateVersionId,
-          anchor: item.cycleAnchorDate,
-          applyFrom: item.applyFromDate,
-        })),
-        false,
-      );
+      previewApplySchedule(target, assignments, false);
     } else await schedule.generate(body);
     closeGenerate();
   });
@@ -3023,7 +3014,10 @@ function prepareExtension(): void {
 function extendSelectedSchedule(): void {
   if (!isExtensionPrepared.value || !preparedExtension.value) return;
   const { period, membershipIds } = preparedExtension.value;
-  const [targetYear, targetMonth] = period.split("-").map(Number);
+  const [yearText, monthText] = period.split("-");
+  if (!yearText || !monthText) return;
+  const targetYear = Number(yearText);
+  const targetMonth = Number(monthText);
   if (!membershipIds.length) return;
   void run(async () => {
     if (previewMode.value) {
@@ -3149,10 +3143,15 @@ function compactEmployeeName(fullName: string): string {
   if (nameParts.length < 2) return fullName;
 
   const surname = nameParts.pop()!;
-  return `${nameParts.join(" ")} ${surname[0].toLocaleUpperCase("ru-RU")}.`;
+  const initial = surname[0];
+  return initial ? `${nameParts.join(" ")} ${initial.toLocaleUpperCase("ru-RU")}.` : fullName;
 }
 function formatCellDayMonth(value: string): string {
-  const [yearValue, monthValue, dayValue] = value.split("-").map(Number);
+  const [yearText, monthText, dayText] = value.split("-");
+  if (!yearText || !monthText || !dayText) return value;
+  const yearValue = Number(yearText);
+  const monthValue = Number(monthText);
+  const dayValue = Number(dayText);
   return new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "short" }).format(
     new Date(yearValue, monthValue - 1, dayValue),
   );

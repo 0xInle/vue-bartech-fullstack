@@ -65,9 +65,9 @@
         >
           <template #body="{ data }">
             <Tag
-              v-if="data.workflowStatus"
-              :value="workflowStatusLabels[data.workflowStatus]"
-              :severity="workflowStatusSeverities[data.workflowStatus]"
+              v-if="workflowStatusLabel(data.workflowStatus)"
+              :value="workflowStatusLabel(data.workflowStatus)"
+              :severity="workflowStatusSeverity(data.workflowStatus)"
               :pt="compactTagPt"
             />
           </template>
@@ -150,6 +150,14 @@ const workflowStatusSeverities: Record<WorkflowStatus, "success" | "warn"> = {
   ACTIVE: "success",
   IN_DEVELOPMENT: "warn",
 };
+function workflowStatusLabel(value: unknown): string | undefined {
+  return value === "ACTIVE" || value === "IN_DEVELOPMENT" ? workflowStatusLabels[value] : undefined;
+}
+function workflowStatusSeverity(value: unknown): "success" | "warn" | undefined {
+  return value === "ACTIVE" || value === "IN_DEVELOPMENT"
+    ? workflowStatusSeverities[value]
+    : undefined;
+}
 
 watch(
   () => props.items,

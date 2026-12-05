@@ -23,7 +23,7 @@
             <MultiSelect
               v-model="types"
               input-id="export-type-filter"
-              :options="typeOptions"
+              :options="[...typeOptions]"
               option-label="label"
               option-value="value"
               size="small"
@@ -82,8 +82,8 @@
         :pt="compactMessagePt"
         class="mt-5"
       >
-        Не удалось загрузить продукцию. Проверьте доступ и повторите попытку.
-        <Button label="Повторить" size="small" text @click="productsQuery.refetch()" />
+        Не удалось загрузить продукцию. Перезагрузите страницу. Если ошибка повторится, обратитесь в
+        техподдержку.
       </Message>
       <div v-else-if="productsQuery.isLoading.value" class="mt-5">
         <LoadingIndicator screen />
@@ -189,6 +189,7 @@ import IconField from "primevue/iconfield";
 import InputIcon from "primevue/inputicon";
 import ProductExportProgressDialog from "./ProductExportProgressDialog.vue";
 import { paginatorCurrentPageReportTemplate, responsivePaginatorTemplate } from "~/utils/paginator";
+import { venueRouteFromParams } from "~/utils/workspace-route";
 
 const props = defineProps<{
   companyId: string;
@@ -215,9 +216,9 @@ const typeOptions = [
   { label: "Гарниры", value: "GARNISH" },
 ] as const;
 const statusOptions = computed<{ label: string; value: ExportProductStatus }[]>(() => [
-  { label: "Активен", value: "ACTIVE" },
-  { label: "Проработка", value: "IN_DEVELOPMENT" },
-  ...(canViewArchive.value ? [{ label: "В архиве", value: "ARCHIVED" }] : []),
+  { label: "Активен", value: "ACTIVE" as const },
+  { label: "Проработка", value: "IN_DEVELOPMENT" as const },
+  ...(canViewArchive.value ? [{ label: "В архиве", value: "ARCHIVED" as const }] : []),
 ]);
 const compactTagPt = {
   root: { style: { fontSize: "0.75rem", padding: "0.125rem 0.375rem" } },
@@ -484,7 +485,13 @@ function closeExportDialog(): void {
   exportDialogError.value = "";
   currentExportId.value = "";
   if (props.exportId) {
-    void navigateTo(`/app/companies/${props.companyId}/venues/${props.venueId}/exports`);
+    void navigateTo(
+      venueRouteFromParams(
+        String(route.params.companyId ?? ""),
+        String(route.params.venueId ?? ""),
+        "exports",
+      ),
+    );
   }
 }
 
@@ -508,7 +515,7 @@ function productStatusSeverity(product: ExportProduct): "success" | "warn" | "se
     ACTIVE: "success",
     IN_DEVELOPMENT: "warn",
     ARCHIVED: "secondary",
-  }[productStatus(product)];
+  }[productStatus(product)] as "success" | "warn" | "secondary";
 }
 
 function productTypeLabel(productType: ProductType): string {

@@ -71,7 +71,7 @@
         <li v-for="company in companies" :key="company.id" class="py-3 first:pt-0 last:pb-0">
           <p class="font-medium">{{ company.name }}</p>
           <NuxtLink
-            :to="`/app/companies/${company.id}`"
+            :to="companyRoute(company)"
             class="mt-1 inline-block text-sm text-emerald-700 hover:underline"
           >
             Добавить заведение
@@ -110,6 +110,7 @@
 
 <script setup lang="ts">
 import type { CompanySummary, Workspace } from "~/types/user-workspaces";
+import { companyRoute } from "~/utils/workspace-route";
 
 defineOptions({ name: "AccountProfilePanel" });
 

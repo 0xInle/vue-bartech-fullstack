@@ -132,7 +132,7 @@ export class IdentityController {
       user: result.user,
       company: result.company,
       venue: result.venue,
-      redirectTo: `/app/companies/${result.company.id}/venues/${result.venue.id}`,
+      redirectTo: `/app/companies/${result.company.slug}/venues/${result.venue.slug}`,
     };
   }
 

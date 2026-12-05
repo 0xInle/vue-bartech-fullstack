@@ -86,7 +86,7 @@
             >
               <template #body="{ data }">
                 <Tag
-                  :value="productTypeLabels[data.type]"
+                  :value="productTypeLabels[data.type as keyof typeof productTypeLabels]"
                   severity="secondary"
                   :pt="compactTagPt"
                 />
@@ -131,6 +131,7 @@
 <script setup lang="ts">
 import { computed, watch } from "vue";
 import type { DataTableRowClickEvent } from "primevue/datatable";
+import type { ProductsControllerListArchiveType } from "@bartech/api-client";
 import type { LocationQueryRaw } from "vue-router";
 import WorkspaceShell from "~/features/workspace/components/WorkspaceShell.vue";
 import { useVenueWorkspace } from "~/features/workspace/composables/useVenueWorkspace";
@@ -141,16 +142,19 @@ import { compactMessagePt } from "~/utils/primevue-message";
 import IconField from "primevue/iconfield";
 import InputIcon from "primevue/inputicon";
 import { paginatorCurrentPageReportTemplate, responsivePaginatorTemplate } from "~/utils/paginator";
+import { venueRouteFromParams } from "~/utils/workspace-route";
 
 const props = defineProps<{ selectedProductId?: string }>();
 const { pageSize, pageSizeOptions, setPageSize } = usePageSizePreference();
 const { currentUser, errorMessage, loading, switchWorkspace, workspace, workplaces } =
   useVenueWorkspace();
+const route = useRoute();
 const companyId = computed(() => workspace.value?.company.id ?? "");
 const venueId = computed(() => workspace.value?.venue.id ?? "");
-const basePath = computed(() => `/app/companies/${companyId.value}/venues/${venueId.value}`);
+const basePath = computed(() =>
+  venueRouteFromParams(String(route.params.companyId ?? ""), String(route.params.venueId ?? "")),
+);
 const listPath = computed(() => `${basePath.value}/archive`);
-const route = useRoute();
 const router = useRouter();
 const typeOptions = Object.entries(productTypeLabels)
   .filter(([value]) => value !== "INGREDIENT")
@@ -164,12 +168,12 @@ const query = computed({
   get: () => (typeof route.query.query === "string" ? route.query.query : ""),
   set: (value: string) => updateQuery({ query: value || undefined, page: undefined }),
 });
-const type = computed({
+const type = computed<ProductsControllerListArchiveType | undefined>({
   get: () =>
     typeOptions.some((item) => item.value === route.query.type)
-      ? (route.query.type as ArchiveItem["type"])
+      ? (route.query.type as ProductsControllerListArchiveType)
       : undefined,
-  set: (value: ArchiveItem["type"] | null | undefined) =>
+  set: (value: ProductsControllerListArchiveType | null | undefined) =>
     updateQuery({ type: value || undefined, page: undefined }),
 });
 const { list } = useProductArchive(companyId, venueId);

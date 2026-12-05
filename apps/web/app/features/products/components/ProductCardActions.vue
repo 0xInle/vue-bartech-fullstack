@@ -131,6 +131,7 @@ import Popover from "primevue/popover";
 import ArchiveActionButton from "~/features/archive/components/ArchiveActionButton.vue";
 import PermanentDeleteActionButton from "~/features/archive/components/PermanentDeleteActionButton.vue";
 import ExportActionButton from "~/features/exports/components/ExportActionButton.vue";
+import { venueRouteFromParams } from "~/utils/workspace-route";
 
 const props = defineProps<{
   companyId: string;
@@ -150,6 +151,7 @@ const emit = defineEmits<{
   deleted: [productId: string];
 }>();
 const actionsPopover = ref<InstanceType<typeof Popover> | null>(null);
+const route = useRoute();
 const popoverVisible = ref(false);
 const archiveDialogActive = ref(false);
 const hasPrimaryActions = computed(
@@ -158,7 +160,11 @@ const hasPrimaryActions = computed(
 const hasSecondaryActions = computed(() => props.canExport || props.canViewHistory);
 const hasActions = computed(() => hasPrimaryActions.value || hasSecondaryActions.value);
 const historyLocation = computed(() => ({
-  path: `/app/companies/${props.companyId}/venues/${props.venueId}/history`,
+  path: venueRouteFromParams(
+    String(route.params.companyId ?? ""),
+    String(route.params.venueId ?? ""),
+    "history",
+  ),
   query: { entityType: "PRODUCT", entityId: props.productId },
 }));
 

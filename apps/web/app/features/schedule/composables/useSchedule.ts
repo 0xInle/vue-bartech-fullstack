@@ -225,7 +225,7 @@ export function useSchedule(
           body: JSON.stringify(body),
         },
       );
-      return response;
+      return { status: response.status, data: await response.json() };
     });
   const saveShiftSettings = (settings: Array<Omit<ScheduleShiftSetting, "id"> & { id?: string }>) =>
     mutate<unknown>(() =>
@@ -285,7 +285,7 @@ export function useScheduleMonthQuery(
   options: { keepPreviousData?: boolean } = {},
 ) {
   const identity = useIdentityFlow();
-  const monthQuery = useQuery({
+  const monthQuery = useQuery<ScheduleMonth>({
     queryKey: computed(() => [
       "schedule",
       toValue(companyId),

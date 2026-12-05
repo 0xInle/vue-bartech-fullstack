@@ -200,6 +200,7 @@ import { useIdentityFlow } from "~/features/identity/composables/useIdentityFlow
 import ClosureExportPicker from "~/features/exports/components/ClosureExportPicker.vue";
 import { compactMessagePt } from "~/utils/primevue-message";
 import type { CompanySummary, Workspace } from "~/types/user-workspaces";
+import { companyRoute, venueRoute } from "~/utils/workspace-route";
 
 defineOptions({ name: "OrganizationLifecyclePanel" });
 
@@ -344,13 +345,11 @@ async function confirmSelfLeave(): Promise<void> {
     await identity.loadSession();
     const nextWorkspace = identity.currentUser.value?.workplaces[0];
     if (nextWorkspace) {
-      await navigateTo(
-        `/app/companies/${nextWorkspace.company.id}/venues/${nextWorkspace.venue.id}`,
-      );
+      await navigateTo(venueRoute(nextWorkspace));
       return;
     }
     const nextCompany = identity.currentUser.value?.companies[0];
-    await navigateTo(nextCompany ? `/app/companies/${nextCompany.id}` : "/");
+    await navigateTo(nextCompany ? companyRoute(nextCompany) : "/");
   } catch (error) {
     selfLeaveError.value =
       error instanceof Error ? error.message : "Не удалось покинуть заведение. Попробуйте ещё раз.";

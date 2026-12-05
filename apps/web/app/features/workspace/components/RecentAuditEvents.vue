@@ -26,8 +26,8 @@
           <LoadingIndicator v-if="historyQuery.isLoading.value" />
           <div v-else-if="historyQuery.isError.value" class="p-1">
             <Message severity="error" :closable="false" :pt="compactMessagePt">
-              Историю не удалось загрузить.
-              <Button label="Повторить" size="small" text @click="historyQuery.refetch()" />
+              Последние изменения не удалось загрузить. Перезагрузите страницу. Если ошибка
+              повторится, обратитесь в техподдержку.
             </Message>
           </div>
           <p v-else-if="!events.length" class="text-xs text-color-secondary" aria-live="polite">

@@ -39,7 +39,7 @@
     <p v-else class="brand-description mt-4 text-sm">В этой компании пока нет заведений.</p>
     <NuxtLink
       v-if="!workplaces.length"
-      :to="`/app/companies/${company.id}`"
+      :to="companyRoute(company)"
       class="mt-4 inline-block text-sm font-medium text-primary"
     >
       Открыть управление компанией
@@ -80,6 +80,7 @@ import OpenVenueDialog from "./OpenVenueDialog.vue";
 import CompanyExitDialog from "./CompanyExitDialog.vue";
 import OrganizationLifecyclePanel from "./OrganizationLifecyclePanel.vue";
 import OrganizationVenueCard from "./OrganizationVenueCard.vue";
+import { companyRoute } from "~/utils/workspace-route";
 
 const props = withDefaults(
   defineProps<{

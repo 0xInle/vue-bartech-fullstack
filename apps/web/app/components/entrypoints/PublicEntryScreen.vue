@@ -79,17 +79,13 @@
               @click="workspacesVisible = true"
             />
             <Button
-              v-if="
-                !flow.identity.currentUser.value &&
-                flow.mode.value !== 'login' &&
-                flow.mode.value !== 'recover'
-              "
+              v-if="isLoginButtonVisible"
               type="button"
               label="Войти"
               size="small"
               severity="primary"
               variant="outlined"
-              :aria-expanded="flow.mode.value === 'login'"
+              :aria-expanded="isLoginExpanded"
               @click="flow.toggleMode('login')"
             />
           </div>
@@ -389,6 +385,13 @@ const isEntryPanelVisible = computed(
     Boolean(flow.notice.value) ||
     Boolean(flow.errorMessage.value),
 );
+const isLoginButtonVisible = computed(
+  () =>
+    !flow.identity.currentUser.value &&
+    flow.mode.value !== "login" &&
+    flow.mode.value !== "recover",
+);
+const isLoginExpanded = computed(() => flow.mode.value === "login");
 const isMobileWorkspaceLanding = computed(
   () =>
     Boolean(flow.identity.currentUser.value) &&
@@ -730,7 +733,7 @@ function handleViewportChange(event: MediaQueryListEvent): void {
   align-items: flex-start;
 }
 
-:global(.app-dark) .public-page {
+:global(.app-dark .public-page) {
   background: var(--p-surface-950);
 }
 </style>

@@ -3,10 +3,7 @@
     class="flex items-center justify-between gap-3 rounded-xl border p-4 shadow-sm"
     style="border-color: var(--p-content-border-color)"
   >
-    <NuxtLink
-      :to="`/app/companies/${workspace.company.id}/venues/${workspace.venue.id}`"
-      class="workspace-link min-w-0 flex-1"
-    >
+    <NuxtLink :to="route" class="workspace-link min-w-0 flex-1">
       <span class="brand-eyebrow block truncate text-xs font-semibold uppercase">
         {{ workspace.venue.name }}
       </span>
@@ -49,6 +46,7 @@
 
 <script setup lang="ts">
 import type { Workspace } from "~/types/user-workspaces";
+import { venueRoute } from "~/utils/workspace-route";
 import OrganizationLifecyclePanel from "./OrganizationLifecyclePanel.vue";
 
 const props = defineProps<{ workspace: Workspace }>();
@@ -60,4 +58,5 @@ const canLeaveVenue = computed(
     props.workspace.role === "senior_bartender" ||
     props.workspace.role === "bartender",
 );
+const route = computed(() => venueRoute(props.workspace));
 </script>

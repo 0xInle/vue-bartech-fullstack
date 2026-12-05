@@ -173,8 +173,18 @@ export class RegistrationService {
       await transaction.registrationAttempt.delete({ where: { id: attempt.id } });
       return {
         user: { id: user.id, email: user.email, fullName: attempt.fullName },
-        company: { id: workspace.company.id, name: workspace.company.name },
-        venue: { id: workspace.venue.id, name: workspace.venue.name },
+        company: {
+          id: workspace.company.id,
+          name: workspace.company.name,
+          slug: workspace.company.slug,
+          slugAliases: [],
+        },
+        venue: {
+          id: workspace.venue.id,
+          name: workspace.venue.name,
+          slug: workspace.venue.slug,
+          slugAliases: [],
+        },
       };
     });
     return { ...result, session: { token, expiresAt: sessionExpiry } satisfies TokenSession };

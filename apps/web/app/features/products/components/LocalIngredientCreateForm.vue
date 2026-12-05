@@ -186,7 +186,7 @@ function handleCategorySelectShow(): void {
 
 function selectCategory(code: string): void {
   categoryCode.value = code;
-  categorySelect.value?.hide();
+  categorySelect.value?.hide?.();
 }
 
 async function submit(): Promise<void> {

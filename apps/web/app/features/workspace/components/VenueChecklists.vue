@@ -48,8 +48,8 @@
             :closable="false"
             :pt="compactMessagePt"
           >
-            Не удалось загрузить чек-листы.
-            <Button label="Повторить" size="small" text @click="checklistsQuery.refetch()" />
+            Не удалось загрузить чек-листы. Перезагрузите страницу. Если ошибка повторится,
+            обратитесь в техподдержку.
           </Message>
           <LoadingIndicator v-else-if="checklistsQuery.isLoading.value" />
           <p v-else-if="!checklists.length" class="text-xs text-color-secondary" aria-live="polite">

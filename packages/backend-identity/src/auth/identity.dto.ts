@@ -168,6 +168,12 @@ export class CompanySummaryDto {
 
   @ApiProperty()
   name!: string;
+
+  @ApiProperty()
+  slug!: string;
+
+  @ApiProperty({ type: [String] })
+  slugAliases!: string[];
 }
 
 export class VenueSummaryDto {
@@ -176,6 +182,12 @@ export class VenueSummaryDto {
 
   @ApiProperty()
   name!: string;
+
+  @ApiProperty()
+  slug!: string;
+
+  @ApiProperty({ type: [String] })
+  slugAliases!: string[];
 }
 
 export class RegistrationCompleteResponseDto {

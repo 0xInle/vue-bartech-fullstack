@@ -141,6 +141,7 @@ import ProductCardActions from "~/features/products/components/ProductCardAction
 import type { Workspace } from "~/types/user-workspaces";
 import { usePreparations, type PreparationCardResponseDto } from "../composables/usePreparations";
 import { compactMessagePt } from "~/utils/primevue-message";
+import { venueRoute } from "~/utils/workspace-route";
 
 const props = defineProps<{
   visible: boolean;
@@ -196,6 +197,6 @@ function requestEdit(): void {
 }
 const sectionMarkerStyle = { backgroundColor: "var(--p-primary-color)" };
 function preparationPath(id: string): string {
-  return `/app/companies/${companyId.value}/venues/${venueId.value}/preparations/${id}`;
+  return venueRoute(props.workspace, `preparations/${id}`);
 }
 </script>

@@ -28,8 +28,8 @@
       </div>
       <LoadingIndicator v-if="analytics.query.isLoading.value" screen />
       <Message v-else-if="analytics.query.isError.value" severity="error" :closable="false">
-        Показатели не удалось загрузить. Проверьте доступ и повторите попытку.
-        <Button label="Повторить" size="small" text @click="analytics.query.refetch()" />
+        Не удалось загрузить показатели. Перезагрузите страницу. Если ошибка повторится, обратитесь
+        в техподдержку.
       </Message>
       <div v-else-if="data" class="space-y-6">
         <section class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-label="Основные показатели">

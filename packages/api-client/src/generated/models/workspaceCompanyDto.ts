@@ -9,4 +9,6 @@
 export interface WorkspaceCompanyDto {
   id: string;
   name: string;
+  slug: string;
+  slugAliases: string[];
 }

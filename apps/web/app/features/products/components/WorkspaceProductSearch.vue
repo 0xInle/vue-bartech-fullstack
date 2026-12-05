@@ -126,6 +126,7 @@ import type { PreparationCardResponseDto } from "~/features/preparations/composa
 import type { GarnishCardResponseDto } from "~/features/garnishes/composables/useGarnishes";
 import SearchFields from "./WorkspaceProductSearchFields.vue";
 import SearchResults from "./WorkspaceProductSearchResults.vue";
+import { venueRoute } from "~/utils/workspace-route";
 
 const props = withDefaults(defineProps<{ workspace: Workspace; mode?: "home" | "trigger" }>(), {
   mode: "trigger",
@@ -195,9 +196,7 @@ function selectResult(item: WorkspaceSearchItem): void {
     };
     const section = pathByType[item.type];
     if (!section) return;
-    void navigateTo(
-      `/app/companies/${props.workspace.company.id}/venues/${props.workspace.venue.id}/${section}/${item.id}`,
-    );
+    void navigateTo(venueRoute(props.workspace, `${section}/${item.id}`));
     drawerVisible.value = false;
     return;
   }

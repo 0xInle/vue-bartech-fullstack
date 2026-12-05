@@ -1303,6 +1303,48 @@
         ]
       }
     },
+    "/api/v1/organizations/workspaces/{companySlug}/venues/{venueSlug}": {
+      "get": {
+        "operationId": "OrganizationsController_resolveWorkspace",
+        "parameters": [
+          {
+            "name": "companySlug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "venueSlug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceSummaryDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Рабочее пространство не найдено или недоступно"
+          }
+        },
+        "summary": "Разрешить читаемый адрес доступного рабочего пространства",
+        "tags": [
+          "organizations"
+        ]
+      }
+    },
     "/api/v1/organizations": {
       "post": {
         "operationId": "OrganizationsController_create",
@@ -9267,11 +9309,22 @@
           },
           "name": {
             "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "slugAliases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
           "id",
-          "name"
+          "name",
+          "slug",
+          "slugAliases"
         ]
       },
       "VenueSummaryDto": {
@@ -9282,11 +9335,22 @@
           },
           "name": {
             "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "slugAliases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
           "id",
-          "name"
+          "name",
+          "slug",
+          "slugAliases"
         ]
       },
       "RegistrationCompleteResponseDto": {
@@ -9347,11 +9411,22 @@
           },
           "name": {
             "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "slugAliases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
           "id",
-          "name"
+          "name",
+          "slug",
+          "slugAliases"
         ]
       },
       "WorkspaceVenueDto": {
@@ -9362,11 +9437,22 @@
           },
           "name": {
             "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "slugAliases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
           "id",
-          "name"
+          "name",
+          "slug",
+          "slugAliases"
         ]
       },
       "WorkspaceSummaryDto": {

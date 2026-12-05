@@ -179,7 +179,7 @@ async function save(): Promise<void> {
     selectedIds.value = [...selectedIds.value, created.id];
     resetCreateForm();
     await nextTick();
-    multiSelect.value?.hide();
+    multiSelect.value?.hide?.();
   } catch (error) {
     errorMessage.value = error instanceof Error ? error.message : "Не удалось добавить категорию.";
   } finally {

@@ -454,7 +454,8 @@ const supportRequestsTablePt = {
     },
   },
   bodyRow: ({ context, props }: DataTablePassThroughMethodOptions) => {
-    const request = props.value[context.index] as SupportRequestResponseDto;
+    const request = props.value?.[context.index] as SupportRequestResponseDto | undefined;
+    if (!request) return { class: "cursor-pointer", tabindex: 0 };
 
     return {
       class: "cursor-pointer",

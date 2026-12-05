@@ -6,6 +6,10 @@ export default defineNuxtPlugin({
   enforce: "post",
   setup() {
     const primeVue = usePrimeVue();
-    primeVue.config.locale = { ...primeVue.config.locale, ...primeVueRussianLocale };
+    primeVue.config.locale = {
+      ...primeVue.config.locale,
+      ...primeVueRussianLocale,
+      fileSizeTypes: primeVueRussianLocale.fileSizeTypes,
+    };
   },
 });

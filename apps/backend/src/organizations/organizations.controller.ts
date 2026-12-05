@@ -1,4 +1,13 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Post, UseGuards } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Get,
+  NotFoundException,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  UseGuards,
+} from "@nestjs/common";
 import {
   ApiCreatedResponse,
   ApiNotFoundResponse,
@@ -467,6 +476,29 @@ export class OrganizationsController {
     return workspace;
   }
 
+  @Get("workspaces/:companySlug/venues/:venueSlug")
+  @UseGuards(SessionGuard)
+  @ApiOperation({ summary: "Разрешить читаемый адрес доступного рабочего пространства" })
+  @ApiParam({ name: "companySlug" })
+  @ApiParam({ name: "venueSlug" })
+  @ApiOkResponse({ type: WorkspaceSummaryDto })
+  @ApiNotFoundResponse({ description: "Рабочее пространство не найдено или недоступно" })
+  async resolveWorkspace(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param("companySlug") companySlug: string,
+    @Param("venueSlug") venueSlug: string,
+  ) {
+    const workspace = await this.organizations.findWorkspaceForUserBySlug(
+      user.id,
+      companySlug,
+      venueSlug,
+    );
+    if (!workspace?.permissions.includes("view_products")) {
+      throw new NotFoundException("Рабочее пространство не найдено");
+    }
+    return workspace;
+  }
+
   @Post()
   @ApiOperation({ summary: "Создать компанию и первое заведение для существующего пользователя" })
   @ApiCreatedResponse({
@@ -480,9 +512,19 @@ export class OrganizationsController {
       initialRole: body.initialRole,
     });
     return {
-      company: { id: result.company.id, name: result.company.name },
-      venue: { id: result.venue.id, name: result.venue.name },
-      redirectTo: `/app/companies/${result.company.id}/venues/${result.venue.id}`,
+      company: {
+        id: result.company.id,
+        name: result.company.name,
+        slug: result.company.slug,
+        slugAliases: [],
+      },
+      venue: {
+        id: result.venue.id,
+        name: result.venue.name,
+        slug: result.venue.slug,
+        slugAliases: [],
+      },
+      redirectTo: `/app/companies/${result.company.slug}/venues/${result.venue.slug}`,
     };
   }
 
@@ -508,9 +550,19 @@ export class OrganizationsController {
       body.initialRole,
     );
     return {
-      company: { id: result.company.id, name: result.company.name },
-      venue: { id: result.venue.id, name: result.venue.name },
-      redirectTo: `/app/companies/${result.company.id}/venues/${result.venue.id}`,
+      company: {
+        id: result.company.id,
+        name: result.company.name,
+        slug: result.company.slug,
+        slugAliases: [],
+      },
+      venue: {
+        id: result.venue.id,
+        name: result.venue.name,
+        slug: result.venue.slug,
+        slugAliases: [],
+      },
+      redirectTo: `/app/companies/${result.company.slug}/venues/${result.venue.slug}`,
     };
   }
 

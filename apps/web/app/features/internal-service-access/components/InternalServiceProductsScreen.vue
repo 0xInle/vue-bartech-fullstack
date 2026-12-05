@@ -97,7 +97,7 @@
             />
             <ul class="divide-y divide-surface">
               <li
-                v-for="item in preparations.listQuery.data.value ?? []"
+                v-for="item in preparations.listQuery.data.value?.items ?? []"
                 :key="item.id"
                 class="py-2"
               >
@@ -125,7 +125,11 @@
               @click="openForm('garnish', 'create')"
             />
             <ul class="divide-y divide-surface">
-              <li v-for="item in garnishes.listQuery.data.value ?? []" :key="item.id" class="py-2">
+              <li
+                v-for="item in garnishes.listQuery.data.value?.items ?? []"
+                :key="item.id"
+                class="py-2"
+              >
                 <Button
                   :label="item.name"
                   severity="secondary"
@@ -151,7 +155,7 @@
             />
             <ul class="grid gap-2 sm:grid-cols-2">
               <li
-                v-for="item in cocktails.listQuery.data.value ?? []"
+                v-for="item in cocktails.listQuery.data.value?.items ?? []"
                 :key="item.id"
                 class="rounded border border-surface p-3"
               >
@@ -357,7 +361,9 @@ type InternalIngredientCard = {
 };
 const selectedIngredient = ref<InternalIngredientCard | null>(null);
 const ingredientCategoryOptions = computed(() => {
-  const active = [...(preparations.referencesQuery.data.value?.ingredientCategories ?? [])];
+  const active = (preparations.referencesQuery.data.value?.ingredientCategories ?? []).map(
+    ({ code, name }) => ({ code, name }),
+  );
   if (selectedIngredient.value && !selectedIngredient.value.ingredient.category.isActive) {
     active.push(selectedIngredient.value.ingredient.category);
   }

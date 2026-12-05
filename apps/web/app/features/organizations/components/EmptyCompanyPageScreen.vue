@@ -72,20 +72,26 @@ import CompanyClosureBanner from "./CompanyClosureBanner.vue";
 import OrganizationLifecyclePanel from "./OrganizationLifecyclePanel.vue";
 import OpenVenueDialog from "./OpenVenueDialog.vue";
 import { useOrganizationLifecycle } from "../composables/useOrganizationLifecycle";
+import { companyRoute, findCompanyByRoute } from "~/utils/workspace-route";
 
 defineOptions({ name: "EmptyCompanyPageScreen" });
 
 const route = useRoute();
 const identity = useIdentityFlow();
-const companyId = computed(() => String(route.params.companyId ?? ""));
+const companyParam = computed(() => String(route.params.companyId ?? ""));
+const company = computed(() =>
+  findCompanyByRoute(
+    companyParam.value,
+    identity.currentUser.value?.companies ?? [],
+    identity.currentUser.value?.workplaces ?? [],
+  ),
+);
+const companyId = computed(() => company.value?.id ?? "");
 const { closureQuery } = useOrganizationLifecycle(companyId);
 const closure = computed(() => closureQuery.data.value);
 const isClosureReady = computed(() => closureQuery.isSuccess.value);
 const hasClosureError = computed(() => closureQuery.isError.value);
 const openVenueDialog = ref<InstanceType<typeof OpenVenueDialog> | null>(null);
-const company = computed(
-  () => identity.currentUser.value?.companies.find((item) => item.id === companyId.value) ?? null,
-);
 const loading = computed(
   () =>
     identity.sessionState.value === "idle" ||
@@ -96,5 +102,11 @@ const loading = computed(
 onMounted(async () => {
   await identity.loadSession();
   if (identity.sessionState.value === "unauthenticated") await navigateTo("/");
+});
+
+watch(company, async (currentCompany) => {
+  if (currentCompany && companyParam.value !== currentCompany.slug) {
+    await navigateTo(companyRoute(currentCompany), { replace: true });
+  }
 });
 </script>

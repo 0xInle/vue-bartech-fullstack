@@ -77,6 +77,7 @@ model Company {
   id                        String                          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   name                      String
   nameNormalized            String
+  slug                      String                          @unique(map: "companies_slug_key")
   initialCreatorUserId      String?                         @db.Uuid
   authorityHistoryKnown     Boolean                         @default(false)
   managementRoleEverPresent Boolean                         @default(true)
@@ -94,10 +95,22 @@ model Company {
   productExportClosures     ProductExportClosureOperation[]
   supportRequests           SupportRequest[]
   supportAccessGrants       SupportAccessGrant[]
+  slugAliases               CompanySlugAlias[]
 
   @@index([status, closureDeadline], map: "companies_status_closure_deadline_idx")
   @@index([initialCreatorUserId], map: "companies_initial_creator_user_id_idx")
   @@map("companies")
+}
+
+model CompanySlugAlias {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId String   @db.Uuid
+  slug      String   @unique(map: "company_slug_aliases_slug_key")
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId], map: "company_slug_aliases_company_id_idx")
+  @@map("company_slug_aliases")
 }
 
 model Venue {
@@ -105,6 +118,7 @@ model Venue {
   companyId               String                          @db.Uuid
   name                    String
   nameNormalized          String
+  slug                    String
   status                  VenueStatus                     @default(ACTIVE)
   createdAt               DateTime                        @default(now()) @db.Timestamptz(6)
   updatedAt               DateTime                        @updatedAt @db.Timestamptz(6)
@@ -127,11 +141,26 @@ model Venue {
   personalReminders       VenuePersonalReminder[]
   announcements           VenueAnnouncement[]
   checklists              VenueChecklist[]
+  slugAliases             VenueSlugAlias[]
 
   @@unique([id, companyId], map: "venues_id_company_id_key")
+  @@unique([companyId, slug], map: "venues_company_slug_key")
   @@unique([companyId, nameNormalized], map: "venues_company_normalized_name_key")
   @@index([companyId], map: "venues_company_id_idx")
   @@map("venues")
+}
+
+model VenueSlugAlias {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId String   @db.Uuid
+  venueId   String   @db.Uuid
+  slug      String
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  venue     Venue    @relation(fields: [venueId, companyId], references: [id, companyId], onDelete: Cascade)
+
+  @@unique([companyId, slug], map: "venue_slug_aliases_company_slug_key")
+  @@index([venueId, companyId], map: "venue_slug_aliases_venue_company_idx")
+  @@map("venue_slug_aliases")
 }
 
 model ProductExportClosureOperation {

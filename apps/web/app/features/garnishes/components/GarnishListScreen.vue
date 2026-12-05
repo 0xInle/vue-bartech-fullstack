@@ -207,7 +207,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from "vue";
-import { useRoute } from "vue-router";
+import { useRoute, type LocationQueryRaw } from "vue-router";
 import WorkspaceShell from "~/features/workspace/components/WorkspaceShell.vue";
 import { useVenueWorkspace } from "~/features/workspace/composables/useVenueWorkspace";
 import GarnishFormDrawer from "./GarnishFormDrawer.vue";
@@ -219,6 +219,7 @@ import InputIcon from "primevue/inputicon";
 import ArchiveActionButton from "~/features/archive/components/ArchiveActionButton.vue";
 import PermanentDeleteActionButton from "~/features/archive/components/PermanentDeleteActionButton.vue";
 import { paginatorCurrentPageReportTemplate, responsivePaginatorTemplate } from "~/utils/paginator";
+import { venueRouteFromParams } from "~/utils/workspace-route";
 
 const props = defineProps<{ garnishId?: string }>();
 const route = useRoute();
@@ -226,6 +227,9 @@ const { currentUser, errorMessage, loading, switchWorkspace, workspace, workplac
   useVenueWorkspace();
 const companyId = computed(() => workspace.value?.company.id ?? "");
 const venueId = computed(() => workspace.value?.venue.id ?? "");
+const basePath = computed(() =>
+  venueRouteFromParams(String(route.params.companyId ?? ""), String(route.params.venueId ?? "")),
+);
 const {
   first,
   handlePageChange,
@@ -346,9 +350,7 @@ const tablePt = {
 const columnPt = computed(() => ({
   bodyCell: { style: { paddingBlock: "0.375rem" } },
 }));
-const listPath = computed(
-  () => `/app/companies/${companyId.value}/venues/${venueId.value}/garnishes`,
-);
+const listPath = computed(() => `${basePath.value}/garnishes`);
 function garnishLocation(id: string) {
   return { path: listPath.value, query: { ...route.query, garnish: id } };
 }
@@ -382,7 +384,7 @@ function handleGarnishCreated(): void {
 }
 async function openGarnishForEdit(id: string): Promise<void> {
   if (!canManage.value) return;
-  const query = { ...route.query, editGarnish: id };
+  const query: LocationQueryRaw = { ...route.query, editGarnish: id };
   if (props.garnishId) query.garnish = id;
   await navigateTo({ path: listPath.value, query });
 }

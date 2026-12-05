@@ -59,8 +59,8 @@
       :closable="false"
       :pt="compactMessagePt"
     >
-      Историю не удалось загрузить. Проверьте доступ к рабочему пространству и повторите попытку.
-      <Button label="Повторить" size="small" text @click="historyQuery.refetch()" />
+      Историю не удалось загрузить. Перезагрузите страницу. Если ошибка повторится, обратитесь в
+      техподдержку.
     </Message>
     <p v-else-if="!items.length" class="mt-6 text-xs text-color-secondary">
       За выбранный период действий не найдено.

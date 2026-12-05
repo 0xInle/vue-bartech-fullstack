@@ -33,6 +33,9 @@
     </div>
     <Message v-if="errorMessage" severity="error" :closable="false" class="mb-4">
       {{ errorMessage }}
+      <p v-if="!plan" class="mt-1">
+        План архивации не загружен, действие не выполнено. Закройте окно и откройте проверку снова.
+      </p>
     </Message>
     <template v-if="plan">
       <template v-if="!hasActiveUsages">
@@ -81,7 +84,7 @@
               <template #body="{ data }">
                 <div class="flex items-center gap-1">
                   <Tag
-                    :value="productTypeLabels[data.parentType]"
+                    :value="productTypeLabels[data.parentType as keyof typeof productTypeLabels]"
                     severity="secondary"
                     :pt="compactTagPt"
                   />
@@ -232,14 +235,7 @@
         @click="visible = false"
       />
       <Button
-        v-if="errorMessage && !plan"
-        label="Повторить проверку"
-        size="small"
-        :disabled="busy || loadingPlan"
-        @click="retryPlan"
-      />
-      <Button
-        v-else-if="plan && !hasActiveUsages"
+        v-if="plan && !hasActiveUsages"
         label="Архивировать"
         size="small"
         :loading="busy"
@@ -259,6 +255,7 @@ import type { ProductArchivePlan } from "../composables/useProductArchive";
 import { activeProductPath, productTypeLabels } from "../product-links";
 import { compactMessagePt } from "~/utils/primevue-message";
 import { useWorkspaceProductDrawer } from "~/composables/useWorkspaceProductDrawer";
+import { venueRouteFromParams } from "~/utils/workspace-route";
 
 const props = defineProps<{
   companyId: string;
@@ -273,6 +270,7 @@ const props = defineProps<{
   buttonClass?: string;
   stayOnPage?: boolean;
 }>();
+const route = useRoute();
 const emit = defineEmits<{ trigger: []; dismiss: []; archived: [] }>();
 type ArchiveReplacementOption = ProductArchivePlan["activeUsages"][number]["replacements"][number];
 const { archive, archivePlan } = useProductArchive(
@@ -296,7 +294,9 @@ const replacementQuery = ref("");
 const replacementSearch = ref<{ $el: HTMLElement } | null>(null);
 const replacementOverlayStyle = ref<Record<string, string>>({});
 const confirmationName = ref("");
-const basePath = computed(() => `/app/companies/${props.companyId}/venues/${props.venueId}`);
+const basePath = computed(() =>
+  venueRouteFromParams(String(route.params.companyId ?? ""), String(route.params.venueId ?? "")),
+);
 const hasActiveUsages = computed(() =>
   Boolean(plan.value?.archiveChain.some((item) => item.id !== plan.value?.root.id)),
 );
@@ -471,11 +471,8 @@ function clearReplacementProduct(): void {
   replacementQuery.value = "";
 }
 
-async function retryPlan(): Promise<void> {
-  if (await loadPlan()) errorMessage.value = "";
-}
-
 function usagePath(id: string, type: string, status: string) {
+  if (type === "INGREDIENT") return null;
   return status === "ARCHIVED"
     ? `${basePath.value}/archive/${id}`
     : activeProductPath(basePath.value, { id, type });
@@ -489,6 +486,7 @@ function handleUsageLinkClick(
     event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
   if (!plainLeftClick) return;
   event.preventDefault();
+  if (usage.parentType === "INGREDIENT") return;
   openProductDrawer({ id: usage.parentId, type: usage.parentType, status: usage.parentStatus });
 }
 
@@ -547,7 +545,8 @@ async function submit(action: "ARCHIVE" | "REPLACE" | "ARCHIVE_CHAIN"): Promise<
       replacementProductId.value = null;
       confirmationName.value = "";
       if (!plan.value)
-        errorMessage.value = "Не удалось обновить актуальный план. Повторите проверку.";
+        errorMessage.value =
+          "Не удалось обновить актуальный план. Закройте окно и откройте проверку снова.";
     }
   } finally {
     busy.value = false;

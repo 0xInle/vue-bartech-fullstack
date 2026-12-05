@@ -43,4 +43,5 @@ export const primeVueRussianLocale = {
   emptyMessage: "Нет доступных вариантов",
   emptyFilterMessage: "Ничего не найдено",
   emptySearchMessage: "Ничего не найдено",
+  fileSizeTypes: ["Б", "КБ", "МБ", "ГБ"],
 };

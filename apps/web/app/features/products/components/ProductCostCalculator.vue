@@ -73,8 +73,7 @@
             :closable="false"
             :pt="compactMessagePt"
           >
-            Не удалось загрузить техкарту.
-            <Button label="Повторить" size="small" text @click="recipeQuery.refetch()" />
+            Не удалось загрузить техкарту. Перезагрузите страницу и выберите продукт снова.
           </Message>
           <Message
             v-if="mutationError"
@@ -144,13 +143,13 @@
                           @click="openCalculationMenu($event, data)"
                         />
                         <span
-                          v-else-if="data.kind !== 'QUICK_GARNISH' && data.amount !== null"
+                          v-else-if="data.amount !== null"
                           class="cost-calculator-mobile-amount shrink-0 text-xs text-color-secondary"
                         >
                           {{ formatAmount(data.amount) }} {{ data.unit?.label }}
                         </span>
                         <span
-                          v-else-if="data.kind !== 'QUICK_GARNISH'"
+                          v-else
                           class="cost-calculator-mobile-amount shrink-0 text-xs text-color-secondary"
                         >
                           —
@@ -217,7 +216,7 @@
                       />
                       <InputNumber
                         v-else-if="quickUnitPriceEnabled(data)"
-                        :model-value="quickInputs[data.id]!.unitPrice"
+                        :model-value="quickInputPrice(data)"
                         :aria-label="`Цена: ${data.name}`"
                         size="small"
                         :min="0"
@@ -225,13 +224,11 @@
                         :max-fraction-digits="2"
                         locale="ru-RU"
                         class="w-[110px] max-w-full"
-                        @update:model-value="updateQuickPrice(data.id, $event)"
+                        @update:model-value="updateQuickInputPrice(data, $event)"
                       />
                       <InputNumber
-                        v-else-if="
-                          data.kind === 'QUICK_GARNISH' && quickInputs[data.id]!.mode === 'ESTIMATE'
-                        "
-                        v-model="quickInputs[data.id]!.unitPrice"
+                        v-else-if="quickEstimateEnabled(data)"
+                        :model-value="quickInputPrice(data)"
                         :aria-label="`Примерная цена: ${data.name}`"
                         size="small"
                         :min="0"
@@ -239,7 +236,7 @@
                         :max-fraction-digits="2"
                         locale="ru-RU"
                         class="w-[110px] max-w-full"
-                        @update:model-value="updateQuickPrice(data.id, $event)"
+                        @update:model-value="updateQuickInputPrice(data, $event)"
                       />
                       <span v-else />
                     </div>
@@ -262,15 +259,15 @@
                       />
                       <Select
                         v-else-if="quickUnitPriceEnabled(data)"
-                        :model-value="quickInputs[data.id]!.priceUnitId"
-                        :options="quickPriceUnits(data.id)"
+                        :model-value="quickPriceUnitId(data)"
+                        :options="quickPriceUnitOptions(data)"
                         option-label="label"
                         option-value="id"
                         :aria-label="`Единица измерения цены: ${data.name}`"
                         size="small"
                         :invalid="calculationAttempted && quickGarnishUnitInvalid(data)"
                         class="w-[90px] max-w-full"
-                        @update:model-value="updateQuickPriceUnit(data.id, $event)"
+                        @update:model-value="updateQuickPriceUnitForRow(data, $event)"
                       />
                       <span v-else />
                     </div>
@@ -350,6 +347,8 @@ import type {
   CostCalculationResponseDto,
   CostCalculatorProductResponseDto,
   CostCalculatorRecipeResponseDto,
+  CostCalculatorIngredientInputDto,
+  CostCalculatorQuickGarnishDto,
 } from "@bartech/api-client";
 import {
   productsControllerCalculateCost,
@@ -564,8 +563,9 @@ const componentRows = computed<ComponentRow[]>(() => {
   };
   walk(recipe.value.product, 1, []);
   for (const garnish of recipe.value.product.garnishes) {
-    if (garnish.kind !== "PRODUCT") continue;
-    const output = garnish.product.output;
+    const product = garnish.product;
+    if (garnish.kind !== "PRODUCT" || !product) continue;
+    const output = product.output;
     if (!output || output.unit.kind !== "COUNT") {
       rows.push({
         key: `garnish-${garnish.id}`,
@@ -577,7 +577,7 @@ const componentRows = computed<ComponentRow[]>(() => {
       });
       continue;
     }
-    walk(garnish.product, 1 / output.amount, [`garnish-${garnish.id}`]);
+    walk(product, 1 / output.amount, [`garnish-${garnish.id}`]);
   }
   return rows;
 });
@@ -617,7 +617,8 @@ watch(recipe, (value) => {
   };
   visit(value.product, []);
   for (const garnish of value.product.garnishes) {
-    if (garnish.kind === "PRODUCT") visit(garnish.product, [`garnish-${garnish.id}`]);
+    if (garnish.kind === "PRODUCT" && garnish.product)
+      visit(garnish.product, [`garnish-${garnish.id}`]);
   }
   ingredientInputs.value = ingredients;
   quickInputs.value = Object.fromEntries(
@@ -707,8 +708,26 @@ function showResultValue(row: CalculatorTableRow): boolean {
     return ingredientMode(row) !== "ESTIMATE" && ingredientMode(row) !== "OMIT";
   return row.kind !== "QUICK_GARNISH" || quickInputs.value[row.id]!.mode === "UNIT_PRICE";
 }
-function quickUnitPriceEnabled(row: CalculatorTableRow): row is QuickGarnishRow {
+function quickUnitPriceEnabled(row: CalculatorTableRow): boolean {
   return row.kind === "QUICK_GARNISH" && quickInputs.value[row.id]!.mode === "UNIT_PRICE";
+}
+function quickEstimateEnabled(row: CalculatorTableRow): boolean {
+  return row.kind === "QUICK_GARNISH" && quickInputs.value[row.id]!.mode === "ESTIMATE";
+}
+function quickInputPrice(row: CalculatorTableRow): number | undefined {
+  return row.kind === "QUICK_GARNISH" ? quickInputs.value[row.id]?.unitPrice : undefined;
+}
+function quickPriceUnitId(row: CalculatorTableRow): string | undefined {
+  return row.kind === "QUICK_GARNISH" ? quickInputs.value[row.id]?.priceUnitId : undefined;
+}
+function quickPriceUnitOptions(row: CalculatorTableRow) {
+  return row.kind === "QUICK_GARNISH" ? quickPriceUnits(row.id) : [];
+}
+function updateQuickInputPrice(row: CalculatorTableRow, value: number | null): void {
+  if (row.kind === "QUICK_GARNISH") updateQuickPrice(row.id, value);
+}
+function updateQuickPriceUnitForRow(row: CalculatorTableRow, value: string | null): void {
+  if (row.kind === "QUICK_GARNISH") updateQuickPriceUnit(row.id, value);
 }
 function hasPriceInput(row: CalculatorTableRow): boolean {
   if (row.kind === "INGREDIENT")
@@ -733,8 +752,8 @@ function updateQuickPrice(id: string, value: number | null): void {
   quickInputs.value[id]!.unitPrice = value ?? undefined;
   result.value = null;
 }
-function updateQuickPriceUnit(id: string, unitId: string): void {
-  quickInputs.value[id]!.priceUnitId = unitId;
+function updateQuickPriceUnit(id: string, unitId: string | null): void {
+  quickInputs.value[id]!.priceUnitId = unitId ?? undefined;
   result.value = null;
 }
 function resultLine(key: string) {
@@ -773,7 +792,9 @@ function calculate(): void {
     )
   )
     return;
-  const ingredientInput = Object.entries(ingredientInputs.value).flatMap(([lineKey, value]) =>
+  const ingredientInput = Object.entries(
+    ingredientInputs.value,
+  ).flatMap<CostCalculatorIngredientInputDto>(([lineKey, value]) =>
     value.mode === "OMIT"
       ? [{ lineKey, mode: "OMIT" as const }]
       : value.mode === "ESTIMATE"
@@ -791,7 +812,9 @@ function calculate(): void {
             ]
           : [],
   );
-  const quickGarnishInput = Object.entries(quickInputs.value).flatMap(([id, value]) => {
+  const quickGarnishInput = Object.entries(
+    quickInputs.value,
+  ).flatMap<CostCalculatorQuickGarnishDto>(([id, value]) => {
     if (value.mode === "OMIT") return [{ id, mode: "OMIT" as const }];
     if (value.mode === "ESTIMATE")
       return value.unitPrice === undefined

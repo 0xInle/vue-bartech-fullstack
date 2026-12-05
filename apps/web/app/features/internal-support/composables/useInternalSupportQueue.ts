@@ -128,7 +128,7 @@ export function useInternalSupportQueue(
       headers: await csrfHeaders(),
       body: JSON.stringify({ message, requestAccess }),
     });
-    await requestApi({ status: response.status, data: await response.json() });
+    await requestApi(Promise.resolve({ status: response.status, data: await response.json() }));
     await queryClient.invalidateQueries({ queryKey: ["internal-support-unread-count"] });
     await queryClient.invalidateQueries({ queryKey: ["internal-support-messages"] });
     await queryClient.invalidateQueries({ queryKey: ["internal-support"] });
@@ -143,7 +143,7 @@ export function useInternalSupportQueue(
         headers: await csrfHeaders(),
       },
     );
-    await requestApi({ status: response.status, data: await response.json() });
+    await requestApi(Promise.resolve({ status: response.status, data: await response.json() }));
     await queryClient.invalidateQueries({ queryKey: ["internal-support-messages", requestId] });
   }
 
@@ -159,7 +159,7 @@ export function useInternalSupportQueue(
         body: JSON.stringify({ throughMessageId: last.id }),
       },
     );
-    await requestApi({ status: response.status, data: await response.json() });
+    await requestApi(Promise.resolve({ status: response.status, data: await response.json() }));
     await queryClient.invalidateQueries({ queryKey: ["internal-support-unread-count"] });
   }
 
