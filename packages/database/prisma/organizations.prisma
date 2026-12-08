@@ -212,11 +212,13 @@ model VenueMembership {
   hasFullManagementPackage      Boolean                   @default(false)
   fullManagementChangedAt       DateTime?                 @db.Timestamptz(6)
   fullManagementChangedByUserId String?                   @db.Uuid
+  fullManagementChangedByInternalUserId String?            @db.Uuid
   startedOn                     DateTime                  @default(dbgenerated("CURRENT_DATE")) @db.Date
   endedOn                       DateTime?                 @db.Date
   createdAt                     DateTime                  @default(now()) @db.Timestamptz(6)
   user                          User                      @relation(fields: [userId], references: [id], onDelete: Cascade)
   fullManagementChangedBy       User?                     @relation("VenueManagementPackageChangedBy", fields: [fullManagementChangedByUserId], references: [id], map: "venue_memberships_management_package_changed_by_fkey")
+  fullManagementChangedByInternalUser InternalUser?        @relation("VenueManagementPackageChangedByInternal", fields: [fullManagementChangedByInternalUserId], references: [id], onDelete: SetNull)
   venue                         Venue                     @relation(fields: [venueId, companyId], references: [id, companyId], onDelete: Cascade)
   companyMembership             CompanyMembership         @relation(fields: [userId, companyId], references: [userId, companyId], onDelete: Cascade)
   permissionOverrides           VenuePermissionOverride[]
@@ -230,6 +232,7 @@ model VenueMembership {
   @@unique([userId, venueId], map: "venue_memberships_one_active_user_venue_key", where: raw("(\"endedOn\" IS NULL)"))
   @@index([companyId, venueId], map: "venue_memberships_company_venue_idx")
   @@index([venueId, hasFullManagementPackage, endedOn], map: "venue_memberships_full_management_package_idx")
+  @@index([fullManagementChangedByInternalUserId], map: "venue_memberships_management_package_changed_by_internal_idx")
   @@map("venue_memberships")
 }
 
@@ -240,12 +243,15 @@ model VenueRolePeriod {
   startedOn         DateTime        @db.Date
   endedOn           DateTime?       @db.Date
   changedByUserId   String?         @db.Uuid
+  changedByInternalUserId String?   @db.Uuid
   reason            String?
   createdAt         DateTime        @default(now()) @db.Timestamptz(6)
   membership        VenueMembership @relation(fields: [venueMembershipId], references: [id], onDelete: Cascade, map: "venue_role_periods_membership_fkey")
   changedBy         User?           @relation(fields: [changedByUserId], references: [id], map: "venue_role_periods_changed_by_fkey")
+  changedByInternalUser InternalUser? @relation(fields: [changedByInternalUserId], references: [id], onDelete: SetNull)
 
   @@index([venueMembershipId, startedOn], map: "venue_role_periods_membership_start_idx")
+  @@index([changedByInternalUserId], map: "venue_role_periods_changed_by_internal_idx")
   @@map("venue_role_periods")
 }
 

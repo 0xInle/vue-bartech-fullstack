@@ -1,7 +1,14 @@
 enum SupportRequestReason {
   DATA_MIGRATION
+  LOGIN
+  INVITATION
   ERROR
   OTHER
+}
+
+enum SupportRequestSource {
+  APP
+  PUBLIC
 }
 
 enum SupportRequestStatus {
@@ -21,6 +28,10 @@ enum SupportMessageKind {
   ACCESS_REQUEST
 }
 
+enum SupportEmailReceiptStatus {
+  PROCESSED
+}
+
 enum SupportAttachmentStatus {
   PENDING_SCAN
   CLEAN
@@ -34,7 +45,11 @@ enum SupportAccessScopeType {
 
 model SupportRequest {
   id               String               @id @default(uuid()) @db.Uuid
+  publicNumber     String               @unique(map: "support_requests_public_number_key")
+  source           SupportRequestSource @default(APP)
   authorUserId     String?              @db.Uuid
+  contactEmail     String?
+  claimedAccountEmail String?
   companyId        String?              @db.Uuid
   venueId          String?              @db.Uuid
   assignedToId     String?              @db.Uuid
@@ -44,6 +59,7 @@ model SupportRequest {
   technicalContext Json?
   customerReadAt   DateTime?            @db.Timestamptz(6)
   supportReadAt    DateTime?            @db.Timestamptz(6)
+  customerUnreadAt DateTime?            @db.Timestamptz(6)
   createdAt        DateTime             @default(now()) @db.Timestamptz(6)
   updatedAt        DateTime             @updatedAt @db.Timestamptz(6)
   author           User?                @relation(fields: [authorUserId], references: [id], onDelete: SetNull)
@@ -51,11 +67,13 @@ model SupportRequest {
   venue            Venue?               @relation(fields: [venueId, companyId], references: [id, companyId], onDelete: SetNull)
   assignedTo       InternalUser?        @relation(fields: [assignedToId], references: [id], onDelete: SetNull)
   messages         SupportMessage[]
+  emailReceipts    SupportEmailReceipt[]
   attachments      SupportAttachment[]
   accessGrants     SupportAccessGrant[]
 
   @@index([authorUserId, createdAt], map: "support_requests_author_created_idx")
   @@index([status, createdAt], map: "support_requests_status_created_idx")
+  @@index([createdAt, id], map: "support_requests_retention_order_idx")
   @@index([assignedToId, status, updatedAt], map: "support_requests_assignee_status_updated_idx")
   @@map("support_requests")
 }
@@ -66,6 +84,7 @@ model SupportMessage {
   authorType           SupportMessageAuthorType
   authorUserId         String?                  @db.Uuid
   authorInternalUserId String?                  @db.Uuid
+  authorEmail          String?
   kind                 SupportMessageKind       @default(TEXT)
   body                 String
   createdAt            DateTime                 @default(now()) @db.Timestamptz(6)
@@ -78,6 +97,18 @@ model SupportMessage {
   @@index([requestId, createdAt], map: "support_messages_request_created_idx")
   @@index([requestId, kind], map: "support_messages_request_kind_idx")
   @@map("support_messages")
+}
+
+model SupportEmailReceipt {
+  id                 String                     @id @default(uuid()) @db.Uuid
+  externalMessageKey String                     @unique(map: "support_email_receipts_message_key")
+  requestId          String?                    @db.Uuid
+  status             SupportEmailReceiptStatus
+  receivedAt         DateTime                   @default(now()) @db.Timestamptz(6)
+  request            SupportRequest?            @relation(fields: [requestId], references: [id], onDelete: SetNull)
+
+  @@index([requestId, receivedAt], map: "support_email_receipts_request_received_idx")
+  @@map("support_email_receipts")
 }
 
 model SupportAccessGrant {
@@ -162,4 +193,16 @@ model SupportAttachmentOutbox {
 
   @@index([deliveredAt, nextAttemptAt], map: "support_attachment_outbox_pending_idx")
   @@map("support_attachment_outbox")
+}
+
+model SupportRequestRetentionOutbox {
+  id            String    @id @default(uuid()) @db.Uuid
+  objectKey     String    @unique(map: "support_request_retention_outbox_object_key")
+  attemptCount  Int       @default(0)
+  nextAttemptAt DateTime  @default(now()) @db.Timestamptz(6)
+  deliveredAt   DateTime? @db.Timestamptz(6)
+  createdAt     DateTime  @default(now()) @db.Timestamptz(6)
+
+  @@index([deliveredAt, nextAttemptAt], map: "support_request_retention_outbox_pending_idx")
+  @@map("support_request_retention_outbox")
 }

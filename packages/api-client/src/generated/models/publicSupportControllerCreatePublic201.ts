@@ -6,12 +6,6 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export interface InternalSetupCompleteDto {
-  challenge: string;
-  code: string;
-  /**
-     * @minLength 8
-     * @maxLength 256
-     */
-  password: string;
-}
+export type PublicSupportControllerCreatePublic201 = {
+  accepted?: boolean;
+};

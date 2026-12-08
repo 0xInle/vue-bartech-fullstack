@@ -32,12 +32,15 @@ import type {
 
 import type {
   MarkSupportMessagesReadDto,
+  PublicSupportControllerCreatePublic201,
+  PublicSupportControllerCreatePublicBody,
   SupportControllerCreateBody,
   SupportControllerDownload200,
   SupportControllerSendMessageBody,
   SupportMessageResponseDto,
   SupportRequestResponseDto,
-  SupportUnreadCountDto
+  SupportUnreadCountDto,
+  VenueAccessRecoveryDto
 } from '../models';
 
 
@@ -827,3 +830,211 @@ export function useSupportControllerDownload<TData = Awaited<ReturnType<typeof s
 
 
 
+export type venueAccessRecoveryControllerRecoverResponse201 = {
+  data: void
+  status: 201
+}
+
+export type venueAccessRecoveryControllerRecoverResponseSuccess = (venueAccessRecoveryControllerRecoverResponse201) & {
+  headers: Headers;
+};
+;
+
+export type venueAccessRecoveryControllerRecoverResponse = (venueAccessRecoveryControllerRecoverResponseSuccess)
+
+export const getVenueAccessRecoveryControllerRecoverUrl = () => {
+
+
+
+
+  return `/api/v1/support/venue-access-recovery`
+}
+
+/**
+ * @summary Назначить бар-менеджера по подтверждённому обращению
+ */
+export const venueAccessRecoveryControllerRecover = async (venueAccessRecoveryDto: VenueAccessRecoveryDto, options?: RequestInit, fetchFn?: typeof globalThis.fetch): Promise<venueAccessRecoveryControllerRecoverResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+const res = await (fetchFn ?? fetch)(getVenueAccessRecoveryControllerRecoverUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(venueAccessRecoveryDto)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: venueAccessRecoveryControllerRecoverResponse['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as venueAccessRecoveryControllerRecoverResponse
+}
+
+
+
+
+
+export const getVenueAccessRecoveryControllerRecoverMutationKey = () => ['venueAccessRecoveryControllerRecover'] as const;
+
+export const getVenueAccessRecoveryControllerRecoverMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof venueAccessRecoveryControllerRecover>>, TError,VenueAccessRecoveryControllerRecoverMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+): UseMutationOptions<Awaited<ReturnType<typeof venueAccessRecoveryControllerRecover>>, TError,VenueAccessRecoveryControllerRecoverMutationVariables, TContext> => {
+
+const mutationKey = getVenueAccessRecoveryControllerRecoverMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions, fetcher: fetcherFn} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof venueAccessRecoveryControllerRecover>>, VenueAccessRecoveryControllerRecoverMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  venueAccessRecoveryControllerRecover(data,fetchOptions, fetcherFn)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type VenueAccessRecoveryControllerRecoverMutationResult = NonNullable<Awaited<ReturnType<typeof venueAccessRecoveryControllerRecover>>>
+    export type VenueAccessRecoveryControllerRecoverMutationBody = VenueAccessRecoveryDto
+    export type VenueAccessRecoveryControllerRecoverMutationError = unknown
+    export type VenueAccessRecoveryControllerRecoverMutationVariables = {data: VenueAccessRecoveryDto}
+
+    /**
+ * @summary Назначить бар-менеджера по подтверждённому обращению
+ */
+export const useVenueAccessRecoveryControllerRecover = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof venueAccessRecoveryControllerRecover>>, TError,VenueAccessRecoveryControllerRecoverMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+ , queryClient?: QueryClient): UseMutationReturnType<
+        Awaited<ReturnType<typeof venueAccessRecoveryControllerRecover>>,
+        TError,
+        VenueAccessRecoveryControllerRecoverMutationVariables,
+        TContext
+      > => {
+      return useMutation(getVenueAccessRecoveryControllerRecoverMutationOptions(options), queryClient);
+    }
+    export type publicSupportControllerCreatePublicResponse201 = {
+  data: PublicSupportControllerCreatePublic201
+  status: 201
+}
+
+export type publicSupportControllerCreatePublicResponseSuccess = (publicSupportControllerCreatePublicResponse201) & {
+  headers: Headers;
+};
+;
+
+export type publicSupportControllerCreatePublicResponse = (publicSupportControllerCreatePublicResponseSuccess)
+
+export const getPublicSupportControllerCreatePublicUrl = () => {
+
+
+
+
+  return `/api/v1/support/public-requests`
+}
+
+/**
+ * @summary Создать публичное обращение без входа
+ */
+export const publicSupportControllerCreatePublic = async (publicSupportControllerCreatePublicBody: PublicSupportControllerCreatePublicBody, options?: RequestInit, fetchFn?: typeof globalThis.fetch): Promise<publicSupportControllerCreatePublicResponse> => {
+    const formData = new FormData();
+formData.append(`reason`, publicSupportControllerCreatePublicBody.reason);
+formData.append(`contactEmail`, publicSupportControllerCreatePublicBody.contactEmail);
+if(publicSupportControllerCreatePublicBody.claimedAccountEmail !== undefined) {
+ formData.append(`claimedAccountEmail`, publicSupportControllerCreatePublicBody.claimedAccountEmail);
+ }
+formData.append(`message`, publicSupportControllerCreatePublicBody.message);
+if(publicSupportControllerCreatePublicBody.files !== undefined) {
+ publicSupportControllerCreatePublicBody.files.forEach(value => formData.append(`files`, value));
+ }
+
+  const res = await (fetchFn ?? fetch)(getPublicSupportControllerCreatePublicUrl(),
+  {
+    ...options,
+    method: 'POST'
+    ,
+    body: formData
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: publicSupportControllerCreatePublicResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as publicSupportControllerCreatePublicResponse
+}
+
+
+
+
+
+export const getPublicSupportControllerCreatePublicMutationKey = () => ['publicSupportControllerCreatePublic'] as const;
+
+export const getPublicSupportControllerCreatePublicMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof publicSupportControllerCreatePublic>>, TError,PublicSupportControllerCreatePublicMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+): UseMutationOptions<Awaited<ReturnType<typeof publicSupportControllerCreatePublic>>, TError,PublicSupportControllerCreatePublicMutationVariables, TContext> => {
+
+const mutationKey = getPublicSupportControllerCreatePublicMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions, fetcher: fetcherFn} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof publicSupportControllerCreatePublic>>, PublicSupportControllerCreatePublicMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  publicSupportControllerCreatePublic(data,fetchOptions, fetcherFn)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PublicSupportControllerCreatePublicMutationResult = NonNullable<Awaited<ReturnType<typeof publicSupportControllerCreatePublic>>>
+    export type PublicSupportControllerCreatePublicMutationBody = PublicSupportControllerCreatePublicBody
+    export type PublicSupportControllerCreatePublicMutationError = unknown
+    export type PublicSupportControllerCreatePublicMutationVariables = {data: PublicSupportControllerCreatePublicBody}
+
+    /**
+ * @summary Создать публичное обращение без входа
+ */
+export const usePublicSupportControllerCreatePublic = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof publicSupportControllerCreatePublic>>, TError,PublicSupportControllerCreatePublicMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+ , queryClient?: QueryClient): UseMutationReturnType<
+        Awaited<ReturnType<typeof publicSupportControllerCreatePublic>>,
+        TError,
+        PublicSupportControllerCreatePublicMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPublicSupportControllerCreatePublicMutationOptions(options), queryClient);
+    }

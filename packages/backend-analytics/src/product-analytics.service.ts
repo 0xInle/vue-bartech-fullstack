@@ -25,7 +25,10 @@ export class ProductAnalyticsService implements OnModuleDestroy {
     @Inject(DATABASE_CLIENT) private readonly database: PrismaClient,
   ) {
     this.connection = new Redis(config.getOrThrow<string>("REDIS_URL"), {
-      maxRetriesPerRequest: null,
+      connectTimeout: 2000,
+      commandTimeout: 2000,
+      maxRetriesPerRequest: 1,
+      enableOfflineQueue: false,
     });
     this.queue = new Queue("indiebar-product-analytics", { connection: this.connection });
   }

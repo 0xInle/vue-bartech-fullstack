@@ -7,11 +7,13 @@ import {
   Patch,
   Post,
   Query,
+  Req,
   UploadedFiles,
   UseGuards,
   UseInterceptors,
 } from "@nestjs/common";
 import { FilesInterceptor } from "@nestjs/platform-express";
+import type { Request } from "express";
 import {
   ApiBody,
   ApiConsumes,
@@ -29,6 +31,7 @@ import {
   type AuthenticatedUser,
 } from "@indiebar/backend-identity";
 import {
+  CreatePublicSupportRequestDto,
   CreateSupportRequestDto,
   CreateSupportMessageDto,
   CreateInternalSupportMessageDto,
@@ -41,6 +44,7 @@ import {
   SupportRequestResponseDto,
   SupportInternalUserResponseDto,
   UpdateSupportRequestDto,
+  VenueAccessRecoveryDto,
 } from "@indiebar/backend-support";
 import {
   SUPPORT_FILE_MAX_BYTES,
@@ -49,6 +53,86 @@ import {
   type SupportUploadFile,
 } from "@indiebar/backend-support";
 import { InternalSupportPermissionGuard } from "./internal-support-permission.guard.js";
+import { ForbiddenException } from "@nestjs/common";
+import { PublicSupportRateLimitGuard } from "./public-support-rate-limit.guard.js";
+import { cleanupSupportUploads, supportUploadOptions } from "./support-upload-files.js";
+
+@ApiTags("support")
+@Controller("support/venue-access-recovery")
+@UseGuards(InternalSessionGuard)
+export class VenueAccessRecoveryController {
+  constructor(private readonly support: SupportService) {}
+
+  @Post()
+  @ApiOperation({ summary: "Назначить бар-менеджера по подтверждённому обращению" })
+  recover(
+    @CurrentInternalIdentity()
+    identity: { user: { id: string; permissions: string[] } },
+    @Body() input: VenueAccessRecoveryDto,
+  ) {
+    if (!identity.user.permissions.includes("venue_access_recovery")) {
+      throw new ForbiddenException("Недостаточно полномочий для восстановления управления");
+    }
+    return this.support.recoverVenueAccess(identity.user.id, input);
+  }
+}
+
+@ApiTags("support")
+@Controller("support/public-requests")
+export class PublicSupportController {
+  constructor(private readonly support: SupportService) {}
+
+  @Post()
+  @UseGuards(PublicSupportRateLimitGuard)
+  @UseInterceptors(
+    FilesInterceptor("files", SUPPORT_FILE_MAX_COUNT, {
+      ...supportUploadOptions,
+      limits: {
+        fileSize: SUPPORT_FILE_MAX_BYTES,
+        files: SUPPORT_FILE_MAX_COUNT,
+        fields: 4,
+        parts: 9,
+        fieldSize: 8192,
+      },
+      defParamCharset: "utf8",
+    }),
+  )
+  @ApiConsumes("multipart/form-data")
+  @ApiBody({
+    schema: {
+      type: "object",
+      required: ["reason", "contactEmail", "message"],
+      properties: {
+        reason: { type: "string", enum: ["login", "invitation", "error", "other"] },
+        contactEmail: { type: "string", format: "email", maxLength: 254 },
+        claimedAccountEmail: { type: "string", format: "email", maxLength: 254 },
+        message: { type: "string", maxLength: 1000 },
+        files: {
+          type: "array",
+          maxItems: SUPPORT_FILE_MAX_COUNT,
+          items: { type: "string", format: "binary" },
+        },
+      },
+    },
+  })
+  @ApiOperation({ summary: "Создать публичное обращение без входа" })
+  @ApiCreatedResponse({ schema: { properties: { accepted: { type: "boolean", example: true } } } })
+  async createPublic(
+    @Req() request: Request,
+    @Body() input: CreatePublicSupportRequestDto,
+    @UploadedFiles() files?: SupportUploadFile[],
+  ) {
+    try {
+      await this.support.checkPublicRequestIdentityRateLimit(
+        request.ip ?? "unknown",
+        input.contactEmail,
+      );
+      return await this.support.createPublic(input, files);
+    } finally {
+      await cleanupSupportUploads(files);
+    }
+  }
+}
 
 @ApiTags("support")
 @Controller("support/requests")
@@ -59,6 +143,7 @@ export class SupportController {
   @Post()
   @UseInterceptors(
     FilesInterceptor("files", SUPPORT_FILE_MAX_COUNT, {
+      ...supportUploadOptions,
       limits: {
         fileSize: SUPPORT_FILE_MAX_BYTES,
         files: SUPPORT_FILE_MAX_COUNT,
@@ -91,12 +176,16 @@ export class SupportController {
   })
   @ApiOperation({ summary: "Создать обращение в поддержку" })
   @ApiCreatedResponse({ type: SupportRequestResponseDto })
-  create(
+  async create(
     @CurrentUser() user: AuthenticatedUser,
     @Body() input: CreateSupportRequestDto,
     @UploadedFiles() files?: SupportUploadFile[],
   ) {
-    return this.support.create(user.id, input, files);
+    try {
+      return await this.support.create(user.id, input, files);
+    } finally {
+      await cleanupSupportUploads(files);
+    }
   }
 
   @Get()
@@ -133,6 +222,7 @@ export class SupportController {
   @Post(":requestId/messages")
   @UseInterceptors(
     FilesInterceptor("files", SUPPORT_FILE_MAX_COUNT, {
+      ...supportUploadOptions,
       limits: {
         fileSize: SUPPORT_FILE_MAX_BYTES,
         files: SUPPORT_FILE_MAX_COUNT,
@@ -156,13 +246,17 @@ export class SupportController {
       },
     },
   })
-  sendMessage(
+  async sendMessage(
     @CurrentUser() user: AuthenticatedUser,
     @Param("requestId", new ParseUUIDPipe()) requestId: string,
     @Body() input: CreateSupportMessageDto,
     @UploadedFiles() files?: SupportUploadFile[],
   ) {
-    return this.support.createCustomerMessage(user.id, requestId, input, files);
+    try {
+      return await this.support.createCustomerMessage(user.id, requestId, input, files);
+    } finally {
+      await cleanupSupportUploads(files);
+    }
   }
 
   @Get(":requestId")
@@ -219,12 +313,57 @@ export class InternalSupportController {
   }
 
   @Post("requests/:requestId/messages")
-  sendMessage(
+  @UseInterceptors(
+    FilesInterceptor("files", SUPPORT_FILE_MAX_COUNT, {
+      ...supportUploadOptions,
+      limits: {
+        fileSize: SUPPORT_FILE_MAX_BYTES,
+        files: SUPPORT_FILE_MAX_COUNT,
+        fields: 1,
+        parts: 7,
+        fieldSize: 8192,
+      },
+      defParamCharset: "utf8",
+    }),
+  )
+  @ApiConsumes("application/json", "multipart/form-data")
+  @ApiBody({
+    schema: {
+      oneOf: [
+        {
+          type: "object",
+          required: ["message"],
+          properties: {
+            message: { type: "string", maxLength: 5000 },
+            requestAccess: { type: "boolean", default: false },
+          },
+        },
+        {
+          type: "object",
+          required: ["message"],
+          properties: {
+            message: { type: "string", maxLength: 5000 },
+            files: {
+              type: "array",
+              maxItems: SUPPORT_FILE_MAX_COUNT,
+              items: { type: "string", format: "binary" },
+            },
+          },
+        },
+      ],
+    },
+  })
+  async sendMessage(
     @CurrentInternalIdentity() identity: { user: { id: string } },
     @Param("requestId", new ParseUUIDPipe()) requestId: string,
     @Body() input: CreateInternalSupportMessageDto,
+    @UploadedFiles() files?: SupportUploadFile[],
   ) {
-    return this.support.createInternalMessage(identity.user.id, requestId, input);
+    try {
+      return await this.support.createInternalMessage(identity.user.id, requestId, input, files);
+    } finally {
+      await cleanupSupportUploads(files);
+    }
   }
 
   @Post("requests/:requestId/access-grants/:grantId/revoke")

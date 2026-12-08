@@ -50,6 +50,75 @@ export class TeamService {
     private readonly permissions: PermissionService,
   ) {}
 
+  async recoverVenueManagement(
+    transaction: Prisma.TransactionClient,
+    input: {
+      internalUserId: string;
+      companyId: string;
+      venueId: string;
+      userId: string;
+      reason: string;
+    },
+  ): Promise<{ membershipId: string; alreadyAssigned: boolean }> {
+    const company = await transaction.$queryRaw<Array<{ id: string }>>`
+      SELECT "id" FROM "companies" WHERE "id" = ${input.companyId}::uuid AND "status" = 'ACTIVE' FOR UPDATE
+    `;
+    if (!company.length) throw new NotFoundException("Заведение недоступно");
+    const venue = await transaction.$queryRaw<Array<{ id: string }>>`
+      SELECT "id" FROM "venues" WHERE "id" = ${input.venueId}::uuid AND "companyId" = ${input.companyId}::uuid AND "status" = 'ACTIVE' FOR UPDATE
+    `;
+    if (!venue.length) throw new NotFoundException("Заведение недоступно");
+    const companyMembership = await transaction.companyMembership.findFirst({
+      where: {
+        userId: input.userId,
+        companyId: input.companyId,
+        companyRole: null,
+        OR: [{ endedOn: null }, { endedOn: { gt: currentDate() } }],
+      },
+    });
+    const membership = await transaction.venueMembership.findFirst({
+      where: {
+        userId: input.userId,
+        companyId: input.companyId,
+        venueId: input.venueId,
+        OR: [{ endedOn: null }, { endedOn: { gt: currentDate() } }],
+      },
+    });
+    if (!companyMembership || !membership)
+      throw new NotFoundException("Действующий сотрудник не найден");
+    if (membership.role === "BAR_MANAGER" && membership.hasFullManagementPackage) {
+      return { membershipId: membership.id, alreadyAssigned: true };
+    }
+    const today = currentDate();
+    await transaction.venueRolePeriod.updateMany({
+      where: { venueMembershipId: membership.id, endedOn: null },
+      data: { endedOn: today },
+    });
+    await transaction.venueRolePeriod.create({
+      data: {
+        venueMembershipId: membership.id,
+        role: "BAR_MANAGER",
+        startedOn: today,
+        changedByInternalUserId: input.internalUserId,
+        reason: input.reason,
+      },
+    });
+    await transaction.venueMembership.update({
+      where: { id: membership.id },
+      data: {
+        role: "BAR_MANAGER",
+        hasFullManagementPackage: true,
+        fullManagementChangedAt: new Date(),
+        fullManagementChangedByInternalUserId: input.internalUserId,
+      },
+    });
+    await transaction.company.update({
+      where: { id: input.companyId },
+      data: { managementRoleEverPresent: true },
+    });
+    return { membershipId: membership.id, alreadyAssigned: false };
+  }
+
   async addExistingMember(
     actorId: string,
     companyId: string,

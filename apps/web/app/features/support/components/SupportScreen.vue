@@ -7,6 +7,14 @@
           <Message v-if="formError" severity="error" :closable="false" :pt="compactMessagePt">
             {{ formError }}
           </Message>
+          <Button
+            v-if="storageUnavailable && selectedFiles.length"
+            label="Отправить без файлов"
+            severity="secondary"
+            size="small"
+            :loading="sending"
+            @click="submit(true)"
+          />
           <form class="space-y-4 pt-2" @submit.prevent="submit">
             <FloatLabel variant="on">
               <Select
@@ -45,7 +53,7 @@
                 ref="fileInput"
                 type="file"
                 multiple
-                accept=".xlsx,.xls,.pdf,.doc,.docx"
+                accept=".xlsx,.xls,.pdf,.doc,.docx,.png,.jpg,.jpeg"
                 class="sr-only"
                 tabindex="-1"
                 aria-hidden="true"
@@ -68,7 +76,8 @@
                   class="min-w-0 flex-1 text-xs text-color-secondary"
                   style="color: var(--p-text-muted-color)"
                 >
-                  Excel, Word и PDF. До 5 файлов, не более 20 МБ каждый.
+                  Excel, Word, PDF, PNG, JPEG. До 5 файлов, не более 10 МиБ каждый и 30 МиБ на
+                  обращение.
                 </p>
               </div>
             </div>
@@ -316,7 +325,7 @@
                     ref="replyFileInput"
                     type="file"
                     multiple
-                    accept=".xlsx,.xls,.doc,.docx,.pdf"
+                    accept=".xlsx,.xls,.doc,.docx,.pdf,.png,.jpg,.jpeg"
                     class="sr-only"
                     :disabled="replySending"
                     @change="selectReplyFiles"
@@ -347,6 +356,14 @@
                     :pt="compactMessagePt"
                     >{{ replyError }}</Message
                   >
+                  <Button
+                    v-if="replyStorageUnavailable && replyFiles.length"
+                    label="Отправить без файлов"
+                    severity="secondary"
+                    size="small"
+                    :loading="replySending"
+                    @click="sendReply(true)"
+                  />
                   <div class="flex items-center justify-between">
                     <Button
                       label="Прикрепить файл"
@@ -398,12 +415,14 @@ const unread = useSupportUnreadCount();
 const reason = ref<SupportControllerCreateBody["reason"] | "">("");
 const message = ref("");
 const MAX_SUPPORT_FILE_COUNT = 5;
-const MAX_SUPPORT_FILE_BYTES = 20 * 1024 * 1024;
+const MAX_SUPPORT_FILE_BYTES = 10 * 1024 * 1024;
+const MAX_SUPPORT_REQUEST_BYTES = 30 * 1024 * 1024;
 const selectedFiles = ref<File[]>([]);
 const fileSelectionError = ref("");
 const fileInput = ref<HTMLInputElement | null>(null);
 const sending = ref(false);
 const formError = ref("");
+const storageUnavailable = ref(false);
 const submitAttempted = ref(false);
 const reasons = [
   { label: "Перенос данных", value: "data_migration" },
@@ -424,6 +443,7 @@ const conversation = useSupportConversation(
 const replyText = ref("");
 const replySending = ref(false);
 const replyError = ref("");
+const replyStorageUnavailable = ref(false);
 const replyFiles = ref<File[]>([]);
 const replyFileInput = ref<HTMLInputElement | null>(null);
 const supportRequestsTablePt = {
@@ -522,19 +542,26 @@ function unreadCount(requestId: string) {
   return unread.data.value?.requests.find((item) => item.requestId === requestId)?.unreadCount ?? 0;
 }
 
-async function sendReply() {
+async function sendReply(withoutFiles = false) {
   replyError.value = "";
+  replyStorageUnavailable.value = false;
   if (replyText.value.length > 1000) {
     replyError.value = "Сообщение не должно превышать 1000 символов.";
     return;
   }
   replySending.value = true;
   try {
-    await conversation.send(replyText.value, replyFiles.value);
+    await conversation.send(replyText.value, withoutFiles ? [] : replyFiles.value);
     replyText.value = "";
     replyFiles.value = [];
   } catch (error) {
-    replyError.value = error instanceof Error ? error.message : "Не удалось отправить сообщение";
+    if (isAttachmentStorageUnavailable(error)) {
+      replyStorageUnavailable.value = true;
+      replyError.value =
+        "Не удалось загрузить вложения. Сообщение не отправлено. Повторите отправку без файлов.";
+    } else {
+      replyError.value = error instanceof Error ? error.message : "Не удалось отправить сообщение";
+    }
   } finally {
     replySending.value = false;
   }
@@ -551,7 +578,7 @@ function selectReplyFiles(event: Event) {
   replyError.value = "";
   for (const file of incoming) {
     if (file.size > MAX_SUPPORT_FILE_BYTES) {
-      replyError.value = `Файл «${file.name}» превышает 20 МБ.`;
+      replyError.value = `Файл «${file.name}» превышает 10 МиБ.`;
       continue;
     }
     const attachedCount =
@@ -560,6 +587,17 @@ function selectReplyFiles(event: Event) {
     if (attachedCount + replyFiles.value.length >= MAX_SUPPORT_FILE_COUNT) {
       replyError.value = "К одному обращению можно приложить не более пяти файлов.";
       break;
+    }
+    const attachedBytes =
+      requests.requestsQuery.data.value
+        ?.find((request) => request.id === activeRequestId.value)
+        ?.attachments.reduce((sum, item) => sum + Number(item.sizeBytes), 0) ?? 0;
+    if (
+      attachedBytes + replyFiles.value.reduce((sum, item) => sum + item.size, 0) + file.size >
+      MAX_SUPPORT_REQUEST_BYTES
+    ) {
+      replyError.value = "Суммарный размер вложений обращения не должен превышать 30 МиБ.";
+      continue;
     }
     if (
       !replyFiles.value.some(
@@ -589,12 +627,19 @@ function selectFiles(event: Event) {
       continue;
     }
     if (file.size > MAX_SUPPORT_FILE_BYTES) {
-      fileSelectionError.value = `Файл «${file.name}» превышает 20 МБ.`;
+      fileSelectionError.value = `Файл «${file.name}» превышает 10 МиБ.`;
       continue;
     }
     if (nextFiles.length >= MAX_SUPPORT_FILE_COUNT) {
       fileSelectionError.value = "Можно приложить не более пяти файлов.";
       break;
+    }
+    if (
+      nextFiles.reduce((sum, item) => sum + item.size, 0) + file.size >
+      MAX_SUPPORT_REQUEST_BYTES
+    ) {
+      fileSelectionError.value = "Суммарный размер вложений не должен превышать 30 МиБ.";
+      continue;
     }
     nextFiles.push(file);
   }
@@ -619,9 +664,10 @@ async function revokeGrant(grantId: string) {
   }
 }
 
-async function submit() {
+async function submit(withoutFiles = false) {
   submitAttempted.value = true;
   formError.value = "";
+  storageUnavailable.value = false;
   if (!reason.value) {
     formError.value = "Выберите причину обращения.";
     return;
@@ -638,7 +684,7 @@ async function submit() {
       browser: typeof navigator === "undefined" ? undefined : navigator.userAgent.slice(0, 200),
       companyId: props.workspace.company.id,
       venueId: props.workspace.venue.id,
-      files: selectedFiles.value.length ? selectedFiles.value : undefined,
+      files: !withoutFiles && selectedFiles.value.length ? selectedFiles.value : undefined,
     };
     await requests.create(input);
     reason.value = "";
@@ -647,10 +693,25 @@ async function submit() {
     selectedFiles.value = [];
     fileSelectionError.value = "";
   } catch (error) {
-    formError.value = error instanceof Error ? error.message : "Не удалось отправить обращение";
+    if (isAttachmentStorageUnavailable(error)) {
+      storageUnavailable.value = true;
+      formError.value =
+        "Не удалось загрузить вложения. Обращение не отправлено. Повторите отправку без файлов.";
+    } else {
+      formError.value = error instanceof Error ? error.message : "Не удалось отправить обращение";
+    }
   } finally {
     sending.value = false;
   }
+}
+
+function isAttachmentStorageUnavailable(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    error.code === "SUPPORT_ATTACHMENT_STORAGE_UNAVAILABLE"
+  );
 }
 
 function reasonLabel(value: string) {

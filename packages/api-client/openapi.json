@@ -549,205 +549,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InternalChallengeResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Проверить пароль внутреннего аккаунта и создать challenge TOTP",
-        "tags": [
-          "internal-auth"
-        ]
-      }
-    },
-    "/api/v1/internal-auth/login/totp": {
-      "post": {
-        "operationId": "InternalAuthController_verifyLogin",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/InternalChallengeCodeDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
                   "$ref": "#/components/schemas/InternalAuthenticatedResponseDto"
                 }
               }
             }
           }
         },
-        "summary": "Подтвердить TOTP и открыть внутреннюю сессию",
-        "tags": [
-          "internal-auth"
-        ]
-      }
-    },
-    "/api/v1/internal-auth/setup": {
-      "post": {
-        "operationId": "InternalAuthController_setup",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/InternalSetupStartDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InternalEnrollmentResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Начать настройку по одноразовому токену оператора",
-        "tags": [
-          "internal-auth"
-        ]
-      }
-    },
-    "/api/v1/internal-auth/setup/complete": {
-      "post": {
-        "operationId": "InternalAuthController_completeSetup",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/InternalSetupCompleteDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InternalRecoveryCodesResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Завершить настройку TOTP и выдать recovery-коды для однократного показа",
-        "tags": [
-          "internal-auth"
-        ]
-      }
-    },
-    "/api/v1/internal-auth/recovery": {
-      "post": {
-        "operationId": "InternalAuthController_recovery",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/InternalRecoveryStartDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InternalChallengeResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Проверить пароль и recovery-код для повторной настройки TOTP",
-        "tags": [
-          "internal-auth"
-        ]
-      }
-    },
-    "/api/v1/internal-auth/recovery/setup": {
-      "post": {
-        "operationId": "InternalAuthController_recoverySetup",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/InternalSetupStartDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InternalEnrollmentResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Начать привязку нового TOTP после восстановления",
-        "tags": [
-          "internal-auth"
-        ]
-      }
-    },
-    "/api/v1/internal-auth/recovery/complete": {
-      "post": {
-        "operationId": "InternalAuthController_recoveryComplete",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/InternalChallengeCodeDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InternalRecoveryCodesResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Подтвердить новый TOTP и заменить recovery-коды",
+        "summary": "Войти во внутренний аккаунт по email и паролю",
         "tags": [
           "internal-auth"
         ]
@@ -769,7 +577,39 @@
             }
           }
         },
-        "summary": "Получить внутреннюю сессию",
+        "summary": "Получить текущую внутреннюю сессию",
+        "tags": [
+          "internal-auth"
+        ]
+      }
+    },
+    "/api/v1/internal-auth/credentials": {
+      "patch": {
+        "operationId": "InternalAuthController_changeCredentials",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeInternalCredentialsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalCredentialsResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Изменить email и/или пароль внутреннего аккаунта",
         "tags": [
           "internal-auth"
         ]
@@ -7254,6 +7094,106 @@
         ]
       }
     },
+    "/api/v1/support/venue-access-recovery": {
+      "post": {
+        "operationId": "VenueAccessRecoveryController_recover",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VenueAccessRecoveryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Назначить бар-менеджера по подтверждённому обращению",
+        "tags": [
+          "support"
+        ]
+      }
+    },
+    "/api/v1/support/public-requests": {
+      "post": {
+        "operationId": "PublicSupportController_createPublic",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "reason",
+                  "contactEmail",
+                  "message"
+                ],
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "login",
+                      "invitation",
+                      "error",
+                      "other"
+                    ]
+                  },
+                  "contactEmail": {
+                    "type": "string",
+                    "format": "email",
+                    "maxLength": 254
+                  },
+                  "claimedAccountEmail": {
+                    "type": "string",
+                    "format": "email",
+                    "maxLength": 254
+                  },
+                  "message": {
+                    "type": "string",
+                    "maxLength": 1000
+                  },
+                  "files": {
+                    "type": "array",
+                    "maxItems": 5,
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "accepted": {
+                      "type": "boolean",
+                      "example": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Создать публичное обращение без входа",
+        "tags": [
+          "support"
+        ]
+      }
+    },
     "/api/v1/internal/support/requests/unread-count": {
       "get": {
         "operationId": "InternalSupportController_unreadCount",
@@ -7430,6 +7370,62 @@
                 "waiting_on_customer",
                 "closed"
               ]
+            }
+          },
+          {
+            "name": "allStatuses",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 254,
+              "type": "string"
+            }
+          },
+          {
+            "name": "source",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "app",
+                "public"
+              ]
+            }
+          },
+          {
+            "name": "reason",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "login",
+                "invitation",
+                "data_migration",
+                "error",
+                "other"
+              ]
+            }
+          },
+          {
+            "name": "unread",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
             }
           },
           {
@@ -9673,46 +9669,17 @@
         "type": "object",
         "properties": {
           "email": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 254
           },
           "password": {
-            "type": "string"
+            "type": "string",
+            "maxLength": 256
           }
         },
         "required": [
           "email",
           "password"
-        ]
-      },
-      "InternalChallengeResponseDto": {
-        "type": "object",
-        "properties": {
-          "challenge": {
-            "type": "string"
-          },
-          "expiresAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        },
-        "required": [
-          "challenge"
-        ]
-      },
-      "InternalChallengeCodeDto": {
-        "type": "object",
-        "properties": {
-          "challenge": {
-            "type": "string"
-          },
-          "code": {
-            "type": "string",
-            "example": "123456"
-          }
-        },
-        "required": [
-          "challenge",
-          "code"
         ]
       },
       "InternalAuthenticatedResponseDto": {
@@ -9725,102 +9692,6 @@
         },
         "required": [
           "authenticated"
-        ]
-      },
-      "InternalSetupStartDto": {
-        "type": "object",
-        "properties": {
-          "setupToken": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "setupToken"
-        ]
-      },
-      "InternalEnrollmentResponseDto": {
-        "type": "object",
-        "properties": {
-          "challenge": {
-            "type": "string"
-          },
-          "expiresAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "secret": {
-            "type": "string"
-          },
-          "otpAuthUrl": {
-            "type": "string"
-          },
-          "qrCodeDataUrl": {
-            "type": "string",
-            "description": "QR-код TOTP в формате data URL"
-          }
-        },
-        "required": [
-          "challenge",
-          "secret",
-          "otpAuthUrl",
-          "qrCodeDataUrl"
-        ]
-      },
-      "InternalSetupCompleteDto": {
-        "type": "object",
-        "properties": {
-          "challenge": {
-            "type": "string"
-          },
-          "code": {
-            "type": "string",
-            "example": "123456"
-          },
-          "password": {
-            "type": "string",
-            "minLength": 8,
-            "maxLength": 256
-          }
-        },
-        "required": [
-          "challenge",
-          "code",
-          "password"
-        ]
-      },
-      "InternalRecoveryCodesResponseDto": {
-        "type": "object",
-        "properties": {
-          "recoveryCodes": {
-            "minItems": 10,
-            "maxItems": 10,
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "required": [
-          "recoveryCodes"
-        ]
-      },
-      "InternalRecoveryStartDto": {
-        "type": "object",
-        "properties": {
-          "email": {
-            "type": "string"
-          },
-          "password": {
-            "type": "string"
-          },
-          "recoveryCode": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "email",
-          "password",
-          "recoveryCode"
         ]
       },
       "InternalSessionUserDto": {
@@ -9861,6 +9732,50 @@
         "required": [
           "user",
           "expiresAt"
+        ]
+      },
+      "ChangeInternalCredentialsDto": {
+        "type": "object",
+        "properties": {
+          "currentPassword": {
+            "type": "string",
+            "maxLength": 256
+          },
+          "newEmail": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254
+          },
+          "newPassword": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 256
+          },
+          "confirmPassword": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "currentPassword"
+        ]
+      },
+      "InternalCredentialsResponseDto": {
+        "type": "object",
+        "properties": {
+          "accepted": {
+            "type": "boolean",
+            "example": true
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          }
+        },
+        "required": [
+          "accepted",
+          "email"
         ]
       },
       "InternalAcceptedResponseDto": {
@@ -14658,9 +14573,21 @@
             "type": "string",
             "format": "uuid"
           },
+          "publicNumber": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "app",
+              "public"
+            ]
+          },
           "reason": {
             "type": "string",
             "enum": [
+              "login",
+              "invitation",
               "data_migration",
               "error",
               "other"
@@ -14709,6 +14636,8 @@
         },
         "required": [
           "id",
+          "publicNumber",
+          "source",
           "reason",
           "message",
           "status",
@@ -14862,6 +14791,39 @@
           "throughMessageId"
         ]
       },
+      "VenueAccessRecoveryDto": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "companyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "venueId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "requestId",
+          "companyId",
+          "venueId",
+          "userId",
+          "reason"
+        ]
+      },
       "CreateInternalSupportMessageDto": {
         "type": "object",
         "properties": {
@@ -14891,6 +14853,10 @@
           },
           "fullName": {
             "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "nullable": true
           }
         },
         "required": [
@@ -14916,6 +14882,23 @@
           "email"
         ]
       },
+      "SupportRequestPublicContactDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "claimedAccountEmail": {
+            "type": "object",
+            "format": "email",
+            "nullable": true
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
       "SupportRequestQueueItemDto": {
         "type": "object",
         "properties": {
@@ -14923,9 +14906,21 @@
             "type": "string",
             "format": "uuid"
           },
+          "publicNumber": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "app",
+              "public"
+            ]
+          },
           "reason": {
             "type": "string",
             "enum": [
+              "login",
+              "invitation",
               "data_migration",
               "error",
               "other"
@@ -14988,10 +14983,29 @@
                 "$ref": "#/components/schemas/SupportRequestAssigneeDto"
               }
             ]
+          },
+          "publicContact": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SupportRequestPublicContactDto"
+              }
+            ]
+          },
+          "companyName": {
+            "type": "string",
+            "nullable": true
+          },
+          "venueName": {
+            "type": "string",
+            "nullable": true
           }
         },
         "required": [
           "id",
+          "publicNumber",
+          "source",
           "reason",
           "message",
           "status",

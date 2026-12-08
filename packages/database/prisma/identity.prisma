@@ -18,16 +18,8 @@ enum OutboxStatus {
 }
 
 enum InternalUserStatus {
-  PENDING_ENROLLMENT
   ACTIVE
-  RECOVERY_REQUIRED
   DISABLED
-}
-
-enum InternalChallengePurpose {
-  LOGIN
-  ENROLLMENT
-  RECOVERY
 }
 
 enum InternalAuditActorType {
@@ -197,26 +189,18 @@ model InternalUser {
   email                       String
   emailNormalized             String                  @unique(map: "internal_users_email_normalized_key")
   passwordHash                String?
-  status                      InternalUserStatus      @default(PENDING_ENROLLMENT)
+  status                      InternalUserStatus      @default(ACTIVE)
   permissions                 String[]                @default([])
-  totpSecretCiphertext        String?
-  totpSecretIv                String?
-  totpSecretAuthTag           String?
-  lastAcceptedTotpStep        BigInt                  @default(-1)
-  totpFailureCount            Int                     @default(0)
-  totpAuthenticatorDisabledAt DateTime?               @db.Timestamptz(6)
-  setupTokenHash              String?                 @unique(map: "internal_users_setup_token_hash_key")
-  setupTokenExpiresAt         DateTime?               @db.Timestamptz(6)
   createdAt                   DateTime                @default(now()) @db.Timestamptz(6)
   updatedAt                   DateTime                @updatedAt @db.Timestamptz(6)
   sessions                    InternalSession[]
-  challenges                  InternalAuthChallenge[]
-  recoveryCodes               InternalRecoveryCode[]
   auditEvents                 InternalAuditEvent[]
   serviceSessions             ServiceSession[]
   businessAuditEvents         AuditEvent[]
   assignedSupportRequests     SupportRequest[]
   supportMessages             SupportMessage[]        @relation("SupportMessageInternalAuthor")
+  venueRoleChanges            VenueRolePeriod[]
+  venueManagementPackageChanges VenueMembership[]      @relation("VenueManagementPackageChangedByInternal")
 
   @@index([status, createdAt], map: "internal_users_status_created_idx")
   @@map("internal_users")
@@ -236,34 +220,6 @@ model InternalSession {
   @@index([internalUserId, revokedAt, expiresAt], map: "internal_sessions_user_active_idx")
   @@index([expiresAt], map: "internal_sessions_expiry_idx")
   @@map("internal_sessions")
-}
-
-model InternalAuthChallenge {
-  id             String                   @id @default(uuid()) @db.Uuid
-  internalUserId String                   @db.Uuid
-  purpose        InternalChallengePurpose
-  tokenHash      String                   @unique(map: "internal_auth_challenges_token_hash_key")
-  attemptCount   Int                      @default(0)
-  expiresAt      DateTime                 @db.Timestamptz(6)
-  consumedAt     DateTime?                @db.Timestamptz(6)
-  createdAt      DateTime                 @default(now()) @db.Timestamptz(6)
-  internalUser   InternalUser             @relation(fields: [internalUserId], references: [id], onDelete: Cascade)
-
-  @@index([internalUserId, purpose, expiresAt], map: "internal_auth_challenges_user_purpose_expiry_idx")
-  @@index([expiresAt], map: "internal_auth_challenges_expiry_idx")
-  @@map("internal_auth_challenges")
-}
-
-model InternalRecoveryCode {
-  id             String       @id @default(uuid()) @db.Uuid
-  internalUserId String       @db.Uuid
-  codeHash       String       @unique(map: "internal_recovery_codes_code_hash_key")
-  consumedAt     DateTime?    @db.Timestamptz(6)
-  createdAt      DateTime     @default(now()) @db.Timestamptz(6)
-  internalUser   InternalUser @relation(fields: [internalUserId], references: [id], onDelete: Cascade)
-
-  @@index([internalUserId, consumedAt], map: "internal_recovery_codes_user_consumed_idx")
-  @@map("internal_recovery_codes")
 }
 
 model InternalAuditEvent {

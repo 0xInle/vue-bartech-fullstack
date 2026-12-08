@@ -4,12 +4,10 @@ import {
   identityControllerCsrf,
   internalSupportControllerDownload,
   internalSupportControllerList,
-  internalSupportControllerListInternalUsers,
   internalSupportControllerUpdate,
 } from "@indiebar/api-client";
 import type {
   InternalSupportControllerListParams,
-  SupportInternalUserResponseDto,
   SupportRequestQueuePageDto,
   UpdateSupportRequestDto,
 } from "@indiebar/api-client";
@@ -22,7 +20,12 @@ import {
 export function useInternalSupportQueue(
   enabled: Ref<boolean>,
   status: Ref<string>,
+  allStatuses: Ref<boolean>,
   page: Ref<number>,
+  search: Ref<string>,
+  source: Ref<string>,
+  reason: Ref<string>,
+  unread: Ref<boolean>,
 ) {
   const apiFetch = useApiFetch();
   const queryClient = useQueryClient();
@@ -30,12 +33,22 @@ export function useInternalSupportQueue(
     status: status.value
       ? (status.value as InternalSupportControllerListParams["status"])
       : undefined,
+    allStatuses: allStatuses.value ? "true" : undefined,
     page: page.value,
+    search: search.value.trim() || undefined,
+    source: source.value
+      ? (source.value as InternalSupportControllerListParams["source"])
+      : undefined,
+    reason: reason.value
+      ? (reason.value as InternalSupportControllerListParams["reason"])
+      : undefined,
+    unread: unread.value ? "true" : undefined,
   }));
   const queueQuery = useQuery<SupportRequestQueuePageDto>({
     queryKey: computed(() => ["internal-support", params.value]),
     enabled,
     retry: false,
+    placeholderData: (previousPage) => previousPage,
     refetchInterval: (query) =>
       query.state.data?.items.some((request) =>
         request.attachments.some((attachment) => attachment.status === "pending_scan"),
@@ -46,13 +59,6 @@ export function useInternalSupportQueue(
       requestApi(
         internalSupportControllerList(params.value, { credentials: "include", signal }, apiFetch),
       ),
-  });
-  const usersQuery = useQuery<SupportInternalUserResponseDto[]>({
-    queryKey: ["internal-support-users"],
-    enabled,
-    retry: false,
-    queryFn: async () =>
-      requestApi(internalSupportControllerListInternalUsers({ credentials: "include" }, apiFetch)),
   });
   const unreadQuery = useQuery<{
     totalCount: number;
@@ -99,6 +105,18 @@ export function useInternalSupportQueue(
   }
 
   const selectedRequestId = ref("");
+  const selectedRequestQuery = useQuery({
+    queryKey: computed(() => ["internal-support-request", selectedRequestId.value]),
+    enabled: computed(() => enabled.value && Boolean(selectedRequestId.value)),
+    retry: false,
+    queryFn: async ({ signal }) =>
+      readResponse(
+        await apiFetch(`/api/v1/internal/support/requests/${selectedRequestId.value}`, {
+          credentials: "include",
+          signal,
+        }),
+      ),
+  });
   const messagesQuery = useQuery<SupportConversationMessage[]>({
     queryKey: computed(() => ["internal-support-messages", selectedRequestId.value]),
     enabled: computed(() => enabled.value && Boolean(selectedRequestId.value)),
@@ -121,12 +139,24 @@ export function useInternalSupportQueue(
     return { "content-type": "application/json", "x-csrf-token": csrf.token };
   }
 
-  async function sendMessage(requestId: string, message: string, requestAccess = false) {
+  async function sendMessage(
+    requestId: string,
+    message: string,
+    requestAccess = false,
+    files: File[] = [],
+  ) {
+    const body = files.length ? new FormData() : JSON.stringify({ message, requestAccess });
+    if (files.length && body instanceof FormData) {
+      body.set("message", message);
+      files.forEach((file) => body.append("files", file));
+    }
     const response = await apiFetch(`/api/v1/internal/support/requests/${requestId}/messages`, {
       method: "POST",
       credentials: "include",
-      headers: await csrfHeaders(),
-      body: JSON.stringify({ message, requestAccess }),
+      headers: files.length
+        ? { "x-csrf-token": (await csrfHeaders())["x-csrf-token"]! }
+        : await csrfHeaders(),
+      body,
     });
     await requestApi(Promise.resolve({ status: response.status, data: await response.json() }));
     await queryClient.invalidateQueries({ queryKey: ["internal-support-unread-count"] });
@@ -165,11 +195,11 @@ export function useInternalSupportQueue(
 
   return {
     queueQuery,
-    usersQuery,
     unreadQuery,
     update,
     download,
     messagesQuery,
+    selectedRequestQuery,
     sendMessage,
     revokeAccess,
     markRead,

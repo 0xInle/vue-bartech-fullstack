@@ -113,7 +113,7 @@ infrastructure/
 
 - `main.ts` запускает HTTP API с глобальной валидацией, `/api/v1`, `requestId`, Pino и единым Problem Details.
 - `worker.ts` запускает самостоятельный Nest application context для фоновых обработчиков; HTTP listener не поднимается в worker-процессе.
-- Служебный endpoint `/api/v1/health/live` сообщает только о живом процессе; `/api/v1/health/ready` проверяет соединение с обязательной PostgreSQL и Redis.
+- Служебный endpoint `/api/v1/health/live` сообщает только о живом процессе; `/api/v1/health/ready` проверяет PostgreSQL как обязательную зависимость HTTP API. Доступность Redis проверяется отдельно через `/api/v1/health/redis`, чтобы временный отказ Redis не снимал публичную форму поддержки с трафика.
 - Минимальный endpoint `/api/v1/meta` предоставляет безопасный пример DTO для документации OpenAPI и генерации API-клиента.
 - Ошибки не выдают stack trace, SQL, секреты и персональные данные.
 

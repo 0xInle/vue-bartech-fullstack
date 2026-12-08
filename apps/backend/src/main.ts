@@ -25,6 +25,7 @@ async function bootstrap(): Promise<void> {
   app.useGlobalFilters(new ProblemDetailsFilter(app.get(Logger)));
 
   const config = app.get(ConfigService);
+  app.getHttpAdapter().getInstance().set("trust proxy", config.get<number>("TRUST_PROXY_HOPS", 0));
   const expectedOrigin = config.getOrThrow<string>("APP_ORIGIN");
   app.use((request: Request, response: Response, next: NextFunction) => {
     if (request.path.startsWith("/api/v1/invitations/")) {

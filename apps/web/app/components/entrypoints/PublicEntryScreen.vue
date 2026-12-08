@@ -303,15 +303,7 @@
               @click="navigate"
             />
           </NuxtLink>
-          <Button
-            type="button"
-            icon="pi pi-headphones"
-            aria-label="Поддержка"
-            class="app-icon-button"
-            severity="secondary"
-            variant="outlined"
-            size="small"
-          />
+          <PublicSupportDialog />
         </nav>
       </footer>
     </div>
@@ -357,6 +349,7 @@ import PasswordRecoveryForm from "~/features/identity/components/PasswordRecover
 import AccountDeletionPendingPanel from "~/features/identity/components/AccountDeletionPendingPanel.vue";
 import AccountProfileDrawer from "~/features/identity/components/AccountProfileDrawer.vue";
 import AccountProfileButton from "~/features/identity/components/AccountProfileButton.vue";
+import PublicSupportDialog from "~/features/support/components/PublicSupportDialog.vue";
 import OrganizationsPanel from "~/features/organizations/components/OrganizationsPanel.vue";
 import CompanyCreationScreen from "~/features/organizations/components/CompanyCreationScreen.vue";
 import { useColorScheme } from "~/composables/useColorScheme";

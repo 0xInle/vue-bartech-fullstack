@@ -1,4 +1,4 @@
-type ApiError = { code?: string; detail?: string; message?: string };
+type ApiError = { code?: string; detail?: string; message?: string; requestId?: string };
 type ApiResponse = { data: unknown; status: number };
 type SuccessfulData<Response extends ApiResponse> = Response extends {
   data: infer Data;
@@ -21,6 +21,7 @@ export async function requestApi<T>(result: Promise<ApiResponse>): Promise<T> {
       problem.detail ?? problem.message ?? "Не удалось выполнить запрос. Попробуйте ещё раз.",
       response.status,
       problem.code,
+      problem.requestId,
     );
   }
   return response.data as T;
@@ -31,6 +32,7 @@ export class ApiRequestError extends Error {
     message: string,
     readonly status: number,
     readonly code?: string,
+    readonly requestId?: string,
   ) {
     super(message);
     this.name = "ApiRequestError";

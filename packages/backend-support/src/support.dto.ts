@@ -1,7 +1,10 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
+import { Type } from "class-transformer";
 import {
   IsBoolean,
+  IsEmail,
   IsEnum,
+  IsIn,
   IsInt,
   IsOptional,
   IsString,
@@ -12,9 +15,56 @@ import {
 } from "class-validator";
 
 export enum SupportReasonDto {
+  LOGIN = "login",
+  INVITATION = "invitation",
   DATA_MIGRATION = "data_migration",
   ERROR = "error",
   OTHER = "other",
+}
+
+export class CreatePublicSupportRequestDto {
+  @ApiProperty({ enum: [SupportReasonDto.LOGIN, SupportReasonDto.INVITATION, "error", "other"] })
+  @IsEnum([SupportReasonDto.LOGIN, SupportReasonDto.INVITATION, "error", "other"])
+  reason!: SupportReasonDto.LOGIN | SupportReasonDto.INVITATION | "error" | "other";
+
+  @ApiProperty({ format: "email", maxLength: 254 })
+  @IsEmail()
+  @MaxLength(254)
+  contactEmail!: string;
+
+  @ApiPropertyOptional({ format: "email", maxLength: 254 })
+  @IsOptional()
+  @IsEmail()
+  @MaxLength(254)
+  claimedAccountEmail?: string;
+
+  @ApiProperty({ maxLength: 1000 })
+  @IsString()
+  @MaxLength(1000)
+  message!: string;
+}
+
+export class VenueAccessRecoveryDto {
+  @ApiProperty({ format: "uuid" })
+  @IsUUID("all")
+  requestId!: string;
+
+  @ApiProperty({ format: "uuid" })
+  @IsUUID("all")
+  companyId!: string;
+
+  @ApiProperty({ format: "uuid" })
+  @IsUUID("all")
+  venueId!: string;
+
+  @ApiProperty({ format: "uuid" })
+  @IsUUID("all")
+  userId!: string;
+
+  @ApiProperty({ minLength: 10, maxLength: 1000 })
+  @IsString()
+  @MaxLength(1000)
+  reason!: string;
 }
 
 export enum SupportStatusDto {
@@ -101,8 +151,35 @@ export class SupportQueueQueryDto {
   @IsEnum(SupportStatusDto)
   status?: SupportStatusDto;
 
+  @ApiPropertyOptional({ enum: ["true", "false"] })
+  @IsOptional()
+  @IsIn(["true", "false"])
+  allStatuses?: "true" | "false";
+
+  @ApiPropertyOptional({ maxLength: 254 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(254)
+  search?: string;
+
+  @ApiPropertyOptional({ enum: ["app", "public"] })
+  @IsOptional()
+  @IsEnum(["app", "public"])
+  source?: "app" | "public";
+
+  @ApiPropertyOptional({ enum: SupportReasonDto })
+  @IsOptional()
+  @IsEnum(SupportReasonDto)
+  reason?: SupportReasonDto;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsIn(["true", "false"])
+  unread?: "true" | "false";
+
   @ApiPropertyOptional({ type: Number, default: 1, minimum: 1, maximum: 10000 })
   @IsOptional()
+  @Type(() => Number)
   @IsInt()
   @Min(1)
   @Max(10000)
@@ -204,6 +281,12 @@ export class SupportRequestResponseDto {
   @ApiProperty({ format: "uuid" })
   id!: string;
 
+  @ApiProperty()
+  publicNumber!: string;
+
+  @ApiProperty({ enum: ["app", "public"] })
+  source!: string;
+
   @ApiProperty({ enum: SupportReasonDto })
   reason!: string;
 
@@ -241,6 +324,17 @@ export class SupportRequestAuthorDto {
 
   @ApiProperty({ type: String })
   fullName!: string;
+
+  @ApiPropertyOptional({ type: String, nullable: true })
+  role!: string | null;
+}
+
+export class SupportRequestPublicContactDto {
+  @ApiProperty({ format: "email" })
+  email!: string;
+
+  @ApiPropertyOptional({ format: "email", nullable: true })
+  claimedAccountEmail!: string | null;
 }
 
 export class SupportRequestAssigneeDto {
@@ -257,6 +351,15 @@ export class SupportRequestQueueItemDto extends SupportRequestResponseDto {
 
   @ApiPropertyOptional({ type: SupportRequestAssigneeDto, nullable: true })
   assignedTo!: SupportRequestAssigneeDto | null;
+
+  @ApiPropertyOptional({ type: SupportRequestPublicContactDto, nullable: true })
+  publicContact!: SupportRequestPublicContactDto | null;
+
+  @ApiPropertyOptional({ type: String, nullable: true })
+  companyName!: string | null;
+
+  @ApiPropertyOptional({ type: String, nullable: true })
+  venueName!: string | null;
 }
 
 export class SupportRequestQueuePageDto {

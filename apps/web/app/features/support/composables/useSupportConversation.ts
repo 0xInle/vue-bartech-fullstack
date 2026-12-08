@@ -64,12 +64,13 @@ export function useSupportConversation(requestId: Ref<string>, enabled: Ref<bool
     const body = new FormData();
     if (message.trim()) body.set("message", message.trim());
     files.forEach((file) => body.append("files", file));
-    await apiFetch(`/api/v1/support/requests/${targetRequestId}/messages`, {
+    const response = await apiFetch(`/api/v1/support/requests/${targetRequestId}/messages`, {
       method: "POST",
       credentials: "include",
       headers: { "x-csrf-token": csrf.token },
       body,
     });
+    await requestApi(Promise.resolve({ status: response.status, data: await response.json() }));
     await queryClient.invalidateQueries({ queryKey: targetQueryKey });
     await queryClient.invalidateQueries({ queryKey: ["support-requests"] });
     await queryClient.invalidateQueries({ queryKey: ["support-unread-count"] });

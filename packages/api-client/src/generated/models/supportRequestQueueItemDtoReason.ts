@@ -10,6 +10,8 @@ export type SupportRequestQueueItemDtoReason = typeof SupportRequestQueueItemDto
 
 
 export const SupportRequestQueueItemDtoReason = {
+  login: 'login',
+  invitation: 'invitation',
   data_migration: 'data_migration',
   error: 'error',
   other: 'other',

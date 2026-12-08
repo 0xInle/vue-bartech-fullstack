@@ -39,6 +39,8 @@ export class ProblemDetailsFilter implements ExceptionFilter {
     const garnishImpact = status === HttpStatus.CONFLICT ? readGarnishImpact(exceptionBody) : null;
     const catalogCandidateProblem =
       status === HttpStatus.CONFLICT ? readCatalogCandidateProblem(exceptionBody) : null;
+    const supportStorageProblem =
+      status === HttpStatus.SERVICE_UNAVAILABLE ? readSupportStorageProblem(exceptionBody) : null;
 
     if (status >= 500) {
       const stackTrace =
@@ -81,12 +83,22 @@ export class ProblemDetailsFilter implements ExceptionFilter {
         ...(preparationImpact ?? {}),
         ...(garnishImpact ?? {}),
         ...(catalogCandidateProblem ?? {}),
+        ...(supportStorageProblem ?? {}),
         ...(status === HttpStatus.CONFLICT
           ? (readIngredientDuplicateProblem(exceptionBody) ?? {})
           : {}),
         ...(status === HttpStatus.CONFLICT ? (readArchiveProblem(exceptionBody) ?? {}) : {}),
       });
   }
+}
+
+function readSupportStorageProblem(value: unknown): {
+  code: "SUPPORT_ATTACHMENT_STORAGE_UNAVAILABLE";
+} | null {
+  if (typeof value !== "object" || value === null) return null;
+  return (value as Record<string, unknown>).code === "SUPPORT_ATTACHMENT_STORAGE_UNAVAILABLE"
+    ? { code: "SUPPORT_ATTACHMENT_STORAGE_UNAVAILABLE" }
+    : null;
 }
 
 function readIngredientDuplicateProblem(value: unknown): {

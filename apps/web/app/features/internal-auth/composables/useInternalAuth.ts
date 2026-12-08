@@ -1,23 +1,18 @@
 import {
   identityControllerCsrf,
-  internalAuthControllerCompleteSetup,
   internalAuthControllerLogin,
   internalAuthControllerLogout,
   internalAuthControllerLogoutAll,
-  internalAuthControllerRecovery,
-  internalAuthControllerRecoveryComplete,
-  internalAuthControllerRecoverySetup,
   internalAuthControllerSession,
-  internalAuthControllerSetup,
-  internalAuthControllerVerifyLogin,
 } from "@indiebar/api-client";
+import { requestApi } from "~/utils/api-response";
 
-type InternalSession = { user: { id: string; email: string; permissions: string[] } };
+export type InternalSessionUser = { id: string; email: string; permissions: string[] };
 
 function unwrap<T>(response: { status: number; data: T }): T {
   if (response.status < 200 || response.status >= 300) {
-    const data = response.data as { detail?: string } | undefined;
-    throw new Error(data?.detail ?? "Не удалось выполнить запрос");
+    const data = response.data as { detail?: string; message?: string } | undefined;
+    throw new Error(data?.detail ?? data?.message ?? "Не удалось выполнить запрос");
   }
   return response.data;
 }
@@ -28,14 +23,11 @@ export function useInternalAuth() {
   const state = reactive({
     email: "",
     password: "",
-    code: "",
-    recoveryCode: "",
-    setupToken: "",
-    challenge: "",
-    secret: "",
-    qrCodeDataUrl: "",
-    recoveryCodes: [] as string[],
-    user: null as InternalSession["user"] | null,
+    currentPassword: "",
+    newEmail: "",
+    newPassword: "",
+    confirmPassword: "",
+    user: null as InternalSessionUser | null,
     busy: false,
     error: "",
   });
@@ -64,89 +56,16 @@ export function useInternalAuth() {
 
   async function login(): Promise<void> {
     await perform(async () => {
-      const result = unwrap(
+      unwrap(
         await internalAuthControllerLogin(
           { email: state.email, password: state.password },
           mutationOptions(),
           apiFetch,
         ),
       );
-      state.challenge = result.challenge;
       state.password = "";
-      state.code = "";
-    });
-  }
-
-  async function verifyLogin(): Promise<void> {
-    await perform(async () => {
-      unwrap(
-        await internalAuthControllerVerifyLogin(
-          { challenge: state.challenge, code: state.code },
-          mutationOptions(),
-          apiFetch,
-        ),
-      );
-      state.challenge = "";
-      state.code = "";
       await loadSession();
-    });
-  }
-
-  async function startSetup(recovery = false): Promise<void> {
-    await perform(async () => {
-      const options = mutationOptions();
-      const result = unwrap(
-        recovery
-          ? await internalAuthControllerRecoverySetup(
-              { setupToken: state.setupToken },
-              options,
-              apiFetch,
-            )
-          : await internalAuthControllerSetup({ setupToken: state.setupToken }, options, apiFetch),
-      );
-      state.challenge = result.challenge;
-      state.secret = result.secret;
-      state.qrCodeDataUrl = result.qrCodeDataUrl;
-      state.setupToken = "";
-      state.code = "";
-    });
-  }
-
-  async function completeSetup(recovery = false): Promise<void> {
-    await perform(async () => {
-      const options = mutationOptions();
-      const result = unwrap(
-        recovery
-          ? await internalAuthControllerRecoveryComplete(
-              { challenge: state.challenge, code: state.code },
-              options,
-              apiFetch,
-            )
-          : await internalAuthControllerCompleteSetup(
-              { challenge: state.challenge, code: state.code, password: state.password },
-              options,
-              apiFetch,
-            ),
-      );
-      state.recoveryCodes = result.recoveryCodes;
-      state.password = "";
-      state.code = "";
-      state.challenge = "";
-    });
-  }
-
-  async function recover(): Promise<void> {
-    await perform(async () => {
-      const result = unwrap(
-        await internalAuthControllerRecovery(
-          { email: state.email, password: state.password, recoveryCode: state.recoveryCode },
-          mutationOptions(),
-          apiFetch,
-        ),
-      );
-      state.challenge = result.challenge;
-      state.password = "";
-      state.recoveryCode = "";
+      if (!state.user) throw new Error("Не удалось получить внутреннюю сессию");
     });
   }
 
@@ -161,14 +80,43 @@ export function useInternalAuth() {
     }
   }
 
+  async function changeCredentials(): Promise<void> {
+    await perform(async () => {
+      const response = await apiFetch("/api/v1/internal-auth/credentials", {
+        method: "PATCH",
+        ...mutationOptions(),
+        headers: {
+          ...mutationOptions().headers,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          currentPassword: state.currentPassword,
+          ...(state.newEmail.trim() ? { newEmail: state.newEmail.trim() } : {}),
+          ...(state.newPassword
+            ? { newPassword: state.newPassword, confirmPassword: state.confirmPassword }
+            : {}),
+        }),
+      });
+      const result = await requestApi<{ accepted: true; email: string }>(
+        Promise.resolve({ status: response.status, data: await response.json() }),
+      );
+      if (state.user) state.user.email = result.email;
+      state.currentPassword = "";
+      state.newEmail = "";
+      state.newPassword = "";
+      state.confirmPassword = "";
+    });
+  }
+
   async function logout(all = false): Promise<void> {
     await perform(async () => {
       const options = mutationOptions();
       if (all) unwrap(await internalAuthControllerLogoutAll(options, apiFetch));
       else unwrap(await internalAuthControllerLogout(options, apiFetch));
       state.user = null;
+      state.password = "";
     });
   }
 
-  return { state, login, verifyLogin, startSetup, completeSetup, recover, loadSession, logout };
+  return { state, login, changeCredentials, loadSession, logout };
 }

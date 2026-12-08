@@ -7,6 +7,8 @@
  */
 
 export interface InternalLoginDto {
+  /** @maxLength 254 */
   email: string;
+  /** @maxLength 256 */
   password: string;
 }

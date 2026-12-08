@@ -10,6 +10,8 @@ export type SupportRequestResponseDtoReason = typeof SupportRequestResponseDtoRe
 
 
 export const SupportRequestResponseDtoReason = {
+  login: 'login',
+  invitation: 'invitation',
   data_migration: 'data_migration',
   error: 'error',
   other: 'other',

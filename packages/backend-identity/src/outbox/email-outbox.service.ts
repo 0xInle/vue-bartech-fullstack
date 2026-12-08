@@ -3,7 +3,7 @@ import { Inject, Injectable, Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { Prisma, DATABASE_CLIENT, PrismaClient } from "@indiebar/database";
 
-export type EmailMessage = { to: string; subject: string; text: string };
+export type EmailMessage = { to: string; subject: string; text: string; replyTo?: string };
 
 @Injectable()
 export class EmailOutboxService {

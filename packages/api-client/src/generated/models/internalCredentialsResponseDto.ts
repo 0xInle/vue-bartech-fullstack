@@ -6,10 +6,7 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export interface InternalRecoveryCodesResponseDto {
-  /**
-     * @minItems 10
-     * @maxItems 10
-     */
-  recoveryCodes: string[];
+export interface InternalCredentialsResponseDto {
+  accepted: boolean;
+  email: string;
 }

@@ -26,17 +26,12 @@ import {
 } from 'vue';
 
 import type {
+  ChangeInternalCredentialsDto,
   InternalAcceptedResponseDto,
   InternalAuthenticatedResponseDto,
-  InternalChallengeCodeDto,
-  InternalChallengeResponseDto,
-  InternalEnrollmentResponseDto,
+  InternalCredentialsResponseDto,
   InternalLoginDto,
-  InternalRecoveryCodesResponseDto,
-  InternalRecoveryStartDto,
-  InternalSessionResponseDto,
-  InternalSetupCompleteDto,
-  InternalSetupStartDto
+  InternalSessionResponseDto
 } from '../models';
 
 
@@ -44,7 +39,7 @@ import type {
 
 
 export type internalAuthControllerLoginResponse201 = {
-  data: InternalChallengeResponseDto
+  data: InternalAuthenticatedResponseDto
   status: 201
 }
 
@@ -64,7 +59,7 @@ export const getInternalAuthControllerLoginUrl = () => {
 }
 
 /**
- * @summary Проверить пароль внутреннего аккаунта и создать challenge TOTP
+ * @summary Войти во внутренний аккаунт по email и паролю
  */
 export const internalAuthControllerLogin = async (internalLoginDto: InternalLoginDto, options?: RequestInit, fetchFn?: typeof globalThis.fetch): Promise<internalAuthControllerLoginResponse> => {
 
@@ -137,7 +132,7 @@ const {mutation: mutationOptions, fetch: fetchOptions, fetcher: fetcherFn} = opt
     export type InternalAuthControllerLoginMutationVariables = {data: InternalLoginDto}
 
     /**
- * @summary Проверить пароль внутреннего аккаунта и создать challenge TOTP
+ * @summary Войти во внутренний аккаунт по email и паролю
  */
 export const useInternalAuthControllerLogin = <TError = unknown,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof internalAuthControllerLogin>>, TError,InternalAuthControllerLoginMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
@@ -148,642 +143,6 @@ export const useInternalAuthControllerLogin = <TError = unknown,
         TContext
       > => {
       return useMutation(getInternalAuthControllerLoginMutationOptions(options), queryClient);
-    }
-    export type internalAuthControllerVerifyLoginResponse201 = {
-  data: InternalAuthenticatedResponseDto
-  status: 201
-}
-
-export type internalAuthControllerVerifyLoginResponseSuccess = (internalAuthControllerVerifyLoginResponse201) & {
-  headers: Headers;
-};
-;
-
-export type internalAuthControllerVerifyLoginResponse = (internalAuthControllerVerifyLoginResponseSuccess)
-
-export const getInternalAuthControllerVerifyLoginUrl = () => {
-
-
-
-
-  return `/api/v1/internal-auth/login/totp`
-}
-
-/**
- * @summary Подтвердить TOTP и открыть внутреннюю сессию
- */
-export const internalAuthControllerVerifyLogin = async (internalChallengeCodeDto: InternalChallengeCodeDto, options?: RequestInit, fetchFn?: typeof globalThis.fetch): Promise<internalAuthControllerVerifyLoginResponse> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-const res = await (fetchFn ?? fetch)(getInternalAuthControllerVerifyLoginUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(internalChallengeCodeDto)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: internalAuthControllerVerifyLoginResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as internalAuthControllerVerifyLoginResponse
-}
-
-
-
-
-
-export const getInternalAuthControllerVerifyLoginMutationKey = () => ['internalAuthControllerVerifyLogin'] as const;
-
-export const getInternalAuthControllerVerifyLoginMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof internalAuthControllerVerifyLogin>>, TError,InternalAuthControllerVerifyLoginMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
-): UseMutationOptions<Awaited<ReturnType<typeof internalAuthControllerVerifyLogin>>, TError,InternalAuthControllerVerifyLoginMutationVariables, TContext> => {
-
-const mutationKey = getInternalAuthControllerVerifyLoginMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions, fetcher: fetcherFn} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof internalAuthControllerVerifyLogin>>, InternalAuthControllerVerifyLoginMutationVariables> = (props) => {
-          const {data} = props ?? {};
-
-          return  internalAuthControllerVerifyLogin(data,fetchOptions, fetcherFn)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type InternalAuthControllerVerifyLoginMutationResult = NonNullable<Awaited<ReturnType<typeof internalAuthControllerVerifyLogin>>>
-    export type InternalAuthControllerVerifyLoginMutationBody = InternalChallengeCodeDto
-    export type InternalAuthControllerVerifyLoginMutationError = unknown
-    export type InternalAuthControllerVerifyLoginMutationVariables = {data: InternalChallengeCodeDto}
-
-    /**
- * @summary Подтвердить TOTP и открыть внутреннюю сессию
- */
-export const useInternalAuthControllerVerifyLogin = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof internalAuthControllerVerifyLogin>>, TError,InternalAuthControllerVerifyLoginMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
- , queryClient?: QueryClient): UseMutationReturnType<
-        Awaited<ReturnType<typeof internalAuthControllerVerifyLogin>>,
-        TError,
-        InternalAuthControllerVerifyLoginMutationVariables,
-        TContext
-      > => {
-      return useMutation(getInternalAuthControllerVerifyLoginMutationOptions(options), queryClient);
-    }
-    export type internalAuthControllerSetupResponse201 = {
-  data: InternalEnrollmentResponseDto
-  status: 201
-}
-
-export type internalAuthControllerSetupResponseSuccess = (internalAuthControllerSetupResponse201) & {
-  headers: Headers;
-};
-;
-
-export type internalAuthControllerSetupResponse = (internalAuthControllerSetupResponseSuccess)
-
-export const getInternalAuthControllerSetupUrl = () => {
-
-
-
-
-  return `/api/v1/internal-auth/setup`
-}
-
-/**
- * @summary Начать настройку по одноразовому токену оператора
- */
-export const internalAuthControllerSetup = async (internalSetupStartDto: InternalSetupStartDto, options?: RequestInit, fetchFn?: typeof globalThis.fetch): Promise<internalAuthControllerSetupResponse> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-const res = await (fetchFn ?? fetch)(getInternalAuthControllerSetupUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(internalSetupStartDto)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: internalAuthControllerSetupResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as internalAuthControllerSetupResponse
-}
-
-
-
-
-
-export const getInternalAuthControllerSetupMutationKey = () => ['internalAuthControllerSetup'] as const;
-
-export const getInternalAuthControllerSetupMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof internalAuthControllerSetup>>, TError,InternalAuthControllerSetupMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
-): UseMutationOptions<Awaited<ReturnType<typeof internalAuthControllerSetup>>, TError,InternalAuthControllerSetupMutationVariables, TContext> => {
-
-const mutationKey = getInternalAuthControllerSetupMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions, fetcher: fetcherFn} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof internalAuthControllerSetup>>, InternalAuthControllerSetupMutationVariables> = (props) => {
-          const {data} = props ?? {};
-
-          return  internalAuthControllerSetup(data,fetchOptions, fetcherFn)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type InternalAuthControllerSetupMutationResult = NonNullable<Awaited<ReturnType<typeof internalAuthControllerSetup>>>
-    export type InternalAuthControllerSetupMutationBody = InternalSetupStartDto
-    export type InternalAuthControllerSetupMutationError = unknown
-    export type InternalAuthControllerSetupMutationVariables = {data: InternalSetupStartDto}
-
-    /**
- * @summary Начать настройку по одноразовому токену оператора
- */
-export const useInternalAuthControllerSetup = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof internalAuthControllerSetup>>, TError,InternalAuthControllerSetupMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
- , queryClient?: QueryClient): UseMutationReturnType<
-        Awaited<ReturnType<typeof internalAuthControllerSetup>>,
-        TError,
-        InternalAuthControllerSetupMutationVariables,
-        TContext
-      > => {
-      return useMutation(getInternalAuthControllerSetupMutationOptions(options), queryClient);
-    }
-    export type internalAuthControllerCompleteSetupResponse201 = {
-  data: InternalRecoveryCodesResponseDto
-  status: 201
-}
-
-export type internalAuthControllerCompleteSetupResponseSuccess = (internalAuthControllerCompleteSetupResponse201) & {
-  headers: Headers;
-};
-;
-
-export type internalAuthControllerCompleteSetupResponse = (internalAuthControllerCompleteSetupResponseSuccess)
-
-export const getInternalAuthControllerCompleteSetupUrl = () => {
-
-
-
-
-  return `/api/v1/internal-auth/setup/complete`
-}
-
-/**
- * @summary Завершить настройку TOTP и выдать recovery-коды для однократного показа
- */
-export const internalAuthControllerCompleteSetup = async (internalSetupCompleteDto: InternalSetupCompleteDto, options?: RequestInit, fetchFn?: typeof globalThis.fetch): Promise<internalAuthControllerCompleteSetupResponse> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-const res = await (fetchFn ?? fetch)(getInternalAuthControllerCompleteSetupUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(internalSetupCompleteDto)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: internalAuthControllerCompleteSetupResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as internalAuthControllerCompleteSetupResponse
-}
-
-
-
-
-
-export const getInternalAuthControllerCompleteSetupMutationKey = () => ['internalAuthControllerCompleteSetup'] as const;
-
-export const getInternalAuthControllerCompleteSetupMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof internalAuthControllerCompleteSetup>>, TError,InternalAuthControllerCompleteSetupMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
-): UseMutationOptions<Awaited<ReturnType<typeof internalAuthControllerCompleteSetup>>, TError,InternalAuthControllerCompleteSetupMutationVariables, TContext> => {
-
-const mutationKey = getInternalAuthControllerCompleteSetupMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions, fetcher: fetcherFn} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof internalAuthControllerCompleteSetup>>, InternalAuthControllerCompleteSetupMutationVariables> = (props) => {
-          const {data} = props ?? {};
-
-          return  internalAuthControllerCompleteSetup(data,fetchOptions, fetcherFn)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type InternalAuthControllerCompleteSetupMutationResult = NonNullable<Awaited<ReturnType<typeof internalAuthControllerCompleteSetup>>>
-    export type InternalAuthControllerCompleteSetupMutationBody = InternalSetupCompleteDto
-    export type InternalAuthControllerCompleteSetupMutationError = unknown
-    export type InternalAuthControllerCompleteSetupMutationVariables = {data: InternalSetupCompleteDto}
-
-    /**
- * @summary Завершить настройку TOTP и выдать recovery-коды для однократного показа
- */
-export const useInternalAuthControllerCompleteSetup = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof internalAuthControllerCompleteSetup>>, TError,InternalAuthControllerCompleteSetupMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
- , queryClient?: QueryClient): UseMutationReturnType<
-        Awaited<ReturnType<typeof internalAuthControllerCompleteSetup>>,
-        TError,
-        InternalAuthControllerCompleteSetupMutationVariables,
-        TContext
-      > => {
-      return useMutation(getInternalAuthControllerCompleteSetupMutationOptions(options), queryClient);
-    }
-    export type internalAuthControllerRecoveryResponse201 = {
-  data: InternalChallengeResponseDto
-  status: 201
-}
-
-export type internalAuthControllerRecoveryResponseSuccess = (internalAuthControllerRecoveryResponse201) & {
-  headers: Headers;
-};
-;
-
-export type internalAuthControllerRecoveryResponse = (internalAuthControllerRecoveryResponseSuccess)
-
-export const getInternalAuthControllerRecoveryUrl = () => {
-
-
-
-
-  return `/api/v1/internal-auth/recovery`
-}
-
-/**
- * @summary Проверить пароль и recovery-код для повторной настройки TOTP
- */
-export const internalAuthControllerRecovery = async (internalRecoveryStartDto: InternalRecoveryStartDto, options?: RequestInit, fetchFn?: typeof globalThis.fetch): Promise<internalAuthControllerRecoveryResponse> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-const res = await (fetchFn ?? fetch)(getInternalAuthControllerRecoveryUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(internalRecoveryStartDto)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: internalAuthControllerRecoveryResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as internalAuthControllerRecoveryResponse
-}
-
-
-
-
-
-export const getInternalAuthControllerRecoveryMutationKey = () => ['internalAuthControllerRecovery'] as const;
-
-export const getInternalAuthControllerRecoveryMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof internalAuthControllerRecovery>>, TError,InternalAuthControllerRecoveryMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
-): UseMutationOptions<Awaited<ReturnType<typeof internalAuthControllerRecovery>>, TError,InternalAuthControllerRecoveryMutationVariables, TContext> => {
-
-const mutationKey = getInternalAuthControllerRecoveryMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions, fetcher: fetcherFn} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof internalAuthControllerRecovery>>, InternalAuthControllerRecoveryMutationVariables> = (props) => {
-          const {data} = props ?? {};
-
-          return  internalAuthControllerRecovery(data,fetchOptions, fetcherFn)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type InternalAuthControllerRecoveryMutationResult = NonNullable<Awaited<ReturnType<typeof internalAuthControllerRecovery>>>
-    export type InternalAuthControllerRecoveryMutationBody = InternalRecoveryStartDto
-    export type InternalAuthControllerRecoveryMutationError = unknown
-    export type InternalAuthControllerRecoveryMutationVariables = {data: InternalRecoveryStartDto}
-
-    /**
- * @summary Проверить пароль и recovery-код для повторной настройки TOTP
- */
-export const useInternalAuthControllerRecovery = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof internalAuthControllerRecovery>>, TError,InternalAuthControllerRecoveryMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
- , queryClient?: QueryClient): UseMutationReturnType<
-        Awaited<ReturnType<typeof internalAuthControllerRecovery>>,
-        TError,
-        InternalAuthControllerRecoveryMutationVariables,
-        TContext
-      > => {
-      return useMutation(getInternalAuthControllerRecoveryMutationOptions(options), queryClient);
-    }
-    export type internalAuthControllerRecoverySetupResponse201 = {
-  data: InternalEnrollmentResponseDto
-  status: 201
-}
-
-export type internalAuthControllerRecoverySetupResponseSuccess = (internalAuthControllerRecoverySetupResponse201) & {
-  headers: Headers;
-};
-;
-
-export type internalAuthControllerRecoverySetupResponse = (internalAuthControllerRecoverySetupResponseSuccess)
-
-export const getInternalAuthControllerRecoverySetupUrl = () => {
-
-
-
-
-  return `/api/v1/internal-auth/recovery/setup`
-}
-
-/**
- * @summary Начать привязку нового TOTP после восстановления
- */
-export const internalAuthControllerRecoverySetup = async (internalSetupStartDto: InternalSetupStartDto, options?: RequestInit, fetchFn?: typeof globalThis.fetch): Promise<internalAuthControllerRecoverySetupResponse> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-const res = await (fetchFn ?? fetch)(getInternalAuthControllerRecoverySetupUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(internalSetupStartDto)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: internalAuthControllerRecoverySetupResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as internalAuthControllerRecoverySetupResponse
-}
-
-
-
-
-
-export const getInternalAuthControllerRecoverySetupMutationKey = () => ['internalAuthControllerRecoverySetup'] as const;
-
-export const getInternalAuthControllerRecoverySetupMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof internalAuthControllerRecoverySetup>>, TError,InternalAuthControllerRecoverySetupMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
-): UseMutationOptions<Awaited<ReturnType<typeof internalAuthControllerRecoverySetup>>, TError,InternalAuthControllerRecoverySetupMutationVariables, TContext> => {
-
-const mutationKey = getInternalAuthControllerRecoverySetupMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions, fetcher: fetcherFn} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof internalAuthControllerRecoverySetup>>, InternalAuthControllerRecoverySetupMutationVariables> = (props) => {
-          const {data} = props ?? {};
-
-          return  internalAuthControllerRecoverySetup(data,fetchOptions, fetcherFn)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type InternalAuthControllerRecoverySetupMutationResult = NonNullable<Awaited<ReturnType<typeof internalAuthControllerRecoverySetup>>>
-    export type InternalAuthControllerRecoverySetupMutationBody = InternalSetupStartDto
-    export type InternalAuthControllerRecoverySetupMutationError = unknown
-    export type InternalAuthControllerRecoverySetupMutationVariables = {data: InternalSetupStartDto}
-
-    /**
- * @summary Начать привязку нового TOTP после восстановления
- */
-export const useInternalAuthControllerRecoverySetup = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof internalAuthControllerRecoverySetup>>, TError,InternalAuthControllerRecoverySetupMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
- , queryClient?: QueryClient): UseMutationReturnType<
-        Awaited<ReturnType<typeof internalAuthControllerRecoverySetup>>,
-        TError,
-        InternalAuthControllerRecoverySetupMutationVariables,
-        TContext
-      > => {
-      return useMutation(getInternalAuthControllerRecoverySetupMutationOptions(options), queryClient);
-    }
-    export type internalAuthControllerRecoveryCompleteResponse201 = {
-  data: InternalRecoveryCodesResponseDto
-  status: 201
-}
-
-export type internalAuthControllerRecoveryCompleteResponseSuccess = (internalAuthControllerRecoveryCompleteResponse201) & {
-  headers: Headers;
-};
-;
-
-export type internalAuthControllerRecoveryCompleteResponse = (internalAuthControllerRecoveryCompleteResponseSuccess)
-
-export const getInternalAuthControllerRecoveryCompleteUrl = () => {
-
-
-
-
-  return `/api/v1/internal-auth/recovery/complete`
-}
-
-/**
- * @summary Подтвердить новый TOTP и заменить recovery-коды
- */
-export const internalAuthControllerRecoveryComplete = async (internalChallengeCodeDto: InternalChallengeCodeDto, options?: RequestInit, fetchFn?: typeof globalThis.fetch): Promise<internalAuthControllerRecoveryCompleteResponse> => {
-
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-const res = await (fetchFn ?? fetch)(getInternalAuthControllerRecoveryCompleteUrl(),
-  {
-    ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(internalChallengeCodeDto)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: internalAuthControllerRecoveryCompleteResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as internalAuthControllerRecoveryCompleteResponse
-}
-
-
-
-
-
-export const getInternalAuthControllerRecoveryCompleteMutationKey = () => ['internalAuthControllerRecoveryComplete'] as const;
-
-export const getInternalAuthControllerRecoveryCompleteMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof internalAuthControllerRecoveryComplete>>, TError,InternalAuthControllerRecoveryCompleteMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
-): UseMutationOptions<Awaited<ReturnType<typeof internalAuthControllerRecoveryComplete>>, TError,InternalAuthControllerRecoveryCompleteMutationVariables, TContext> => {
-
-const mutationKey = getInternalAuthControllerRecoveryCompleteMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions, fetcher: fetcherFn} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof internalAuthControllerRecoveryComplete>>, InternalAuthControllerRecoveryCompleteMutationVariables> = (props) => {
-          const {data} = props ?? {};
-
-          return  internalAuthControllerRecoveryComplete(data,fetchOptions, fetcherFn)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type InternalAuthControllerRecoveryCompleteMutationResult = NonNullable<Awaited<ReturnType<typeof internalAuthControllerRecoveryComplete>>>
-    export type InternalAuthControllerRecoveryCompleteMutationBody = InternalChallengeCodeDto
-    export type InternalAuthControllerRecoveryCompleteMutationError = unknown
-    export type InternalAuthControllerRecoveryCompleteMutationVariables = {data: InternalChallengeCodeDto}
-
-    /**
- * @summary Подтвердить новый TOTP и заменить recovery-коды
- */
-export const useInternalAuthControllerRecoveryComplete = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof internalAuthControllerRecoveryComplete>>, TError,InternalAuthControllerRecoveryCompleteMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
- , queryClient?: QueryClient): UseMutationReturnType<
-        Awaited<ReturnType<typeof internalAuthControllerRecoveryComplete>>,
-        TError,
-        InternalAuthControllerRecoveryCompleteMutationVariables,
-        TContext
-      > => {
-      return useMutation(getInternalAuthControllerRecoveryCompleteMutationOptions(options), queryClient);
     }
     export type internalAuthControllerSessionResponse200 = {
   data: InternalSessionResponseDto
@@ -806,7 +165,7 @@ export const getInternalAuthControllerSessionUrl = () => {
 }
 
 /**
- * @summary Получить внутреннюю сессию
+ * @summary Получить текущую внутреннюю сессию
  */
 export const internalAuthControllerSession = async ( options?: RequestInit, fetchFn?: typeof globalThis.fetch): Promise<internalAuthControllerSessionResponse> => {
 
@@ -860,7 +219,7 @@ export type InternalAuthControllerSessionQueryError = unknown
 
 
 /**
- * @summary Получить внутреннюю сессию
+ * @summary Получить текущую внутреннюю сессию
  */
 
 export function useInternalAuthControllerSession<TData = Awaited<ReturnType<typeof internalAuthControllerSession>>, TError = unknown>(
@@ -882,7 +241,113 @@ export function useInternalAuthControllerSession<TData = Awaited<ReturnType<type
 
 
 
-export type internalAuthControllerLogoutResponse201 = {
+export type internalAuthControllerChangeCredentialsResponse200 = {
+  data: InternalCredentialsResponseDto
+  status: 200
+}
+
+export type internalAuthControllerChangeCredentialsResponseSuccess = (internalAuthControllerChangeCredentialsResponse200) & {
+  headers: Headers;
+};
+;
+
+export type internalAuthControllerChangeCredentialsResponse = (internalAuthControllerChangeCredentialsResponseSuccess)
+
+export const getInternalAuthControllerChangeCredentialsUrl = () => {
+
+
+
+
+  return `/api/v1/internal-auth/credentials`
+}
+
+/**
+ * @summary Изменить email и/или пароль внутреннего аккаунта
+ */
+export const internalAuthControllerChangeCredentials = async (changeInternalCredentialsDto: ChangeInternalCredentialsDto, options?: RequestInit, fetchFn?: typeof globalThis.fetch): Promise<internalAuthControllerChangeCredentialsResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+const res = await (fetchFn ?? fetch)(getInternalAuthControllerChangeCredentialsUrl(),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(changeInternalCredentialsDto)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: internalAuthControllerChangeCredentialsResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as internalAuthControllerChangeCredentialsResponse
+}
+
+
+
+
+
+export const getInternalAuthControllerChangeCredentialsMutationKey = () => ['internalAuthControllerChangeCredentials'] as const;
+
+export const getInternalAuthControllerChangeCredentialsMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof internalAuthControllerChangeCredentials>>, TError,InternalAuthControllerChangeCredentialsMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+): UseMutationOptions<Awaited<ReturnType<typeof internalAuthControllerChangeCredentials>>, TError,InternalAuthControllerChangeCredentialsMutationVariables, TContext> => {
+
+const mutationKey = getInternalAuthControllerChangeCredentialsMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions, fetcher: fetcherFn} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof internalAuthControllerChangeCredentials>>, InternalAuthControllerChangeCredentialsMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  internalAuthControllerChangeCredentials(data,fetchOptions, fetcherFn)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type InternalAuthControllerChangeCredentialsMutationResult = NonNullable<Awaited<ReturnType<typeof internalAuthControllerChangeCredentials>>>
+    export type InternalAuthControllerChangeCredentialsMutationBody = ChangeInternalCredentialsDto
+    export type InternalAuthControllerChangeCredentialsMutationError = unknown
+    export type InternalAuthControllerChangeCredentialsMutationVariables = {data: ChangeInternalCredentialsDto}
+
+    /**
+ * @summary Изменить email и/или пароль внутреннего аккаунта
+ */
+export const useInternalAuthControllerChangeCredentials = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof internalAuthControllerChangeCredentials>>, TError,InternalAuthControllerChangeCredentialsMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+ , queryClient?: QueryClient): UseMutationReturnType<
+        Awaited<ReturnType<typeof internalAuthControllerChangeCredentials>>,
+        TError,
+        InternalAuthControllerChangeCredentialsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getInternalAuthControllerChangeCredentialsMutationOptions(options), queryClient);
+    }
+    export type internalAuthControllerLogoutResponse201 = {
   data: InternalAcceptedResponseDto
   status: 201
 }

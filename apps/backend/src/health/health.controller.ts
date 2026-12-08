@@ -27,15 +27,23 @@ export class HealthController {
   @ApiOperation({ summary: "Проверить готовность критичных зависимостей" })
   @ApiOkResponse({ type: HealthStatusDto })
   async ready(): Promise<HealthStatusDto> {
-    const results = await Promise.allSettled([
-      this.prisma.$queryRaw`SELECT 1`,
-      this.redis.ping(),
-    ]);
-
-    if (results.some((result) => result.status === "rejected")) {
-      throw new ServiceUnavailableException("Критичные зависимости пока недоступны");
+    try {
+      await this.prisma.$queryRaw`SELECT 1`;
+    } catch {
+      throw new ServiceUnavailableException("PostgreSQL временно недоступен");
     }
+    return { status: "ok" };
+  }
 
+  @Get("redis")
+  @ApiOperation({ summary: "Проверить доступность Redis отдельно от готовности HTTP API" })
+  @ApiOkResponse({ type: HealthStatusDto })
+  async redisStatus(): Promise<HealthStatusDto> {
+    try {
+      await this.redis.ping();
+    } catch {
+      throw new ServiceUnavailableException("Redis временно недоступен");
+    }
     return { status: "ok" };
   }
 }

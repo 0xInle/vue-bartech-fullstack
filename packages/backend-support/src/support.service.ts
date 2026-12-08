@@ -1,15 +1,22 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import {
   BadRequestException,
   ForbiddenException,
+  HttpException,
+  HttpStatus,
   Inject,
+  InternalServerErrorException,
   Injectable,
+  Logger,
   NotFoundException,
+  OnModuleDestroy,
 } from "@nestjs/common";
-import { DATABASE_CLIENT, type Prisma, type PrismaClient } from "@indiebar/database";
-import { OrganizationsService } from "@indiebar/backend-organizations";
+import { ConfigService } from "@nestjs/config";
+import { DATABASE_CLIENT, Prisma, type PrismaClient } from "@indiebar/database";
+import { OrganizationsService, TeamService } from "@indiebar/backend-organizations";
 import { FILE_STORAGE, type FileStorage } from "@indiebar/backend-files";
 import {
+  CreatePublicSupportRequestDto,
   CreateInternalSupportMessageDto,
   CreateSupportMessageDto,
   CreateSupportRequestDto,
@@ -19,26 +26,262 @@ import {
   UpdateSupportRequestDto,
 } from "./support.dto.js";
 import { SupportAccessService } from "./access/support-access.service.js";
+import { EmailOutboxService } from "@indiebar/backend-identity";
+import { Redis } from "ioredis";
+import { createReadStream } from "node:fs";
+import { readFile } from "node:fs/promises";
 
-export const SUPPORT_FILE_MAX_BYTES = 20 * 1024 * 1024;
+export const SUPPORT_FILE_MAX_BYTES = 10 * 1024 * 1024;
 export const SUPPORT_FILE_MAX_COUNT = 5;
+export const SUPPORT_REQUEST_MAX_BYTES = 30 * 1024 * 1024;
+const SUPPORT_QUEUE_PAGE_SIZE = 10;
+const SUPPORT_REQUEST_RETENTION_LIMIT = 100_000;
+const SUPPORT_PUBLIC_REQUESTS_PER_IDENTITY_PER_HOUR = 30;
+const SUPPORT_PUBLIC_REQUESTS_PER_IP_PER_HOUR = 300;
+const SUPPORT_PUBLIC_REQUEST_RATE_WINDOW_SECONDS = 3600;
+const SUPPORT_REDIS_COMMAND_TIMEOUT_MS = 2000;
+const SUPPORT_REDIS_WARNING_COOLDOWN_MS = 60_000;
 const DOWNLOAD_URL_TTL_SECONDS = 60;
 
 export type SupportUploadFile = {
   originalname: string;
   mimetype: string;
   size: number;
-  buffer: Buffer;
+  buffer?: Buffer;
+  path?: string;
 };
 
 @Injectable()
-export class SupportService {
+export class SupportService implements OnModuleDestroy {
+  private readonly logger = new Logger(SupportService.name);
+  private readonly redis: Redis;
+  private lastPublicRateLimitWarningAt = 0;
+
   constructor(
     @Inject(DATABASE_CLIENT) private readonly database: PrismaClient,
     @Inject(FILE_STORAGE) private readonly storage: FileStorage,
     private readonly organizations: OrganizationsService,
+    private readonly team: TeamService,
     private readonly access: SupportAccessService,
-  ) {}
+    private readonly emailOutbox: EmailOutboxService,
+    private readonly config: ConfigService,
+  ) {
+    this.redis = new Redis(config.getOrThrow<string>("REDIS_URL"), {
+      connectTimeout: SUPPORT_REDIS_COMMAND_TIMEOUT_MS,
+      commandTimeout: SUPPORT_REDIS_COMMAND_TIMEOUT_MS,
+      maxRetriesPerRequest: 1,
+      enableOfflineQueue: false,
+    });
+  }
+
+  async onModuleDestroy(): Promise<void> {
+    await this.redis.quit();
+  }
+
+  private async nextPublicNumber(transaction: Prisma.TransactionClient): Promise<string> {
+    const [result] = await transaction.$queryRaw<{ value: bigint }[]>`
+      SELECT nextval('support_request_public_number_seq') AS value
+    `;
+    return result.value.toString().padStart(10, "0");
+  }
+
+  async createPublic(input: CreatePublicSupportRequestDto, files: SupportUploadFile[] = []) {
+    const message = input.message.trim();
+    if (!message) throw new BadRequestException("Напишите сообщение для поддержки");
+    const contactEmail = normalizeEmail(input.contactEmail);
+    if (!isEmail(contactEmail))
+      throw new BadRequestException("Укажите корректный адрес для ответа");
+    const claimedAccountEmail = input.claimedAccountEmail
+      ? normalizeEmail(input.claimedAccountEmail)
+      : null;
+    if (claimedAccountEmail && !isEmail(claimedAccountEmail)) {
+      throw new BadRequestException("Проверьте адрес аккаунта");
+    }
+    const { attachments, uploadedObjectKeys } = await this.stageAttachments(files);
+    try {
+      await this.database.$transaction(async (transaction) => {
+        const now = new Date();
+        const publicNumber = await this.nextPublicNumber(transaction);
+        const created = await transaction.supportRequest.create({
+          data: {
+            id: randomUUID(),
+            publicNumber,
+            source: "PUBLIC",
+            contactEmail,
+            claimedAccountEmail,
+            reason: toDatabaseReason(input.reason),
+            message,
+            createdAt: now,
+            customerUnreadAt: now,
+          },
+        });
+        const firstMessageId = randomUUID();
+        await transaction.supportMessage.create({
+          data: {
+            id: firstMessageId,
+            requestId: created.id,
+            authorType: "CUSTOMER",
+            authorEmail: contactEmail,
+            body: message,
+            createdAt: now,
+          },
+        });
+        if (attachments.length) {
+          await transaction.supportAttachment.createMany({
+            data: attachments.map((attachment) => ({
+              id: attachment.id,
+              requestId: created.id,
+              messageId: firstMessageId,
+              originalName: attachment.originalName,
+              contentType: attachment.contentType,
+              sizeBytes: BigInt(attachment.file.size),
+              objectKey: attachment.objectKey,
+            })),
+          });
+          await transaction.supportAttachmentOutbox.createMany({
+            data: attachments.map(({ id }) => ({ attachmentId: id })),
+          });
+        }
+        await transaction.auditEvent.create({
+          data: {
+            eventType: "support.public_request_created",
+            actorType: "SYSTEM",
+            entityType: "SUPPORT_REQUEST",
+            entityId: created.id,
+            metadata: { reason: created.reason, source: created.source },
+          },
+        });
+        await this.emailOutbox.enqueue(transaction, "support.public_request_received", {
+          to: contactEmail,
+          subject: `Обращение ${created.publicNumber} принято`,
+          text: `Мы получили ваше обращение ${created.publicNumber}. Специалист ответит на это письмо.`,
+          replyTo: this.replyAddress(created.id),
+        });
+        await this.emailOutbox.enqueue(transaction, "support.request_created", {
+          to: await this.supportAgentEmail(transaction),
+          subject: `Новое обращение ${created.publicNumber}`,
+          text: `${created.publicNumber}: ${reasonLabel(created.reason)}\n\n${message}`,
+        });
+      });
+      await this.enforceRequestLimit().catch((error: unknown) =>
+        this.logger.error(
+          { errorType: error instanceof Error ? error.constructor.name : "UnknownError" },
+          "Не удалось ограничить очередь обращений",
+        ),
+      );
+      return { accepted: true };
+    } catch (error) {
+      await this.scheduleObjectDeletion(uploadedObjectKeys);
+      throw error;
+    }
+  }
+
+  async checkPublicRequestIpRateLimit(clientIp: string): Promise<void> {
+    const bucket = createHash("sha256").update(clientIp).digest("hex");
+    const attempts = await this.incrementPublicRateLimit(`indiebar:support:public:ip:${bucket}`);
+    if (attempts !== undefined && attempts > SUPPORT_PUBLIC_REQUESTS_PER_IP_PER_HOUR) {
+      throw new HttpException(
+        "Не удалось принять обращение. Попробуйте позже.",
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+  }
+
+  async checkPublicRequestIdentityRateLimit(clientIp: string, contactEmail: string): Promise<void> {
+    const identityBucket = createHash("sha256")
+      .update(`${clientIp}\u0000${normalizeEmail(contactEmail)}`)
+      .digest("hex");
+    const attempts = await this.incrementPublicRateLimit(
+      `indiebar:support:public:identity:${identityBucket}`,
+    );
+    if (attempts !== undefined && attempts > SUPPORT_PUBLIC_REQUESTS_PER_IDENTITY_PER_HOUR) {
+      throw new HttpException(
+        "Не удалось принять обращение. Попробуйте позже.",
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+  }
+
+  private async incrementPublicRateLimit(key: string): Promise<number | undefined> {
+    if (this.redis.status !== "ready") {
+      this.logPublicRateLimitUnavailable("RedisNotReady");
+      return undefined;
+    }
+
+    try {
+      return (await this.redis.eval(
+        "local n=redis.call('INCR',KEYS[1]); if n==1 then redis.call('EXPIRE',KEYS[1],ARGV[1]) end; return n",
+        1,
+        key,
+        SUPPORT_PUBLIC_REQUEST_RATE_WINDOW_SECONDS,
+      )) as number;
+    } catch (error) {
+      if (!isRedisUnavailableError(error)) throw error;
+      this.logPublicRateLimitUnavailable(error instanceof Error ? error.name : "UnknownRedisError");
+      return undefined;
+    }
+  }
+
+  private logPublicRateLimitUnavailable(errorType: string): void {
+    const now = Date.now();
+    if (now - this.lastPublicRateLimitWarningAt < SUPPORT_REDIS_WARNING_COOLDOWN_MS) return;
+    this.lastPublicRateLimitWarningAt = now;
+    this.logger.warn(
+      { errorType, redisStatus: this.redis.status },
+      "Redis недоступен: публичная форма пропущена без проверки частоты",
+    );
+  }
+
+  async enforceRequestLimit(): Promise<void> {
+    await this.database.$transaction(async (transaction) => {
+      await transaction.$queryRaw`SELECT pg_advisory_xact_lock(hashtext('indiebar.support.request-retention'))`;
+      const requestCount = await transaction.supportRequest.count();
+      const overflow = requestCount - SUPPORT_REQUEST_RETENTION_LIMIT;
+      if (overflow <= 0) return;
+
+      const oldest = await transaction.supportRequest.findMany({
+        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+        take: overflow,
+        select: { id: true },
+      });
+      const requestIds = oldest.map(({ id }) => id);
+      await transaction.$queryRaw`SELECT "id" FROM "support_requests" WHERE "id" IN (${Prisma.join(requestIds)}) FOR UPDATE`;
+      const requests = await transaction.supportRequest.findMany({
+        where: { id: { in: requestIds } },
+        select: {
+          id: true,
+          attachments: { select: { objectKey: true } },
+          accessGrants: { select: { id: true, revokedAt: true, expiresAt: true } },
+        },
+      });
+      const now = new Date();
+      const grantIds = requests.flatMap(({ accessGrants }) =>
+        accessGrants
+          .filter((grant) => grant.revokedAt === null && grant.expiresAt > now)
+          .map(({ id }) => id),
+      );
+      if (grantIds.length) {
+        await transaction.supportAccessGrant.updateMany({
+          where: { id: { in: grantIds }, revokedAt: null },
+          data: { revokedAt: now, revocationReason: "REQUEST_RETENTION" },
+        });
+        await transaction.serviceSession.updateMany({
+          where: { grantId: { in: grantIds }, endedAt: null },
+          data: { endedAt: now, endReason: "SUPPORT_REQUEST_RETENTION" },
+        });
+      }
+      const objectKeys = requests.flatMap(({ attachments }) =>
+        attachments.map(({ objectKey }) => objectKey),
+      );
+      if (objectKeys.length) {
+        await transaction.supportRequestRetentionOutbox.createMany({
+          data: objectKeys.map((objectKey) => ({ objectKey })),
+          skipDuplicates: true,
+        });
+      }
+      await transaction.supportRequest.deleteMany({ where: { id: { in: requestIds } } });
+    });
+  }
 
   async create(
     authorUserId: string,
@@ -62,9 +305,18 @@ export class SupportService {
 
     try {
       const created = await this.database.$transaction(async (transaction) => {
+        const now = new Date();
+        const account = await transaction.user.findUniqueOrThrow({
+          where: { id: authorUserId },
+          select: { email: true },
+        });
+        const publicNumber = await this.nextPublicNumber(transaction);
         const request = await transaction.supportRequest.create({
           data: {
             authorUserId,
+            publicNumber,
+            contactEmail: normalizeEmail(account.email),
+            customerUnreadAt: now,
             companyId: context.companyId,
             venueId: context.venueId,
             reason,
@@ -81,8 +333,9 @@ export class SupportService {
             requestId: request.id,
             authorType: "CUSTOMER",
             authorUserId,
+            authorEmail: normalizeEmail(account.email),
             body: message,
-            createdAt: request.createdAt,
+            createdAt: now,
           },
         });
         if (attachments.length) {
@@ -118,13 +371,22 @@ export class SupportService {
             metadata: { reason },
           },
         });
+        await this.emailOutbox.enqueue(transaction, "support.request_created", {
+          to: await this.supportAgentEmail(transaction),
+          subject: `Новое обращение ${request.publicNumber}`,
+          text: `${request.publicNumber}: ${reasonLabel(request.reason)}\n\n${message}\n\nОт: ${account.email}`,
+        });
         return created;
       });
+      await this.enforceRequestLimit().catch((error: unknown) =>
+        this.logger.error(
+          { errorType: error instanceof Error ? error.constructor.name : "UnknownError" },
+          "Не удалось ограничить очередь обращений",
+        ),
+      );
       return serializeRequest(created);
     } catch (error) {
-      await Promise.all(
-        uploadedObjectKeys.map((key) => this.storage.delete(key).catch(() => undefined)),
-      );
+      await this.scheduleObjectDeletion(uploadedObjectKeys);
       throw error;
     }
   }
@@ -186,31 +448,41 @@ export class SupportService {
     });
     if (!initial) throw new NotFoundException("Обращение не найдено");
     if (initial.status === "CLOSED") throw new BadRequestException("Обращение закрыто");
-    const existingCount = await this.database.supportAttachment.count({ where: { requestId } });
-    if (existingCount + files.length > SUPPORT_FILE_MAX_COUNT) {
-      throw new BadRequestException("К одному обращению можно приложить не более пяти файлов");
-    }
+    await this.assertRequestAttachmentCapacity(requestId, files);
 
     const { attachments, uploadedObjectKeys } = await this.stageAttachments(files);
     try {
       const created = await this.database.$transaction(async (transaction) => {
+        const now = new Date();
         await transaction.$queryRaw`SELECT "id" FROM "support_requests" WHERE "id" = ${requestId}::uuid FOR UPDATE`;
         const request = await transaction.supportRequest.findFirst({
           where: { id: requestId, authorUserId },
-          select: { id: true, status: true },
+          select: { id: true, status: true, publicNumber: true },
         });
         if (!request) throw new NotFoundException("Обращение не найдено");
         if (request.status === "CLOSED") throw new BadRequestException("Обращение закрыто");
         const currentCount = await transaction.supportAttachment.count({ where: { requestId } });
-        if (currentCount + attachments.length > SUPPORT_FILE_MAX_COUNT) {
-          throw new BadRequestException("К одному обращению можно приложить не более пяти файлов");
-        }
+        const currentBytes = await transaction.supportAttachment.aggregate({
+          where: { requestId },
+          _sum: { sizeBytes: true },
+        });
+        assertAttachmentCapacity(
+          currentCount,
+          currentBytes._sum.sizeBytes ?? 0n,
+          attachments.map(({ file }) => file.size),
+        );
+        const account = await transaction.user.findUniqueOrThrow({
+          where: { id: authorUserId },
+          select: { email: true },
+        });
         const createdMessage = await transaction.supportMessage.create({
           data: {
             requestId,
             authorType: "CUSTOMER",
             authorUserId,
+            authorEmail: normalizeEmail(account.email),
             body: message,
+            createdAt: now,
             attachments: {
               create: attachments.map((attachment) => ({
                 requestId,
@@ -235,16 +507,20 @@ export class SupportService {
           where: { id: requestId },
           data: {
             status: request.status === "WAITING_ON_CUSTOMER" ? "IN_PROGRESS" : request.status,
-            updatedAt: new Date(),
+            customerUnreadAt: now,
+            updatedAt: now,
           },
+        });
+        await this.emailOutbox.enqueue(transaction, "support.customer_reply_received", {
+          to: await this.supportAgentEmail(transaction),
+          subject: `Ответ по обращению ${request.publicNumber}`,
+          text: `${request.publicNumber}: новый ответ от ${account.email}\n\n${message}`,
         });
         return createdMessage;
       });
       return serializeSupportMessage(created);
     } catch (error) {
-      await Promise.all(
-        uploadedObjectKeys.map((key) => this.storage.delete(key).catch(() => undefined)),
-      );
+      await this.scheduleObjectDeletion(uploadedObjectKeys);
       throw error;
     }
   }
@@ -253,49 +529,356 @@ export class SupportService {
     internalUserId: string,
     requestId: string,
     input: CreateInternalSupportMessageDto,
+    files: SupportUploadFile[] = [],
   ) {
     const body = input.message.trim();
     if (!body) throw new BadRequestException("Введите сообщение");
-    return this.database.$transaction(async (transaction) => {
-      await transaction.$queryRaw`SELECT "id" FROM "support_requests" WHERE "id" = ${requestId}::uuid FOR UPDATE`;
-      const request = await transaction.supportRequest.findUnique({
-        where: { id: requestId },
-        select: { id: true, status: true, reason: true, companyId: true, venueId: true },
-      });
-      if (!request) throw new NotFoundException("Обращение не найдено");
-      if (request.status === "CLOSED") throw new BadRequestException("Обращение закрыто");
-      if (input.requestAccess) await this.access.assertCanRequestAccess(transaction, requestId);
-      const created = await transaction.supportMessage.create({
-        data: {
-          requestId,
-          authorType: "INTERNAL",
-          authorInternalUserId: internalUserId,
-          kind: input.requestAccess ? "ACCESS_REQUEST" : "TEXT",
-          body,
-        },
-        include: {
-          authorUser: { select: { email: true, profile: { select: { fullName: true } } } },
-          attachments: true,
-          accessGrant: {
-            include: { company: { select: { name: true } }, venue: { select: { name: true } } },
+    if (input.requestAccess && files.length) {
+      throw new BadRequestException("Нельзя приложить файл к запросу временного доступа");
+    }
+    const { attachments, uploadedObjectKeys } = await this.stageAttachments(files);
+    try {
+      const created = await this.database.$transaction(async (transaction) => {
+        await transaction.$queryRaw`SELECT "id" FROM "support_requests" WHERE "id" = ${requestId}::uuid FOR UPDATE`;
+        const request = await transaction.supportRequest.findUnique({
+          where: { id: requestId },
+          select: {
+            id: true,
+            status: true,
+            reason: true,
+            companyId: true,
+            venueId: true,
+            publicNumber: true,
+            authorUserId: true,
+            contactEmail: true,
           },
-        },
+        });
+        if (!request) throw new NotFoundException("Обращение не найдено");
+        if (request.status === "CLOSED") throw new BadRequestException("Обращение закрыто");
+        const aggregate = await transaction.supportAttachment.aggregate({
+          where: { requestId },
+          _count: true,
+          _sum: { sizeBytes: true },
+        });
+        assertAttachmentCapacity(
+          aggregate._count,
+          aggregate._sum.sizeBytes ?? 0n,
+          attachments.map(({ file }) => file.size),
+        );
+        if (input.requestAccess) await this.access.assertCanRequestAccess(transaction, requestId);
+        const created = await transaction.supportMessage.create({
+          data: {
+            requestId,
+            authorType: "INTERNAL",
+            authorInternalUserId: internalUserId,
+            kind: input.requestAccess ? "ACCESS_REQUEST" : "TEXT",
+            body,
+            attachments: {
+              create: attachments.map((attachment) => ({
+                requestId,
+                originalName: attachment.originalName,
+                contentType: attachment.contentType,
+                sizeBytes: BigInt(attachment.file.size),
+                objectKey: attachment.objectKey,
+                outbox: { create: {} },
+              })),
+            },
+          },
+          include: {
+            authorUser: { select: { email: true, profile: { select: { fullName: true } } } },
+            attachments: true,
+            accessGrant: {
+              include: { company: { select: { name: true } }, venue: { select: { name: true } } },
+            },
+          },
+        });
+        await transaction.supportRequest.update({
+          where: { id: requestId },
+          data: { status: "WAITING_ON_CUSTOMER", updatedAt: new Date() },
+        });
+        const recipient =
+          request.contactEmail ??
+          (
+            await transaction.user.findUniqueOrThrow({
+              where: { id: request.authorUserId! },
+              select: { email: true },
+            })
+          ).email;
+        await this.emailOutbox.enqueue(transaction, "support.internal_reply", {
+          to: recipient,
+          subject: `Ответ по обращению ${request.publicNumber}`,
+          text: `${body}\n\n— Техподдержка IndieBar`,
+          replyTo: this.replyAddress(requestId),
+        });
+        await transaction.internalAuditEvent.create({
+          data: {
+            eventType: input.requestAccess ? "support.access_requested" : "support.message_sent",
+            actorType: "INTERNAL_USER",
+            actorId: internalUserId,
+            internalUserId,
+            metadata: { requestId, messageId: created.id },
+          },
+        });
+        return created;
       });
-      await transaction.supportRequest.update({
-        where: { id: requestId },
-        data: { status: "WAITING_ON_CUSTOMER", updatedAt: new Date() },
+      return serializeSupportMessage(created);
+    } catch (error) {
+      await this.scheduleObjectDeletion(uploadedObjectKeys);
+      throw error;
+    }
+  }
+
+  async recoverVenueAccess(
+    internalUserId: string,
+    input: {
+      requestId: string;
+      companyId: string;
+      venueId: string;
+      userId: string;
+      reason: string;
+    },
+  ) {
+    if (input.reason.trim().length < 10 || input.reason.trim().length > 1000) {
+      throw new BadRequestException("Укажите основание длиной от 10 до 1000 символов");
+    }
+    return this.database.$transaction(async (transaction) => {
+      const request = await transaction.supportRequest.findFirst({
+        where: {
+          id: input.requestId,
+          source: "APP",
+          authorUserId: input.userId,
+          companyId: input.companyId,
+          venueId: input.venueId,
+          status: { not: "CLOSED" },
+        },
+        select: { id: true },
+      });
+      if (!request) throw new NotFoundException("Подтверждённое обращение не найдено");
+      const previousManagers = await transaction.venueMembership.findMany({
+        where: {
+          companyId: input.companyId,
+          venueId: input.venueId,
+          role: "BAR_MANAGER",
+          endedOn: null,
+          userId: { not: input.userId },
+        },
+        select: { user: { select: { email: true } } },
+      });
+      const target = await transaction.user.findUnique({
+        where: { id: input.userId },
+        select: { email: true },
+      });
+      if (!target) throw new NotFoundException("Действующий сотрудник не найден");
+      const result = await this.team.recoverVenueManagement(transaction, {
+        ...input,
+        internalUserId,
+        reason: input.reason.trim(),
+      });
+      if (result.alreadyAssigned) return { accepted: true, alreadyAssigned: true };
+      await transaction.auditEvent.create({
+        data: {
+          eventType: "venue.management_recovered",
+          actorType: "INTERNAL_USER",
+          internalUserId,
+          companyId: input.companyId,
+          venueId: input.venueId,
+          entityType: "venue_membership",
+          entityId: result.membershipId,
+          metadata: { requestId: input.requestId, subjectUserId: input.userId },
+        },
       });
       await transaction.internalAuditEvent.create({
         data: {
-          eventType: input.requestAccess ? "support.access_requested" : "support.message_sent",
+          eventType: "venue.management_recovered",
           actorType: "INTERNAL_USER",
           actorId: internalUserId,
           internalUserId,
-          metadata: { requestId, messageId: created.id },
+          companyId: input.companyId,
+          venueId: input.venueId,
+          metadata: {
+            requestId: input.requestId,
+            subjectUserId: input.userId,
+            reason: input.reason.trim(),
+          },
         },
       });
-      return serializeSupportMessage(created);
+      await this.emailOutbox.enqueue(transaction, "support.venue_management_recovered", {
+        to: target.email,
+        subject: "Назначена роль бар-менеджера",
+        text: "По вашему обращению вам назначена роль бар-менеджера. Права других управляющих не изменены.",
+      });
+      for (const manager of previousManagers) {
+        await this.emailOutbox.enqueue(transaction, "support.venue_management_recovered", {
+          to: manager.user.email,
+          subject: "В заведении назначен бар-менеджер",
+          text: "По обращению действующего сотрудника в заведении назначен ещё один бар-менеджер. Ваши права не изменены.",
+        });
+      }
+      return { accepted: true, alreadyAssigned: false };
     });
+  }
+
+  async receiveEmailReply(input: {
+    requestId: string;
+    senderAddress: string;
+    externalMessageKey: string;
+    body: string;
+    files: SupportUploadFile[];
+  }): Promise<boolean> {
+    if (
+      await this.database.supportEmailReceipt.findUnique({
+        where: { externalMessageKey: input.externalMessageKey },
+      })
+    ) {
+      return false;
+    }
+    const request = await this.database.supportRequest.findUnique({
+      where: { id: input.requestId },
+      select: { id: true, status: true, authorUserId: true, contactEmail: true },
+    });
+    if (!request || request.status === "CLOSED") return false;
+    const expectedAddress =
+      request.contactEmail ??
+      (request.authorUserId
+        ? (
+            await this.database.user.findUnique({
+              where: { id: request.authorUserId },
+              select: { email: true },
+            })
+          )?.email
+        : null);
+    if (
+      !expectedAddress ||
+      normalizeEmail(expectedAddress) !== normalizeEmail(input.senderAddress)
+    ) {
+      return false;
+    }
+    const body = input.body.trim();
+    if (body.length > 1000 || (!body && !input.files.length)) return false;
+    const existing = await this.database.supportAttachment.aggregate({
+      where: { requestId: request.id },
+      _count: true,
+      _sum: { sizeBytes: true },
+    });
+    if (
+      !hasAttachmentCapacity(
+        existing._count,
+        existing._sum.sizeBytes ?? 0n,
+        input.files.map(({ size }) => size),
+      )
+    )
+      return false;
+
+    const { attachments, uploadedObjectKeys } = await this.stageAttachments(input.files);
+    try {
+      const accepted = await this.database.$transaction(async (transaction) => {
+        await transaction.$queryRaw`SELECT "id" FROM "support_requests" WHERE "id" = ${request.id}::uuid FOR UPDATE`;
+        if (
+          await transaction.supportEmailReceipt.findUnique({
+            where: { externalMessageKey: input.externalMessageKey },
+          })
+        ) {
+          return false;
+        }
+        const current = await transaction.supportRequest.findUnique({
+          where: { id: request.id },
+          select: { status: true, authorUserId: true, contactEmail: true, publicNumber: true },
+        });
+        if (!current || current.status === "CLOSED") return false;
+        const currentAddress =
+          current.contactEmail ??
+          (current.authorUserId
+            ? (
+                await transaction.user.findUnique({
+                  where: { id: current.authorUserId },
+                  select: { email: true },
+                })
+              )?.email
+            : null);
+        if (
+          !currentAddress ||
+          normalizeEmail(currentAddress) !== normalizeEmail(input.senderAddress)
+        ) {
+          return false;
+        }
+        const aggregate = await transaction.supportAttachment.aggregate({
+          where: { requestId: request.id },
+          _count: true,
+          _sum: { sizeBytes: true },
+        });
+        if (
+          !hasAttachmentCapacity(
+            aggregate._count,
+            aggregate._sum.sizeBytes ?? 0n,
+            attachments.map(({ file }) => file.size),
+          )
+        )
+          return false;
+        const now = new Date();
+        const message = await transaction.supportMessage.create({
+          data: {
+            requestId: request.id,
+            authorType: "CUSTOMER",
+            authorUserId: current.authorUserId,
+            authorEmail: normalizeEmail(input.senderAddress),
+            body,
+            createdAt: now,
+          },
+        });
+        if (attachments.length) {
+          await transaction.supportAttachment.createMany({
+            data: attachments.map((attachment) => ({
+              id: attachment.id,
+              requestId: request.id,
+              messageId: message.id,
+              originalName: attachment.originalName,
+              contentType: attachment.contentType,
+              sizeBytes: BigInt(attachment.file.size),
+              objectKey: attachment.objectKey,
+            })),
+          });
+          await transaction.supportAttachmentOutbox.createMany({
+            data: attachments.map(({ id }) => ({ attachmentId: id })),
+          });
+        }
+        await transaction.supportEmailReceipt.create({
+          data: {
+            externalMessageKey: input.externalMessageKey,
+            requestId: request.id,
+            status: "PROCESSED",
+          },
+        });
+        await transaction.supportRequest.update({
+          where: { id: request.id },
+          data: {
+            status: current.status === "WAITING_ON_CUSTOMER" ? "IN_PROGRESS" : current.status,
+            customerUnreadAt: now,
+            updatedAt: now,
+          },
+        });
+        await this.emailOutbox.enqueue(transaction, "support.customer_reply_received", {
+          to: await this.supportAgentEmail(transaction),
+          subject: `Ответ по обращению ${current.publicNumber}`,
+          text: `${current.publicNumber}: новый ответ от ${normalizeEmail(input.senderAddress)}\n\n${body}`,
+        });
+        await transaction.internalAuditEvent.create({
+          data: {
+            eventType: "support.email_reply_received",
+            actorType: "SYSTEM",
+            metadata: { requestId: request.id, messageId: message.id },
+          },
+        });
+        return true;
+      });
+      if (!accepted) {
+        await this.scheduleObjectDeletion(uploadedObjectKeys);
+      }
+      return accepted;
+    } catch (error) {
+      await this.scheduleObjectDeletion(uploadedObjectKeys);
+      if (isUniqueViolation(error)) return false;
+      throw error;
+    }
   }
 
   async getUnreadCount(requester: { userId?: string; internal?: boolean }) {
@@ -339,7 +922,7 @@ export class SupportService {
           id: requestId,
           ...(requester.internal ? {} : { authorUserId: requester.userId }),
         },
-        select: { id: true },
+        select: { id: true, customerUnreadAt: true },
       });
       if (!request) throw new NotFoundException("Обращение не найдено");
       const message = await transaction.supportMessage.findFirst({
@@ -356,7 +939,12 @@ export class SupportService {
       await transaction.supportRequest.updateMany({
         where: cursorWhere,
         data: requester.internal
-          ? { supportReadAt: message.createdAt }
+          ? {
+              supportReadAt: message.createdAt,
+              ...(request.customerUnreadAt && message.createdAt >= request.customerUnreadAt
+                ? { customerUnreadAt: null }
+                : {}),
+            }
           : { customerReadAt: message.createdAt },
       });
       return { readThrough: message.createdAt };
@@ -364,20 +952,67 @@ export class SupportService {
   }
 
   async listQueue(query: SupportQueueQueryDto) {
-    const where = query.status ? { status: toDatabaseStatus(query.status) } : {};
+    const search = query.search?.trim();
+    const where: Prisma.SupportRequestWhereInput = {
+      ...(query.status
+        ? { status: toDatabaseStatus(query.status) }
+        : query.allStatuses === "true"
+          ? {}
+          : { status: { not: "CLOSED" } }),
+      ...(query.reason ? { reason: toDatabaseReason(query.reason) } : {}),
+      ...(query.source ? { source: query.source.toUpperCase() as "APP" | "PUBLIC" } : {}),
+      ...(query.unread === "true" ? { customerUnreadAt: { not: null } } : {}),
+      ...(search
+        ? {
+            OR: [
+              { publicNumber: { contains: search, mode: "insensitive" } },
+              { contactEmail: { contains: search, mode: "insensitive" } },
+              { claimedAccountEmail: { contains: search, mode: "insensitive" } },
+              { author: { email: { contains: search, mode: "insensitive" } } },
+              { author: { profile: { fullName: { contains: search, mode: "insensitive" } } } },
+            ],
+          }
+        : {}),
+    };
     const [requests, total] = await Promise.all([
       this.database.supportRequest.findMany({
         where,
-        orderBy: [{ status: "asc" }, { createdAt: "asc" }],
-        skip: (query.page - 1) * 50,
-        take: 50,
+        orderBy: [{ customerUnreadAt: { sort: "desc", nulls: "last" } }, { updatedAt: "desc" }],
+        skip: (query.page - 1) * SUPPORT_QUEUE_PAGE_SIZE,
+        take: SUPPORT_QUEUE_PAGE_SIZE,
         include: {
           attachments: true,
           author: { select: { id: true, email: true, profile: { select: { fullName: true } } } },
           assignedTo: { select: { id: true, email: true } },
+          company: { select: { name: true } },
+          venue: { select: { name: true } },
         },
       }),
       this.database.supportRequest.count({ where }),
+    ]);
+    const venuePairs = requests.flatMap((request) =>
+      request.authorUserId && request.venueId
+        ? [{ userId: request.authorUserId, venueId: request.venueId }]
+        : [],
+    );
+    const companyPairs = requests.flatMap((request) =>
+      request.authorUserId && request.companyId
+        ? [{ userId: request.authorUserId, companyId: request.companyId }]
+        : [],
+    );
+    const [venueMemberships, companyMemberships] = await Promise.all([
+      venuePairs.length
+        ? this.database.venueMembership.findMany({
+            where: { endedOn: null, OR: venuePairs },
+            select: { userId: true, venueId: true, role: true },
+          })
+        : Promise.resolve([]),
+      companyPairs.length
+        ? this.database.companyMembership.findMany({
+            where: { endedOn: null, OR: companyPairs },
+            select: { userId: true, companyId: true, companyRole: true },
+          })
+        : Promise.resolve([]),
     ]);
     return {
       items: requests.map((request) => ({
@@ -387,12 +1022,30 @@ export class SupportService {
               id: request.author.id,
               email: request.author.email,
               fullName: request.author.profile?.fullName ?? "",
+              role:
+                venueMemberships.find(
+                  (membership) =>
+                    membership.userId === request.authorUserId &&
+                    membership.venueId === request.venueId,
+                )?.role ??
+                companyMemberships.find(
+                  (membership) =>
+                    membership.userId === request.authorUserId &&
+                    membership.companyId === request.companyId,
+                )?.companyRole ??
+                null,
             }
           : null,
         assignedTo: request.assignedTo,
+        companyName: request.company?.name ?? null,
+        venueName: request.venue?.name ?? null,
+        publicContact:
+          request.source === "PUBLIC" && request.contactEmail
+            ? { email: request.contactEmail, claimedAccountEmail: request.claimedAccountEmail }
+            : null,
       })),
       page: query.page,
-      pageSize: 50,
+      pageSize: SUPPORT_QUEUE_PAGE_SIZE,
       total,
     };
   }
@@ -404,9 +1057,35 @@ export class SupportService {
         attachments: true,
         author: { select: { id: true, email: true, profile: { select: { fullName: true } } } },
         assignedTo: { select: { id: true, email: true } },
+        company: { select: { name: true } },
+        venue: { select: { name: true } },
       },
     });
     if (!request) throw new NotFoundException("Обращение не найдено");
+    const [venueMembership, companyMembership] = request.authorUserId
+      ? await Promise.all([
+          request.venueId
+            ? this.database.venueMembership.findFirst({
+                where: {
+                  userId: request.authorUserId,
+                  venueId: request.venueId,
+                  endedOn: null,
+                },
+                select: { role: true },
+              })
+            : Promise.resolve(null),
+          request.companyId
+            ? this.database.companyMembership.findFirst({
+                where: {
+                  userId: request.authorUserId,
+                  companyId: request.companyId,
+                  endedOn: null,
+                },
+                select: { companyRole: true },
+              })
+            : Promise.resolve(null),
+        ])
+      : [null, null];
     return {
       ...serializeRequest(request),
       author: request.author
@@ -414,9 +1093,16 @@ export class SupportService {
             id: request.author.id,
             email: request.author.email,
             fullName: request.author.profile?.fullName ?? "",
+            role: venueMembership?.role ?? companyMembership?.companyRole ?? null,
           }
         : null,
       assignedTo: request.assignedTo,
+      companyName: request.company?.name ?? null,
+      venueName: request.venue?.name ?? null,
+      publicContact:
+        request.source === "PUBLIC" && request.contactEmail
+          ? { email: request.contactEmail, claimedAccountEmail: request.claimedAccountEmail }
+          : null,
     };
   }
 
@@ -446,13 +1132,8 @@ export class SupportService {
         }
       }
       const status = input.status ? toDatabaseStatus(input.status) : current.status;
-      if (current.status === "CLOSED") {
-        if (status !== "CLOSED") {
-          throw new BadRequestException("Закрытое обращение нельзя открыть повторно");
-        }
-        if (assignedToId !== current.assignedToId) {
-          throw new BadRequestException("Закрытое обращение доступно только для чтения");
-        }
+      if (current.status === "CLOSED" && assignedToId !== current.assignedToId) {
+        throw new BadRequestException("Закрытое обращение доступно только для чтения");
       }
       if (status === "CLOSED" && current.status !== "CLOSED") {
         const activeGrant = await transaction.supportAccessGrant.findFirst({
@@ -529,7 +1210,7 @@ export class SupportService {
     return this.database.$transaction(async (transaction) => {
       const attachment = await transaction.supportAttachment.findUnique({
         where: { id: attachmentId },
-        select: { id: true, requestId: true, status: true },
+        select: { id: true, requestId: true, objectKey: true, status: true },
       });
       if (!attachment || attachment.status !== "PENDING_SCAN") return false;
       const updated = await transaction.supportAttachment.updateMany({
@@ -537,6 +1218,12 @@ export class SupportService {
         data: { status, scanErrorCode: errorCode ?? null, scannedAt: new Date() },
       });
       if (!updated.count) return false;
+      if (status === "REJECTED") {
+        await transaction.supportRequestRetentionOutbox.createMany({
+          data: [{ objectKey: attachment.objectKey }],
+          skipDuplicates: true,
+        });
+      }
       await transaction.internalAuditEvent.create({
         data: {
           eventType:
@@ -580,10 +1267,30 @@ export class SupportService {
     return { companyId: companyId ?? null, venueId: null };
   }
 
-  private async stageAttachments(files: SupportUploadFile[]) {
-    if (files.length > SUPPORT_FILE_MAX_COUNT) {
-      throw new BadRequestException("К одному обращению можно приложить не более пяти файлов");
+  private replyAddress(requestId: string): string {
+    return `support+${requestId}@${this.config.getOrThrow<string>("SUPPORT_REPLY_DOMAIN")}`;
+  }
+
+  private async supportAgentEmail(transaction: Prisma.TransactionClient): Promise<string> {
+    const accounts = await transaction.internalUser.findMany({
+      where: { status: "ACTIVE", permissions: { has: "support_requests" } },
+      select: { email: true },
+      take: 2,
+    });
+    if (accounts.length !== 1) {
+      throw new InternalServerErrorException(
+        "Не настроен единственный активный аккаунт техподдержки",
+      );
     }
+    return accounts[0]!.email;
+  }
+
+  private async stageAttachments(files: SupportUploadFile[]) {
+    assertAttachmentCapacity(
+      0,
+      0n,
+      files.map(({ size }) => size),
+    );
     const staged: Array<{
       id: string;
       originalName: string;
@@ -594,31 +1301,76 @@ export class SupportService {
     const uploadedObjectKeys: string[] = [];
     try {
       for (const file of files) {
-        const validated = validateUpload(file);
+        const content = file.path ? await readFile(file.path) : file.buffer;
+        if (!content) throw new BadRequestException("Не удалось прочитать вложение");
+        const validated = validateUpload(file, content);
         const id = randomUUID();
         const objectKey = `support-quarantine/${id}`;
-        await this.storage.put({
-          key: objectKey,
-          body: file.buffer,
-          contentType: validated.contentType,
-          fileName: validated.originalName,
-        });
         uploadedObjectKeys.push(objectKey);
+        try {
+          await this.storage.put({
+            key: objectKey,
+            body: file.path ? createReadStream(file.path) : file.buffer!,
+            contentType: validated.contentType,
+            fileName: validated.originalName,
+          });
+        } catch {
+          throw new HttpException(
+            {
+              statusCode: HttpStatus.SERVICE_UNAVAILABLE,
+              code: "SUPPORT_ATTACHMENT_STORAGE_UNAVAILABLE",
+              message: "Не удалось загрузить вложения. Сообщение не отправлено.",
+            },
+            HttpStatus.SERVICE_UNAVAILABLE,
+          );
+        }
         staged.push({ id, ...validated, objectKey, file });
       }
       return { attachments: staged, uploadedObjectKeys };
     } catch (error) {
-      await Promise.all(
-        uploadedObjectKeys.map((key) => this.storage.delete(key).catch(() => undefined)),
-      );
+      await this.scheduleObjectDeletion(uploadedObjectKeys);
       throw error;
+    }
+  }
+
+  private async assertRequestAttachmentCapacity(requestId: string, files: SupportUploadFile[]) {
+    const aggregate = await this.database.supportAttachment.aggregate({
+      where: { requestId },
+      _count: true,
+      _sum: { sizeBytes: true },
+    });
+    assertAttachmentCapacity(
+      aggregate._count,
+      aggregate._sum.sizeBytes ?? 0n,
+      files.map(({ size }) => size),
+    );
+  }
+
+  private async scheduleObjectDeletion(objectKeys: string[]) {
+    if (!objectKeys.length) return;
+    try {
+      await this.database.supportRequestRetentionOutbox.createMany({
+        data: objectKeys.map((objectKey) => ({ objectKey })),
+        skipDuplicates: true,
+      });
+    } catch (error) {
+      this.logger.warn(
+        { errorType: error instanceof Error ? error.constructor.name : "UnknownError" },
+        "Не удалось записать вложение в очередь очистки; выполняется немедленная попытка удаления",
+      );
+      await Promise.all(objectKeys.map((key) => this.storage.delete(key).catch(() => undefined)));
     }
   }
 }
 
-function toDatabaseReason(reason: SupportReasonDto) {
-  return { data_migration: "DATA_MIGRATION", error: "ERROR", other: "OTHER" }[reason] as
-    "DATA_MIGRATION" | "ERROR" | "OTHER";
+function toDatabaseReason(reason: SupportReasonDto | "error" | "other") {
+  return {
+    data_migration: "DATA_MIGRATION",
+    login: "LOGIN",
+    invitation: "INVITATION",
+    error: "ERROR",
+    other: "OTHER",
+  }[reason] as "DATA_MIGRATION" | "LOGIN" | "INVITATION" | "ERROR" | "OTHER";
 }
 
 function toDatabaseStatus(status: SupportStatusDto) {
@@ -643,14 +1395,76 @@ function normalizeText(value: string | undefined, maxLength: number): string | u
   return normalized || undefined;
 }
 
+function normalizeEmail(value: string): string {
+  return value.trim().toLocaleLowerCase("en-US");
+}
+
+function isRedisUnavailableError(error: unknown): boolean {
+  if (!(error instanceof Error)) return false;
+  const code = "code" in error && typeof error.code === "string" ? error.code : "";
+  return (
+    error.name === "MaxRetriesPerRequestError" ||
+    error.message === "Command timed out" ||
+    error.message === "Stream isn't writeable and enableOfflineQueue options is false" ||
+    /^(ECONN|ETIMEDOUT|EPIPE|ENOTFOUND|EAI_AGAIN|EHOSTUNREACH|ENETUNREACH|EHOSTDOWN)/.test(code) ||
+    (error.name === "ReplyError" &&
+      /^(OOM |MISCONF |LOADING |TRYAGAIN |CLUSTERDOWN |MASTERDOWN |BUSY |READONLY )/.test(
+        error.message,
+      ))
+  );
+}
+
+function hasAttachmentCapacity(existingCount: number, existingBytes: bigint, newSizes: number[]) {
+  return (
+    existingCount + newSizes.length <= SUPPORT_FILE_MAX_COUNT &&
+    existingBytes + newSizes.reduce((total, size) => total + BigInt(size), 0n) <=
+      BigInt(SUPPORT_REQUEST_MAX_BYTES)
+  );
+}
+
+function assertAttachmentCapacity(
+  existingCount: number,
+  existingBytes: bigint,
+  newSizes: number[],
+) {
+  if (newSizes.some((size) => size > SUPPORT_FILE_MAX_BYTES)) {
+    throw new BadRequestException("Размер одного вложения не должен превышать 10 МиБ");
+  }
+  if (!hasAttachmentCapacity(existingCount, existingBytes, newSizes)) {
+    throw new BadRequestException(
+      "К обращению можно приложить не более пяти файлов и не более 30 МиБ суммарно",
+    );
+  }
+}
+
+function isUniqueViolation(error: unknown): boolean {
+  return typeof error === "object" && error !== null && "code" in error && error.code === "P2002";
+}
+
+function reasonLabel(reason: string): string {
+  return (
+    {
+      DATA_MIGRATION: "Перенос данных",
+      LOGIN: "Не могу войти",
+      INVITATION: "Проблема с приглашением",
+      ERROR: "Ошибка в приложении",
+      OTHER: "Другой вопрос",
+    }[reason] ?? "Обращение в поддержку"
+  );
+}
+
+function isEmail(value: string): boolean {
+  return value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(value);
+}
+
 function normalizeErrorId(value: string | undefined): string | undefined {
   const normalized = value?.trim();
   return normalized && /^[A-Za-z0-9._:-]{1,128}$/u.test(normalized) ? normalized : undefined;
 }
 
-function validateUpload(file: SupportUploadFile) {
+function validateUpload(file: SupportUploadFile, content: Buffer) {
   if (file.size > SUPPORT_FILE_MAX_BYTES) {
-    throw new BadRequestException("Размер вложения превышает 20 МБ");
+    throw new BadRequestException("Размер одного вложения не должен превышать 10 МиБ");
   }
   const originalName = normalizeOriginalName(
     file.originalname.replace(/\\/gu, "/").split("/").at(-1)?.trim() ?? "",
@@ -659,7 +1473,7 @@ function validateUpload(file: SupportUploadFile) {
     throw new BadRequestException("Недопустимое имя файла");
   }
   const extension = originalName.split(".").at(-1)?.toLocaleLowerCase("en-US");
-  const detected = detectFileType(file.buffer, extension ?? "");
+  const detected = detectFileType(content, extension ?? "");
   const suppliedType = file.mimetype.toLocaleLowerCase("en-US").split(";")[0];
   if (!detected || !detected.acceptedMimeTypes.includes(suppliedType)) {
     throw new BadRequestException("Формат вложения не поддерживается");
@@ -711,6 +1525,17 @@ function detectFileType(buffer: Buffer, extension: string) {
           }
         : null;
     }
+    case "png":
+      return buffer
+        .subarray(0, 8)
+        .equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))
+        ? { contentType: "image/png", acceptedMimeTypes: ["image/png"] }
+        : null;
+    case "jpg":
+    case "jpeg":
+      return buffer.length >= 3 && startsWith(0xff, 0xd8, 0xff)
+        ? { contentType: "image/jpeg", acceptedMimeTypes: ["image/jpeg"] }
+        : null;
     default:
       return null;
   }
@@ -725,6 +1550,10 @@ function normalizeOriginalName(value: string): string {
 function serializeRequest<
   T extends {
     id: string;
+    publicNumber: string;
+    source: string;
+    contactEmail: string | null;
+    claimedAccountEmail: string | null;
     reason: string;
     message: string;
     status: string;
@@ -747,6 +1576,12 @@ function serializeRequest<
 >(request: T) {
   return {
     id: request.id,
+    publicNumber: request.publicNumber,
+    source: request.source.toLocaleLowerCase("en-US"),
+    publicContact:
+      request.source === "PUBLIC" && request.contactEmail
+        ? { email: request.contactEmail, claimedAccountEmail: request.claimedAccountEmail }
+        : null,
     reason: request.reason.toLocaleLowerCase("en-US"),
     message: request.message,
     status: request.status.toLocaleLowerCase("en-US"),
@@ -772,6 +1607,7 @@ type SupportMessageForSerialization = {
   id: string;
   authorType: string;
   authorUser?: { email: string; profile?: { fullName: string | null } | null } | null;
+  authorEmail?: string | null;
   kind: string;
   body: string;
   createdAt: Date;
@@ -802,7 +1638,10 @@ function serializeSupportMessage(message: SupportMessageForSerialization) {
     authorName:
       message.authorType === "INTERNAL"
         ? "Техподдержка"
-        : message.authorUser?.profile?.fullName || message.authorUser?.email || "Пользователь",
+        : message.authorUser?.profile?.fullName ||
+          message.authorUser?.email ||
+          message.authorEmail ||
+          "Пользователь",
     kind: message.kind.toLocaleLowerCase("en-US"),
     body: message.body,
     createdAt: message.createdAt,

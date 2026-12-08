@@ -10,4 +10,6 @@ export interface SupportRequestAuthorDto {
   id: string;
   email: string;
   fullName: string;
+  /** @nullable */
+  role?: string | null;
 }

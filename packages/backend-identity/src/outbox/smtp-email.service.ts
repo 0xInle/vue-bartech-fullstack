@@ -26,6 +26,7 @@ export class SmtpEmailService implements OnModuleDestroy {
       to: message.to,
       subject: message.subject,
       text: message.text,
+      ...(message.replyTo ? { replyTo: message.replyTo } : {}),
       messageId,
     });
   }

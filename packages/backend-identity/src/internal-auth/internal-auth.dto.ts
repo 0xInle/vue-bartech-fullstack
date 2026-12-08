@@ -1,85 +1,43 @@
-import { ApiProperty } from "@nestjs/swagger";
-import { IsEmail, IsString, Length, Matches, MaxLength, MinLength } from "class-validator";
+import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
+import { IsEmail, IsOptional, IsString, MaxLength, MinLength } from "class-validator";
 
 export class InternalLoginDto {
-  @ApiProperty()
+  @ApiProperty({ maxLength: 254 })
   @IsEmail()
   @MaxLength(254)
   email!: string;
 
-  @ApiProperty()
+  @ApiProperty({ maxLength: 256 })
   @IsString()
   @MaxLength(256)
   password!: string;
 }
 
-export class InternalChallengeCodeDto {
-  @ApiProperty()
+export class ChangeInternalCredentialsDto {
+  @ApiProperty({ maxLength: 256 })
   @IsString()
-  @MaxLength(128)
-  challenge!: string;
+  @MaxLength(256)
+  currentPassword!: string;
 
-  @ApiProperty({ example: "123456" })
-  @IsString()
-  @Length(6, 6)
-  @Matches(/^\d{6}$/)
-  code!: string;
-}
+  @ApiPropertyOptional({ format: "email", maxLength: 254 })
+  @IsOptional()
+  @IsEmail()
+  @MaxLength(254)
+  newEmail?: string;
 
-export class InternalSetupStartDto {
-  @ApiProperty()
-  @IsString()
-  @MaxLength(128)
-  setupToken!: string;
-}
-
-export class InternalSetupCompleteDto extends InternalChallengeCodeDto {
-  @ApiProperty({ minLength: 8, maxLength: 256 })
+  @ApiPropertyOptional({ minLength: 8, maxLength: 256 })
+  @IsOptional()
   @IsString()
   @MinLength(8)
   @MaxLength(256)
-  password!: string;
-}
+  newPassword?: string;
 
-export class InternalRecoveryStartDto {
-  @ApiProperty()
-  @IsEmail()
-  @MaxLength(254)
-  email!: string;
-
-  @ApiProperty()
+  @ApiPropertyOptional({ minLength: 8, maxLength: 256 })
+  @IsOptional()
   @IsString()
+  @MinLength(8)
   @MaxLength(256)
-  password!: string;
-
-  @ApiProperty()
-  @IsString()
-  @MaxLength(64)
-  recoveryCode!: string;
-}
-
-export class InternalChallengeResponseDto {
-  @ApiProperty()
-  challenge!: string;
-
-  @ApiProperty({ required: false, type: String, format: "date-time" })
-  expiresAt?: Date;
-}
-
-export class InternalEnrollmentResponseDto extends InternalChallengeResponseDto {
-  @ApiProperty()
-  secret!: string;
-
-  @ApiProperty()
-  otpAuthUrl!: string;
-
-  @ApiProperty({ description: "QR-код TOTP в формате data URL" })
-  qrCodeDataUrl!: string;
-}
-
-export class InternalRecoveryCodesResponseDto {
-  @ApiProperty({ type: [String], minItems: 10, maxItems: 10 })
-  recoveryCodes!: string[];
+  confirmPassword?: string;
 }
 
 export class InternalSessionUserDto {
@@ -109,4 +67,12 @@ export class InternalAcceptedResponseDto {
 export class InternalAuthenticatedResponseDto {
   @ApiProperty({ example: true })
   authenticated!: true;
+}
+
+export class InternalCredentialsResponseDto {
+  @ApiProperty({ example: true })
+  accepted!: true;
+
+  @ApiProperty({ format: "email" })
+  email!: string;
 }

@@ -21,7 +21,6 @@
       severity="secondary"
       :closable="false"
       :pt="compactMessagePt"
-      class="mt-2"
     >
       По вашему запросу ничего не найдено
     </Message>

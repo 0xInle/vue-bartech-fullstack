@@ -7,11 +7,14 @@
  */
 import type { SupportAttachmentResponseDto } from './supportAttachmentResponseDto';
 import type { SupportRequestResponseDtoReason } from './supportRequestResponseDtoReason';
+import type { SupportRequestResponseDtoSource } from './supportRequestResponseDtoSource';
 import type { SupportRequestResponseDtoStatus } from './supportRequestResponseDtoStatus';
 import type { SupportRequestResponseDtoTechnicalContext } from './supportRequestResponseDtoTechnicalContext';
 
 export interface SupportRequestResponseDto {
   id: string;
+  publicNumber: string;
+  source: SupportRequestResponseDtoSource;
   reason: SupportRequestResponseDtoReason;
   message: string;
   status: SupportRequestResponseDtoStatus;

@@ -11,7 +11,8 @@
     "start:worker": "node dist/worker.js",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "eslint . --max-warnings 0",
-    "openapi:export": "nest build --builder tsc && node dist/export-openapi.js"
+    "openapi:export": "nest build --builder tsc && node dist/export-openapi.js",
+    "venue-access-recovery": "node dist/venue-access-recovery.cli.js"
   },
   "dependencies": {
     "@indiebar/backend-analytics": "workspace:*",

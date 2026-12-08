@@ -8,6 +8,8 @@ export class RedisService implements OnModuleDestroy {
 
   constructor(config: ConfigService) {
     this.client = new Redis(config.getOrThrow<string>("REDIS_URL"), {
+      connectTimeout: 2000,
+      commandTimeout: 2000,
       lazyConnect: true,
       maxRetriesPerRequest: 1,
       enableReadyCheck: true,

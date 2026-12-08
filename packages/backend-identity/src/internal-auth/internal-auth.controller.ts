@@ -1,20 +1,15 @@
-import { Body, Controller, Get, Post, Req, Res, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, Patch, Post, Req, Res, UseGuards } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
 import type { Request, Response } from "express";
 import { InternalAuthService } from "./internal-auth.service.js";
 import {
+  ChangeInternalCredentialsDto,
   InternalAcceptedResponseDto,
   InternalAuthenticatedResponseDto,
-  InternalChallengeCodeDto,
-  InternalChallengeResponseDto,
-  InternalEnrollmentResponseDto,
+  InternalCredentialsResponseDto,
   InternalLoginDto,
-  InternalRecoveryCodesResponseDto,
-  InternalRecoveryStartDto,
   InternalSessionResponseDto,
-  InternalSetupCompleteDto,
-  InternalSetupStartDto,
 } from "./internal-auth.dto.js";
 import {
   CurrentInternalIdentity,
@@ -32,95 +27,25 @@ export class InternalAuthController {
   ) {}
 
   @Post("login")
-  @ApiOperation({ summary: "Проверить пароль внутреннего аккаунта и создать challenge TOTP" })
-  @ApiCreatedResponse({ type: InternalChallengeResponseDto })
-  login(@Body() body: InternalLoginDto, @Req() request: Request) {
-    return this.authentication.login(body.email, body.password, request.ip ?? "unknown");
-  }
-
-  @Post("login/totp")
-  @ApiOperation({ summary: "Подтвердить TOTP и открыть внутреннюю сессию" })
+  @ApiOperation({ summary: "Войти во внутренний аккаунт по email и паролю" })
   @ApiCreatedResponse({ type: InternalAuthenticatedResponseDto })
-  async verifyLogin(
-    @Body() body: InternalChallengeCodeDto,
+  async login(
+    @Body() body: InternalLoginDto,
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
   ) {
-    const result = await this.authentication.verifyLogin(
-      body.challenge,
-      body.code,
+    const result = await this.authentication.login(
+      body.email,
+      body.password,
       request.ip ?? "unknown",
     );
     this.setSessionCookie(response, result.token, result.expiresAt);
     return { authenticated: true };
   }
 
-  @Post("setup")
-  @ApiOperation({ summary: "Начать настройку по одноразовому токену оператора" })
-  @ApiCreatedResponse({ type: InternalEnrollmentResponseDto })
-  setup(
-    @Body() body: InternalSetupStartDto,
-    @Req() request: Request,
-    @Res({ passthrough: true }) response: Response,
-  ) {
-    response.setHeader("Cache-Control", "no-store");
-    response.setHeader("Referrer-Policy", "no-referrer");
-    return this.authentication.startSetup(body.setupToken, request.ip ?? "unknown");
-  }
-
-  @Post("setup/complete")
-  @ApiOperation({
-    summary: "Завершить настройку TOTP и выдать recovery-коды для однократного показа",
-  })
-  @ApiCreatedResponse({ type: InternalRecoveryCodesResponseDto })
-  completeSetup(@Body() body: InternalSetupCompleteDto, @Req() request: Request) {
-    return this.authentication.completeSetup(
-      body.challenge,
-      body.password,
-      body.code,
-      request.ip ?? "unknown",
-    );
-  }
-
-  @Post("recovery")
-  @ApiOperation({ summary: "Проверить пароль и recovery-код для повторной настройки TOTP" })
-  @ApiCreatedResponse({ type: InternalChallengeResponseDto })
-  recovery(@Body() body: InternalRecoveryStartDto, @Req() request: Request) {
-    return this.authentication.recover(
-      body.email,
-      body.password,
-      body.recoveryCode,
-      request.ip ?? "unknown",
-    );
-  }
-
-  @Post("recovery/setup")
-  @ApiOperation({ summary: "Начать привязку нового TOTP после восстановления" })
-  @ApiCreatedResponse({ type: InternalEnrollmentResponseDto })
-  recoverySetup(
-    @Body() body: InternalSetupStartDto,
-    @Req() request: Request,
-    @Res({ passthrough: true }) response: Response,
-  ) {
-    response.setHeader("Cache-Control", "no-store");
-    response.setHeader("Referrer-Policy", "no-referrer");
-    return this.authentication.startRecoverySetup(body.setupToken, request.ip ?? "unknown");
-  }
-
-  @Post("recovery/complete")
-  @ApiOperation({ summary: "Подтвердить новый TOTP и заменить recovery-коды" })
-  @ApiCreatedResponse({ type: InternalRecoveryCodesResponseDto })
-  recoveryComplete(@Body() body: InternalChallengeCodeDto, @Req() request: Request) {
-    return this.authentication.finishRecoverySetup(
-      body.challenge,
-      body.code,
-      request.ip ?? "unknown",
-    );
-  }
-
   @Get("session")
   @UseGuards(InternalSessionGuard)
-  @ApiOperation({ summary: "Получить внутреннюю сессию" })
+  @ApiOperation({ summary: "Получить текущую внутреннюю сессию" })
   @ApiOkResponse({ type: InternalSessionResponseDto })
   session(
     @CurrentInternalIdentity() identity: { expiresAt: Date },
@@ -130,6 +55,28 @@ export class InternalAuthController {
     const token = internalSessionToken(request, this.config.get("NODE_ENV") === "production");
     if (token) this.setSessionCookie(response, token, identity.expiresAt);
     return identity;
+  }
+
+  @Patch("credentials")
+  @UseGuards(InternalSessionGuard)
+  @ApiOperation({ summary: "Изменить email и/или пароль внутреннего аккаунта" })
+  @ApiOkResponse({ type: InternalCredentialsResponseDto })
+  async changeCredentials(
+    @CurrentInternalIdentity()
+    identity: { user: { id: string; sessionId: string }; expiresAt: Date },
+    @Body() body: ChangeInternalCredentialsDto,
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    const result = await this.authentication.changeCredentials(
+      identity.user.id,
+      identity.user.sessionId,
+      body,
+      request.ip ?? "unknown",
+    );
+    const token = internalSessionToken(request, this.config.get("NODE_ENV") === "production");
+    if (token) this.setSessionCookie(response, token, identity.expiresAt);
+    return result;
   }
 
   @Post("logout")

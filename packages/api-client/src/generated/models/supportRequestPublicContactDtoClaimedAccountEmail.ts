@@ -6,7 +6,7 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export interface InternalChallengeCodeDto {
-  challenge: string;
-  code: string;
-}
+/**
+ * @nullable
+ */
+export type SupportRequestPublicContactDtoClaimedAccountEmail = { [key: string]: unknown } | null;

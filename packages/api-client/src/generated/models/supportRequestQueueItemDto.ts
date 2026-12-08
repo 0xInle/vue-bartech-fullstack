@@ -8,12 +8,16 @@
 import type { SupportAttachmentResponseDto } from './supportAttachmentResponseDto';
 import type { SupportRequestAssigneeDto } from './supportRequestAssigneeDto';
 import type { SupportRequestAuthorDto } from './supportRequestAuthorDto';
+import type { SupportRequestPublicContactDto } from './supportRequestPublicContactDto';
 import type { SupportRequestQueueItemDtoReason } from './supportRequestQueueItemDtoReason';
+import type { SupportRequestQueueItemDtoSource } from './supportRequestQueueItemDtoSource';
 import type { SupportRequestQueueItemDtoStatus } from './supportRequestQueueItemDtoStatus';
 import type { SupportRequestQueueItemDtoTechnicalContext } from './supportRequestQueueItemDtoTechnicalContext';
 
 export interface SupportRequestQueueItemDto {
   id: string;
+  publicNumber: string;
+  source: SupportRequestQueueItemDtoSource;
   reason: SupportRequestQueueItemDtoReason;
   message: string;
   status: SupportRequestQueueItemDtoStatus;
@@ -30,4 +34,10 @@ export interface SupportRequestQueueItemDto {
   author?: SupportRequestAuthorDto | null;
   /** @nullable */
   assignedTo?: SupportRequestAssigneeDto | null;
+  /** @nullable */
+  publicContact?: SupportRequestPublicContactDto | null;
+  /** @nullable */
+  companyName?: string | null;
+  /** @nullable */
+  venueName?: string | null;
 }

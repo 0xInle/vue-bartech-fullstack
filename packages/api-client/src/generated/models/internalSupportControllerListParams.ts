@@ -5,10 +5,21 @@
  * Служебный контракт API IndieBar
  * OpenAPI spec version: 1.0.0
  */
+import type { InternalSupportControllerListAllStatuses } from './internalSupportControllerListAllStatuses';
+import type { InternalSupportControllerListReason } from './internalSupportControllerListReason';
+import type { InternalSupportControllerListSource } from './internalSupportControllerListSource';
 import type { InternalSupportControllerListStatus } from './internalSupportControllerListStatus';
 
 export type InternalSupportControllerListParams = {
 status?: InternalSupportControllerListStatus;
+allStatuses?: InternalSupportControllerListAllStatuses;
+/**
+ * @maxLength 254
+ */
+search?: string;
+source?: InternalSupportControllerListSource;
+reason?: InternalSupportControllerListReason;
+unread?: string;
 /**
  * @minimum 1
  * @maximum 10000
