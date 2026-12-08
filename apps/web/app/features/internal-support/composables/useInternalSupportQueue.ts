@@ -8,6 +8,7 @@ import {
 } from "@indiebar/api-client";
 import type {
   InternalSupportControllerListParams,
+  SupportRequestQueueItemDto,
   SupportRequestQueuePageDto,
   UpdateSupportRequestDto,
 } from "@indiebar/api-client";
@@ -105,12 +106,12 @@ export function useInternalSupportQueue(
   }
 
   const selectedRequestId = ref("");
-  const selectedRequestQuery = useQuery({
+  const selectedRequestQuery = useQuery<SupportRequestQueueItemDto>({
     queryKey: computed(() => ["internal-support-request", selectedRequestId.value]),
     enabled: computed(() => enabled.value && Boolean(selectedRequestId.value)),
     retry: false,
     queryFn: async ({ signal }) =>
-      readResponse(
+      readResponse<SupportRequestQueueItemDto>(
         await apiFetch(`/api/v1/internal/support/requests/${selectedRequestId.value}`, {
           credentials: "include",
           signal,

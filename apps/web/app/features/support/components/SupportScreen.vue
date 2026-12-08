@@ -381,7 +381,7 @@
                       size="small"
                       :disabled="replySending || (!replyText.trim() && !replyFiles.length)"
                       :loading="replySending"
-                      @click="sendReply"
+                      @click="sendReply()"
                     />
                   </div>
                 </div>
