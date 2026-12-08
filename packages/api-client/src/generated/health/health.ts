@@ -223,3 +223,100 @@ export function useHealthControllerReady<TData = Awaited<ReturnType<typeof healt
 
 
 
+export type healthControllerRedisStatusResponse200 = {
+  data: HealthStatusDto
+  status: 200
+}
+
+export type healthControllerRedisStatusResponseSuccess = (healthControllerRedisStatusResponse200) & {
+  headers: Headers;
+};
+;
+
+export type healthControllerRedisStatusResponse = (healthControllerRedisStatusResponseSuccess)
+
+export const getHealthControllerRedisStatusUrl = () => {
+
+
+
+
+  return `/api/v1/health/redis`
+}
+
+/**
+ * @summary Проверить доступность Redis отдельно от готовности HTTP API
+ */
+export const healthControllerRedisStatus = async ( options?: RequestInit, fetchFn?: typeof globalThis.fetch): Promise<healthControllerRedisStatusResponse> => {
+
+  const res = await (fetchFn ?? fetch)(getHealthControllerRedisStatusUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: healthControllerRedisStatusResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as healthControllerRedisStatusResponse
+}
+
+
+
+
+
+export const getHealthControllerRedisStatusQueryKey = () => {
+    return [
+    'api','v1','health','redis'
+    ] as const;
+    }
+
+
+export const getHealthControllerRedisStatusQueryOptions = <TData = Awaited<ReturnType<typeof healthControllerRedisStatus>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthControllerRedisStatus>>, TError, TData>>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions, fetcher: fetcherFn} = options ?? {};
+
+  const queryKey =  getHealthControllerRedisStatusQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof healthControllerRedisStatus>>> = ({ signal }) => healthControllerRedisStatus({ signal, ...fetchOptions }, fetcherFn);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof healthControllerRedisStatus>>, TError, TData>
+}
+
+export type HealthControllerRedisStatusQueryResult = NonNullable<Awaited<ReturnType<typeof healthControllerRedisStatus>>>
+export type HealthControllerRedisStatusQueryError = unknown
+
+
+/**
+ * @summary Проверить доступность Redis отдельно от готовности HTTP API
+ */
+
+export function useHealthControllerRedisStatus<TData = Awaited<ReturnType<typeof healthControllerRedisStatus>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthControllerRedisStatus>>, TError, TData>>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}
+ , queryClient?: QueryClient
+ ): UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getHealthControllerRedisStatusQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryReturnType<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = unref(queryOptions).queryKey as DataTag<QueryKey, TData, TError>;
+
+  return query;
+}
+
+
+
+
+
+

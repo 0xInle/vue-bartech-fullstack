@@ -45,6 +45,28 @@
         ]
       }
     },
+    "/api/v1/health/redis": {
+      "get": {
+        "operationId": "HealthController_redisStatus",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthStatusDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Проверить доступность Redis отдельно от готовности HTTP API",
+        "tags": [
+          "health"
+        ]
+      }
+    },
     "/api/v1/meta": {
       "get": {
         "operationId": "MetaController_getMeta",
@@ -7247,7 +7269,86 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateInternalSupportMessageDto"
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "required": [
+                      "message"
+                    ],
+                    "properties": {
+                      "message": {
+                        "type": "string",
+                        "maxLength": 5000
+                      },
+                      "requestAccess": {
+                        "type": "boolean",
+                        "default": false
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "message"
+                    ],
+                    "properties": {
+                      "message": {
+                        "type": "string",
+                        "maxLength": 5000
+                      },
+                      "files": {
+                        "type": "array",
+                        "maxItems": 5,
+                        "items": {
+                          "type": "string",
+                          "format": "binary"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "required": [
+                      "message"
+                    ],
+                    "properties": {
+                      "message": {
+                        "type": "string",
+                        "maxLength": 5000
+                      },
+                      "requestAccess": {
+                        "type": "boolean",
+                        "default": false
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "message"
+                    ],
+                    "properties": {
+                      "message": {
+                        "type": "string",
+                        "maxLength": 5000
+                      },
+                      "files": {
+                        "type": "array",
+                        "maxItems": 5,
+                        "items": {
+                          "type": "string",
+                          "format": "binary"
+                        }
+                      }
+                    }
+                  }
+                ]
               }
             }
           }
@@ -14822,22 +14923,6 @@
           "venueId",
           "userId",
           "reason"
-        ]
-      },
-      "CreateInternalSupportMessageDto": {
-        "type": "object",
-        "properties": {
-          "message": {
-            "type": "string",
-            "maxLength": 5000
-          },
-          "requestAccess": {
-            "type": "boolean",
-            "default": false
-          }
-        },
-        "required": [
-          "message"
         ]
       },
       "SupportRequestAuthorDto": {

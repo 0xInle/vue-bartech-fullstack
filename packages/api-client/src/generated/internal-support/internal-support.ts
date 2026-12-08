@@ -31,10 +31,11 @@ import type {
 } from 'vue';
 
 import type {
-  CreateInternalSupportMessageDto,
   InternalSupportControllerDownload200,
   InternalSupportControllerListParams,
   InternalSupportControllerRevokeAccess200,
+  InternalSupportControllerSendMessageBodyOne,
+  InternalSupportControllerSendMessageBodyTwo,
   MarkSupportMessagesReadDto,
   SupportInternalUserResponseDto,
   SupportRequestQueueItemDto,
@@ -250,28 +251,14 @@ export const getInternalSupportControllerSendMessageUrl = (requestId: string,) =
 }
 
 export const internalSupportControllerSendMessage = async (requestId: string,
-    createInternalSupportMessageDto: CreateInternalSupportMessageDto, options?: RequestInit, fetchFn?: typeof globalThis.fetch): Promise<internalSupportControllerSendMessageResponse> => {
+    internalSupportControllerSendMessageBody: InternalSupportControllerSendMessageBodyOne | InternalSupportControllerSendMessageBodyTwo, options?: RequestInit, fetchFn?: typeof globalThis.fetch): Promise<internalSupportControllerSendMessageResponse> => {
 
-    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
-    if (!h) return {};
-    if (h instanceof Headers) return Object.fromEntries(h.entries());
-    if (Symbol.iterator in h) {
-      return Object.fromEntries(
-        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
-      );
-    }
-    const headers: Record<string, string | readonly string[]> = {};
-    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
-      if (value !== undefined) headers[name] = value;
-    }
-    return headers;
-  };
-const res = await (fetchFn ?? fetch)(getInternalSupportControllerSendMessageUrl(requestId),
+  const res = await (fetchFn ?? fetch)(getInternalSupportControllerSendMessageUrl(requestId),
   {
     ...options,
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
-    body: JSON.stringify(createInternalSupportMessageDto)
+    method: 'POST'
+    ,
+    body: JSON.stringify(internalSupportControllerSendMessageBody)
   }
 )
 
@@ -316,9 +303,9 @@ const {mutation: mutationOptions, fetch: fetchOptions, fetcher: fetcherFn} = opt
   return  { mutationFn, ...mutationOptions }}
 
     export type InternalSupportControllerSendMessageMutationResult = NonNullable<Awaited<ReturnType<typeof internalSupportControllerSendMessage>>>
-    export type InternalSupportControllerSendMessageMutationBody = CreateInternalSupportMessageDto
+    export type InternalSupportControllerSendMessageMutationBody = InternalSupportControllerSendMessageBodyOne | InternalSupportControllerSendMessageBodyTwo
     export type InternalSupportControllerSendMessageMutationError = unknown
-    export type InternalSupportControllerSendMessageMutationVariables = {requestId: string;data: CreateInternalSupportMessageDto}
+    export type InternalSupportControllerSendMessageMutationVariables = {requestId: string;data: InternalSupportControllerSendMessageBodyOne | InternalSupportControllerSendMessageBodyTwo}
 
     export const useInternalSupportControllerSendMessage = <TError = unknown,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof internalSupportControllerSendMessage>>, TError,InternalSupportControllerSendMessageMutationVariables, TContext>, fetch?: RequestInit, fetcher?: typeof globalThis.fetch}

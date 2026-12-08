@@ -6,8 +6,13 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export interface CreateInternalSupportMessageDto {
+export type InternalSupportControllerSendMessageBodyTwo = {
   /** @maxLength 5000 */
   message: string;
   requestAccess?: boolean;
-}
+} | {
+  /** @maxLength 5000 */
+  message: string;
+  /** @maxItems 5 */
+  files?: (Blob | File)[];
+};
