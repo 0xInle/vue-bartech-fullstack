@@ -10,6 +10,16 @@ permissions:
 jobs:
   static-checks:
     runs-on: ubuntu-latest
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     env:
       DATABASE_URL: postgresql://indiebar:indiebar_local@localhost:5432/indiebar?schema=public
       REDIS_URL: redis://localhost:6379
